@@ -92,9 +92,10 @@ final class AppModel: ObservableObject {
         chosen = ids
     }
 
-    /// While the app is in front: fetch now and every minute, and keep the countdowns moving.
+    /// While the app is in front: fetch now and every minute, and keep the countdowns moving. Starting it twice (at
+    /// launch both `.task` and the scene becoming active do) keeps the loop that runs: a new one would cancel its fetch.
     func start() {
-        loop?.cancel()
+        if loop != nil { return }
         loop = Task { [weak self] in
             while !Task.isCancelled {
                 guard let self else { return }

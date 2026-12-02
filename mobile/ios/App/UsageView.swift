@@ -21,7 +21,7 @@ struct UsageView: View {
                                 HStack(alignment: .firstTextBaseline) {
                                     Text(verbatim: L("main_title"))
                                         .font(.title2.bold())
-                                        .foregroundStyle(.primary)
+                                        .foregroundStyle(Color.primary)
                                     Spacer()
                                     Button(L("edit")) { model.picking = true }
                                         .font(.body)
@@ -185,7 +185,7 @@ private struct ProviderSection: View {
             if let title {
                 Text(verbatim: title)
                     .font(.title2.bold())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                     .textCase(nil)
                     .padding(.top, 8)
                     .padding(.bottom, 4)
@@ -248,7 +248,7 @@ private struct RecentSection: View {
             } header: {
                 Text(verbatim: L("recent"))
                     .font(.title2.bold())
-                    .foregroundStyle(.primary)
+                    .foregroundStyle(Color.primary)
                     .textCase(nil)
                     .padding(.top, 8)
                     .padding(.bottom, 4)
@@ -276,7 +276,7 @@ private struct PickSheet: View {
                         } label: {
                             HStack(spacing: 14) {
                                 Avatar(ai: ai, size: 30)
-                                Text(verbatim: ai.name).foregroundStyle(.primary)
+                                Text(verbatim: ai.name).foregroundStyle(Color.primary)
                                 Spacer()
                                 if on {
                                     Image(systemName: "checkmark")

@@ -84,6 +84,16 @@ launch -AppleLanguages "(en)" -AppleLocale en_US; sleep 8; shot en-usage
 launch -AppleLanguages "(ja)" -AppleLocale ja_JP; sleep 8; shot ja-usage
 launch -AppleLanguages "(ko)" -AppleLocale ko_KR; sleep 8; shot ko-usage
 
+# the phone server ran all the time, so no launch may have recorded a problem (a fetch cancelled at launch once did)
+python3 - "$GROUP_DIR/Library/Preferences/$GROUP.plist" "$DATA_DIR/Library/Preferences/$BUNDLE.plist" << 'EOF'
+import os, plistlib, sys
+for path in sys.argv[1:]:
+    if os.path.isfile(path):
+        problem = plistlib.load(open(path, "rb")).get("sync.problem")
+        assert not problem, "the app recorded a problem: %s" % problem
+print("No problem recorded")
+EOF
+
 launch "${ZH[@]}" -render-widgets
 for _ in $(seq 1 40); do
   [ -f "$DATA_DIR/Documents/widgets/done.txt" ] && break

@@ -5,6 +5,8 @@ import WidgetKit
 enum FetchResult {
     case ok(Snapshot, Data, String)
     case failed(Problem)
+    /// The app stopped asking (it went to the background, or the request was started again): says nothing about the computer.
+    case cancelled
 }
 
 /// Asks the computer on the LAN for the sealed snapshot (`GET /sentripet/v1/snapshot` with the token) and opens it.
@@ -47,6 +49,7 @@ enum SyncClient {
                     break
                 }
             } catch {
+                if Task.isCancelled || (error as? URLError)?.code == .cancelled { return .cancelled }
                 // not reachable at this address; try the next one
             }
         }
@@ -70,6 +73,8 @@ enum Sync {
             if !snapshot.lan.isEmpty { store.updateLan(snapshot.lan) }
         case let .failed(problem):
             state.failed(problem, at: now)
+        case .cancelled:
+            return result
         }
         if reloadWidgets { WidgetCenter.shared.reloadAllTimelines() }
         return result
