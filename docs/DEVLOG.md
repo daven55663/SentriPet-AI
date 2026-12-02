@@ -596,7 +596,7 @@ xplat/                新的跨平台版（.NET 10）
   - 專案在 `mobile/ios`，以 SwiftUI 與 WidgetKit 撰寫，支援 iOS 17 以上的 iPhone，外觀與規則和 Android 版相同（四個主要 AI 的用量環、30%／12% 的顏色門檻）。
     Xcode 專案由 XcodeGen 依 `project.yml` 產生，不放進 git。這台電腦沒有 Mac，建置與測試都在 GitHub Actions 的 Mac（macOS 26、Xcode 26.6）上進行。
   - 格式與加密：Swift 套件 `SentriPetKit` 以 CryptoKit 實作 HKDF-SHA256 與 AES-256-GCM，並負責配對連結、快照解析與主要 AI 的選法。
-    `swift test` 讀同一份 `mobile/shared/test-vectors.json`，11 項全部通過，C#、Node、Kotlin 與 Swift 四套實作的推導值、密文與解析結果一致。
+    `swift test` 讀同一份 `mobile/shared/test-vectors.json`，12 項全部通過，C#、Node、Kotlin 與 Swift 四套實作的推導值、密文與解析結果一致。
   - 儲存：配對金鑰放在 Keychain（只限這台裝置，開機後第一次解鎖即可讀取），App 與小工具透過 App Group 共用金鑰、快照與主要 AI 的選擇。
     刪除 App 後 Keychain 的項目仍會留著，因此另以 App Group 裡的旗標判斷是否已配對，重新安裝時不會沿用舊的金鑰。
   - 畫面：配對頁可用 App 內的掃描器（VisionKit）、相機 App（`sentripet://pair` 連結）或貼上連結配對；用量頁為 iOS 的分組清單，「總覽」並排四個主要 AI 的用量環，
@@ -605,7 +605,7 @@ xplat/                新的跨平台版（.NET 10）
     資料超過 10 分鐘沒有更新時，小工具會自己向電腦取；額度重置的時刻另外排一筆時間軸，重置後立即改為 100%。
   - 文字：`Localizable.xcstrings` 由 `make-strings.py` 從 Android 的 `strings.xml` 產生，五種語言與 Android 版一致，iOS 專用的幾句寫在該程式裡。
   - CI 新增「iOS app」工作（macos-latest）：執行 `swift test`，以 XcodeGen 產生專案並建置模擬器版，再由 `ci-simulator.sh` 啟動 `--phone-demo` 的真實手機服務（127.0.0.1），
-    在 iPhone 17 Pro 模擬器上配對、確認 App 存下五個 AI 的快照，並截取四種語言、淺色與深色、編輯面板與所有小工具的畫面。
+    在 iPhone 17 Pro 模擬器（iOS 26.5）上配對、確認 App 存下五個 AI 的快照，並截取四種語言、淺色與深色、編輯面板與所有小工具的畫面。
   - 檢查截圖時修正的問題：冷啟動時 `.task` 與畫面轉為前景都會啟動更新迴圈，後者取消了前者進行中的連線，被當成「連不到電腦」顯示；改為迴圈已在執行就不重開，
     取消的連線也不記為問題，CI 另外檢查每次啟動都沒有記錄問題。區段標題與編輯面板的 AI 名稱原本使用階層式的 primary 樣式，在區段標題中呈灰色、在按鈕中呈藍色，改為標籤顏色。
   - 程式審查後修正：第一次使用 App 內掃描器時先詢問相機權限，因為尚未詢問前系統會把掃描器視為無法使用；備份還原到新手機時，偏好設定與快照會一起還原，但金鑰只存在原本的裝置，

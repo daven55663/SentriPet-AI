@@ -27,7 +27,7 @@ Last updated: 2026-12-02 (SentriPet 2.8.0; the 3.0 phone app in development)
 | Tools | Git 2.55, GitHub CLI 2.101, Python 3.12 (translation scripts) |
 | AI tools (also the usage sources SentriPet reads) | Claude desktop app 6.28899.6.0 (Claude Code 2.1.333), Codex 26.1120 (runtime 26.1130, codex CLI 0.167), agy 1.5.21 |
 | Android app (3.0, in development) | Android Studio 2026.2.2 (JetBrains Runtime 25.0.4), Gradle 9.6.0, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, Jetpack Compose 1.12, Glance 1.2; tried on the Android Emulator 37.3 with an Android 17 (API 37) image |
-| iOS app (3.0, in development) | SwiftUI and WidgetKit for iOS 17 and later; built and tried on GitHub's Macs (macOS 26, Xcode 26.6, XcodeGen 2.48.0) on the iPhone 17 Pro simulator — there is no Mac or iPhone here |
+| iOS app (3.0, in development) | SwiftUI and WidgetKit for iOS 17 and later; built and tried on GitHub's Macs (macOS 26, Xcode 26.6, XcodeGen 2.48.0) on the iPhone 17 Pro simulator (iOS 26.5) — there is no Mac or iPhone here |
 | Development | With Claude Code (Claude Opus 5.5) |
 
 ## Automated tests

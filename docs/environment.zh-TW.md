@@ -26,7 +26,7 @@ SentriPet 是在這台電腦上開發與測試的。README 與版本說明裡的
 | 工具 | Git 2.55、GitHub CLI 2.101、Python 3.12（翻譯腳本） |
 | AI 工具（也是 SentriPet 讀取用量的來源） | Claude 桌面版 6.28899.6.0（Claude Code 2.1.333）、Codex 26.1120（執行環境 26.1130、codex CLI 0.167）、agy 1.5.21 |
 | Android App（3.0，開發中） | Android Studio 2026.2.2（JetBrains Runtime 25.0.4）、Gradle 9.6.0、Android Gradle Plugin 9.5.3、Kotlin 2.4.21、Jetpack Compose 1.12、Glance 1.2；在 Android Emulator 37.3 的 Android 17（API 37）映像檔上試用 |
-| iOS App（3.0，開發中） | 以 SwiftUI 與 WidgetKit 撰寫，支援 iOS 17 以上；在 GitHub 的 Mac（macOS 26、Xcode 26.6、XcodeGen 2.48.0）上建置，並在 iPhone 17 Pro 模擬器上試用——這裡沒有 Mac 與 iPhone |
+| iOS App（3.0，開發中） | 以 SwiftUI 與 WidgetKit 撰寫，支援 iOS 17 以上；在 GitHub 的 Mac（macOS 26、Xcode 26.6、XcodeGen 2.48.0）上建置，並在 iPhone 17 Pro 模擬器（iOS 26.5）上試用——這裡沒有 Mac 與 iPhone |
 | 開發方式 | 使用 Claude Code（Claude Opus 5.5）開發 |
 
 ## 自動測試
