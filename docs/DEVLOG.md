@@ -463,5 +463,15 @@ xplat/                新的跨平台版（.NET 10）
     以 `install.cmd` 重新安裝後，Claude 桌寵恢復顯示，來源為「Claude 桌面版快取」，每週 97%。
 - 2026-11-11：準備發佈 **v2.7.1**（#40 修正）。版本號改為 2.7.1，開發環境更新為 Claude 桌面版 5.1231.2.0（Claude Code 2.1.322）、Codex 26.1106；
   核心 866 項、自我測試 158 項、煙霧測試 9 項全部通過。這是第一個透過 2.7.0 的自動更新推送的版本。
+- 2026-12-02：**#41 Gemini 桌面版與 agy（Antigravity CLI）分開**、**#42 AI 清單改成資料並從 GitHub 更新、通用的狀態列橋接**（使用者：兩者額度分開，希望都接上；之後有新 AI 能不能不必每次改程式）。
+  - 調查：agy 的額度只在記憶體裡，本機記錄檔只寫「doRefreshQuota」不寫數字；它的本機服務（127.0.0.1，`GetUserStatus`）要安全權杖，SentriPet 不讀權杖。
+    agy 的更新紀錄寫著自訂 `statusLine` 指令會拿到即時額度，設定格式是 `{type, command, padding, stack_with_default}`，額度欄位有 `remaining_fraction`、`reset_time`、`reset_in_seconds`；
+    掛鉤指令在 Windows 經過 `cmd.exe`，所以狀態列指令照 cmd 的寫法。Gemini 桌面版的本機資料（Local Storage、Session Storage）完全沒有額度欄位。
+  - `Catalog`：偵測清單由程式碼改成 `src/Core/catalog.json`（內嵌），每天檢查新版本時順便從 GitHub 下載同一個檔案，日期較新才換上；
+    每一項都檢查：id、各語言名稱、顏色、只在家目錄或程式資料夾下找資料夾、指令名稱只在 PATH 查找不執行、狀態列設定檔必須是家目錄下的 .json，不合規則的略過。
+  - `ToolStatusLine`：`SentriPet --statusline --tool <id>` 只保存找到的額度（剩餘比例、重置時間、名稱）與欄位名稱（不存值，日後辨識新格式用），
+    對話標題、路徑、費用都不存；Connect／Disconnect／Repair 比照 Claude 狀態列（先備份、保留使用者原本的狀態列）。`StatusLineProvider` 依保存的額度畫桌寵，
+    agy 寫入對話資料夾時顯示「工作中」。設定頁「AI 服務」多了「連接 agy 狀態列（官方額度）」。
+  - Gemini 改成「Gemini 桌面版」（說明額度只在 Google 伺服器上）與「Gemini CLI」兩項，另加 Antigravity（IDE）偵測。核心測試 863 → 920 項。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

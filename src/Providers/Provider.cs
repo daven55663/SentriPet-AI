@@ -92,49 +92,6 @@ namespace SentriPet
         }
     }
 
-    /// <summary>AI tools we can recognise but have no usage source for (yet). Plugins can add one.</summary>
-    class CatalogEntry
-    {
-        public string Id;
-        public string Name;
-        public string[] Paths = new string[0];
-        public string[] Commands = new string[0];
-        public string[] EditorExtensions = new string[0];
-        public string[] MsixPackages = new string[0];
-
-        public Detection Detect()
-        {
-            var d = new Detection { UsageSupported = false };
-            foreach (var p in Paths) if (AppPaths.Glob(p).Count > 0) { d.Evidence.Add(L.F("資料夾 {0}", AppPaths.ShortPath(AppPaths.Expand(p)))); break; }
-            foreach (var c in Commands) if (AppPaths.Which(c) != null) { d.Evidence.Add(L.F("{0} 指令", c)); break; }
-            foreach (var e in EditorExtensions) if (AppPaths.EditorExtensions(e).Count > 0) { d.Evidence.Add(L.T("編輯器擴充")); break; }
-            foreach (var m in MsixPackages) if (AppPaths.MsixInstalled(m)) { d.Evidence.Add(L.T("已安裝 App")); break; }
-            d.Installed = d.Evidence.Count > 0;
-            d.Hint = L.T("目前沒有公開的用量來源，可在外掛資料夾放一個 JSON 設定檔接上");
-            return d;
-        }
-
-        public static readonly List<CatalogEntry> All = new List<CatalogEntry>
-        {
-            new CatalogEntry { Id = "gemini", Name = "Gemini", Paths = new[] { "%LOCALAPPDATA%/Google/Gemini", "~/.gemini" }, Commands = new[] { "gemini" } },   // the desktop app, the CLI
-            new CatalogEntry { Id = "chatgpt", Name = L.T("ChatGPT 桌面版"), MsixPackages = new[] { "OpenAI.ChatGPT-Desktop", "OpenAI.ChatGPT" } },
-            new CatalogEntry { Id = "cursor", Name = "Cursor", Paths = new[] { "%APPDATA%/Cursor", "%LOCALAPPDATA%/Programs/cursor" } },
-            new CatalogEntry { Id = "windsurf", Name = "Windsurf", Paths = new[] { "%APPDATA%/Windsurf", "~/.codeium/windsurf" } },
-            new CatalogEntry { Id = "kiro", Name = "Kiro", Paths = new[] { "~/.kiro", "%APPDATA%/Kiro" } },
-            new CatalogEntry { Id = "trae", Name = "Trae", Paths = new[] { "%APPDATA%/Trae" } },
-            new CatalogEntry { Id = "qwen", Name = "Qwen Code", Paths = new[] { "~/.qwen" }, Commands = new[] { "qwen" } },
-            new CatalogEntry { Id = "amp", Name = "Amp", Paths = new[] { "~/.config/amp" }, Commands = new[] { "amp" } },
-            new CatalogEntry { Id = "aider", Name = "Aider", Paths = new[] { "~/.aider*" }, Commands = new[] { "aider" } },
-            new CatalogEntry { Id = "continue", Name = "Continue", Paths = new[] { "~/.continue" }, EditorExtensions = new[] { "continue.continue" } },
-            new CatalogEntry { Id = "cline", Name = "Cline", EditorExtensions = new[] { "saoudrizwan.claude-dev" } },
-            new CatalogEntry { Id = "roo", Name = "Roo Code", EditorExtensions = new[] { "rooveterinaryinc.roo-cline" } },
-            new CatalogEntry { Id = "kilo", Name = "Kilo Code", EditorExtensions = new[] { "kilocode.kilo-code" } },
-            new CatalogEntry { Id = "lmstudio", Name = "LM Studio", Paths = new[] { "~/.lmstudio", "%LOCALAPPDATA%/Programs/LM Studio" } },
-            new CatalogEntry { Id = "perplexity", Name = "Perplexity", MsixPackages = new[] { "AI.Perplexity.Perplexity" }, Paths = new[] { "%LOCALAPPDATA%/Programs/perplexity" } },
-            new CatalogEntry { Id = "zed", Name = "Zed", Paths = new[] { "%LOCALAPPDATA%/Zed" } },
-        };
-    }
-
     static class ProviderRegistry
     {
         public static List<Provider> CreateAll() { return CreateAll(null); }
@@ -150,6 +107,9 @@ namespace SentriPet
                 new OllamaProvider(),
             };
             if (settings != null && settings.ClaudeCliSeparate) list.Insert(1, ClaudeProvider.ForCli());   // (#36) next to the desktop app's
+            // tools whose quota comes through their own status line, from the catalog (#42)
+            foreach (var c in Catalog.Entries)
+                if (c.StatusLine != null && !list.Any(p => p.Id == c.Id)) list.Add(new StatusLineProvider(c));
             if (settings != null)
                 foreach (var a in settings.Accounts)
                     list.Add(a.Kind == "claude" ? (Provider)new ClaudeProvider(a) : new CodexProvider(a));

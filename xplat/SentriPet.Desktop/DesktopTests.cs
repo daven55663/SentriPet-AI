@@ -765,6 +765,7 @@ namespace SentriPet
             public void RemoveAccount(Account a) { settings.Accounts.Remove(a); Changed++; }
             public void AccountChanged() { Changed++; }
             public string SetAccountStatusLine(Account a, bool on) { Changed++; return null; }
+            public string SetToolStatusLine(CatalogEntry e, bool on) { Changed++; return null; }
             public string UsageServerUrl { get; set; }
         }
 

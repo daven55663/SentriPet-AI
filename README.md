@@ -144,7 +144,8 @@ latest release — only that question, without any usage data — and when a new
 | Homebrew | closes SentriPet, runs `brew upgrade --cask sentripet` and opens it again |
 | a downloaded copy on macOS or Linux | opens the release page |
 
-Settings, themes and records are kept. Turn the check off in *Settings → General → Check for new versions*; *Check now*
+The same daily check also refreshes SentriPet's list of AI tools (see *AI tools that come out later*). Settings, themes
+and records are kept. Turn the check off in *Settings → General → Check for new versions*; *Check now*
 next to it (or *Check for a new version* in the tray menu) looks right away and also offers a version you skipped.
 During quiet hours or while a full-screen app is in front, the daily check waits.
 
@@ -393,8 +394,9 @@ Click the tray icon, or start SentriPet again (a second start brings the running
 
 ## Where the numbers come from
 
-Everything stays on your computer. SentriPet never reads or sends sign-in credentials. The only request of its own
-is the daily look for a new version (GitHub, the version number only; it can be turned off).
+Everything stays on your computer. SentriPet never reads or sends sign-in credentials. Its only requests of its own
+are the daily look for a new version and the download of its list of AI tools, both from GitHub, without any usage data
+(they can be turned off).
 
 | AI | Source | How often |
 |---|---|---|
@@ -402,7 +404,18 @@ is the daily look for a new version (GitHub, the version number only; it can be 
 | Codex | The official `codex app-server` (`account/rateLimits/read`), plus the rate limits in `~/.codex/sessions` | Every 5 minutes by default; the local records update live while you use Codex |
 | Copilot | Copilot CLI's quota cache | When you use Copilot CLI |
 | Ollama | `http://127.0.0.1:11434` (no quota, shows the loaded models) | 30 seconds |
-| Others | Gemini (desktop app and CLI), Cursor, Windsurf, LM Studio… are detected and listed in the settings; add their usage with a plugin | — |
+| agy (Antigravity CLI) | The official quota buckets agy hands to its status line, once *Connect the agy status line* is on (only the remaining share and reset time are kept) | Whenever agy updates its status line |
+| Others | Gemini desktop, Gemini CLI, Cursor, Windsurf, LM Studio… are detected and listed in the settings; add their usage with a plugin. The Gemini desktop app keeps no quota on the computer (it lives on Google's servers only) | — |
+
+## AI tools that come out later
+
+SentriPet recognises AI tools from a list (`src/Core/catalog.json`) that ships with the program and, since 2.8, is refreshed
+from GitHub with the daily check for a new version — so a newly added tool is recognised without waiting for a release.
+The list is data only: names, colours, folders to look for and command names to look up on the PATH, nothing is run;
+every entry is checked and a broken one is skipped. A tool that hands its quota to a status-line command, as Claude Code
+and agy do, can get its own pet through the same list: SentriPet adds itself as that tool's status line (the user turns
+it on; the tool's own status line keeps showing) and finds the quota buckets in the data it receives. Tools that keep no
+quota on the computer can still be shown with a plugin.
 
 ## Other AIs (plugins)
 

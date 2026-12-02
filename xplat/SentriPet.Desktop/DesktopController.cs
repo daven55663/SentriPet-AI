@@ -74,6 +74,7 @@ namespace SentriPet
                 ClaudeStatusLine.Repair(Settings, Environment.ProcessPath);
                 foreach (var a in Settings.Accounts) if (a.Kind == "claude") ClaudeStatusLine.Repair(a, Environment.ProcessPath);   // (#26)
                 AgentHooks.Repair(Settings, Environment.ProcessPath);
+                ToolStatusLine.Repair(Settings, Environment.ProcessPath);   // (#42)
             }
             // --connect-claude-statusline / --disconnect-claude-statusline: the settings switch, for scripts and helpers
             try
@@ -92,6 +93,22 @@ namespace SentriPet
                 }
             }
             catch (Exception ex) { Log.Error("status line bridge", ex); }
+            // --connect-tool-statusline <id> / --disconnect-tool-statusline <id>: another tool's status line (#42), likewise
+            try
+            {
+                var cl = Environment.GetCommandLineArgs();
+                int ct = Array.IndexOf(cl, "--connect-tool-statusline"), dt = Array.IndexOf(cl, "--disconnect-tool-statusline");
+                int at = ct >= 0 ? ct : dt;
+                var tool = at >= 0 && at + 1 < cl.Length ? Catalog.Entries.FirstOrDefault(c => c.Id == cl[at + 1] && c.StatusLine != null) : null;
+                if (tool != null)
+                {
+                    if (ct >= 0) ToolStatusLine.Connect(Settings, tool, Environment.ProcessPath);
+                    else ToolStatusLine.Disconnect(Settings, tool);
+                    Settings.Save();
+                    Log.Info("status line bridge " + tool.Id + (ct >= 0 ? " connected: " + ToolStatusLine.CommandFor(Environment.ProcessPath, tool.Id) : " disconnected"));
+                }
+            }
+            catch (Exception ex) { Log.Error("tool status line bridge", ex); }
             // --connect-agent-hooks / --disconnect-agent-hooks: the "done / waiting for you" switch (#14), likewise
             try
             {
@@ -518,9 +535,18 @@ namespace SentriPet
                 Exception error = null;
                 try { r = Updater.Fetch(); }
                 catch (Exception ex) { error = ex; }
+                // the list of AI tools SentriPet recognises, from the same repository (#42)
+                bool newList = false;
+                try { newList = Catalog.Refresh(); }
+                catch (Exception ex) { Log.Warn("catalog refresh: " + ex.Message); }
                 Dispatcher.UIThread.Post(() =>
                 {
                     updateChecking = false;
+                    if (newList)
+                    {
+                        Log.Info("catalog " + Catalog.Updated + " from GitHub: " + Catalog.Entries.Count + " tools");
+                        Service.ReloadProviders();
+                    }
                     if (error != null)
                     {
                         Log.Warn("update check: " + error.Message);
@@ -1027,6 +1053,25 @@ namespace SentriPet
         {
             Settings.Save();
             Service.ReloadProviders();
+        }
+
+        /// <summary>Another tool's status line (#42): on or off; null, or what went wrong.</summary>
+        public string SetToolStatusLine(CatalogEntry e, bool on)
+        {
+            try
+            {
+                if (on) ToolStatusLine.Connect(Settings, e, Environment.ProcessPath);
+                else ToolStatusLine.Disconnect(Settings, e);
+                Settings.Save();
+                Log.Info("status line bridge " + e.Id + (on ? " connected: " + ToolStatusLine.CommandFor(Environment.ProcessPath, e.Id) : " disconnected"));
+                Service.ReloadProviders();
+                return null;
+            }
+            catch (Exception ex)
+            {
+                Log.Error("status line bridge " + e.Id, ex);
+                return ex.Message;
+            }
         }
 
         public string SetAccountStatusLine(Account a, bool on)

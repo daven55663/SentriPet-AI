@@ -48,6 +48,7 @@ namespace SentriPet
         public string CodexNotifyChain;       // the notify array the user had in Codex's config.toml (still run)
         public string ClaudeStatusLineChain;  // the user's own statusLine object (JSON), shown through SentriPet and restored when turned off
         public List<Account> Accounts = new List<Account>();   // other Claude Code / Codex accounts (#26)
+        public Dictionary<string, ToolBridge> ToolStatusLines = new Dictionary<string, ToolBridge>();   // other tools' status lines (#42)
         public Dictionary<string, bool> Enabled = new Dictionary<string, bool>();
         public List<string> Order = new List<string>();
         public bool FirstRunDone;
@@ -128,6 +129,13 @@ namespace SentriPet
                 if (en != null) foreach (var kv in en) s.Enabled[kv.Key] = Json.Bool(kv.Value) ?? true;
                 var accounts = Json.Arr(Json.Get(o, "accounts"));
                 if (accounts != null) foreach (var x in accounts) { var a = Account.FromJson(x); if (a != null && !s.Accounts.Any(y => y.Id == a.Id)) s.Accounts.Add(a); }
+                var tools = Json.Obj(Json.Get(o, "toolStatusLines"));
+                if (tools != null)
+                    foreach (var kv in tools)
+                    {
+                        var t = Json.Obj(kv.Value);
+                        if (t != null) s.ToolStatusLines[kv.Key] = new ToolBridge { On = Json.Bool(Json.Get(t, "on")) ?? false, Chain = Json.Str(Json.Get(t, "chain")) };
+                    }
                 var ord = Json.Arr(Json.Get(o, "order"));
                 if (ord != null) s.Order = ord.Cast<object>().Select(x => Json.Str(x)).Where(x => x != null).ToList();
             }
@@ -193,6 +201,8 @@ namespace SentriPet
                 o["enabled"] = Enabled.ToDictionary(kv => kv.Key, kv => (object)kv.Value);
                 o["order"] = Order.ToList();
                 if (Accounts.Count > 0) o["accounts"] = Accounts.Select(a => (object)a.ToJson()).ToList();
+                if (ToolStatusLines.Count > 0)
+                    o["toolStatusLines"] = ToolStatusLines.ToDictionary(kv => kv.Key, kv => (object)new Dictionary<string, object> { { "on", kv.Value.On }, { "chain", kv.Value.Chain } });
                 string tmp = AppPaths.SettingsFile + ".tmp";
                 File.WriteAllText(tmp, Json.Serialize(o, true), new UTF8Encoding(false));
                 if (File.Exists(AppPaths.SettingsFile)) File.Replace(tmp, AppPaths.SettingsFile, null);

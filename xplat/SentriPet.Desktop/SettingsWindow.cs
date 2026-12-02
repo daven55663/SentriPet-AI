@@ -46,6 +46,8 @@ namespace SentriPet
         void RemoveAccount(Account a);
         void AccountChanged();
         string SetAccountStatusLine(Account a, bool on);
+        /// <summary>Another tool's status line (#42): on or off; null, or what went wrong.</summary>
+        string SetToolStatusLine(CatalogEntry e, bool on);
     }
 
     /// <summary>
@@ -423,6 +425,33 @@ namespace SentriPet
             Row(body, L.T("終端機是另一個 Claude 帳號"),
                 L.T("桌面版和終端機的 Claude Code 登入不同帳號時打開：分成「Claude」（桌面版）和「Claude CLI」（終端機，數字來自上面的狀態列）兩隻，各自計算"),
                 Toggle(S.ClaudeCliSeparate, v => { if (v == S.ClaudeCliSeparate) return; S.ClaudeCliSeparate = v; ctl.AccountChanged(); }));
+            // other tools whose quota comes through their status line (#42): those on this computer, or already connected
+            foreach (var entry in Catalog.Entries.Where(c => c.StatusLine != null))
+            {
+                var e = entry;
+                ToolBridge tb;
+                bool on = S.ToolStatusLines.TryGetValue(e.Id, out tb) && tb.On;
+                if (!on && !e.Detect().Installed) continue;
+                var error = Txt("", 11, Palette.Hex("#FCA5A5"), FontWeight.Normal);
+                error.IsVisible = false;
+                error.MaxWidth = 200;
+                ToggleSwitch sw = null;
+                sw = Toggle(on, v =>
+                {
+                    ToolBridge cur;
+                    if (v == (S.ToolStatusLines.TryGetValue(e.Id, out cur) && cur.On)) return;
+                    string problem = ctl.SetToolStatusLine(e, v);
+                    error.Text = problem == null ? "" : L.F("沒辦法修改 {0} 的設定：{1}", e.Name, problem);
+                    error.IsVisible = problem != null;
+                    if (problem != null) sw.IsChecked = !v;
+                });
+                var toolBox = new StackPanel();
+                toolBox.Children.Add(sw);
+                toolBox.Children.Add(error);
+                Row(body, L.F("連接 {0} 狀態列（官方額度）", e.Name),
+                    L.F("在 {0} 加上狀態列設定：{1} 每次更新狀態列時，都會把官方的剩餘額度與重置時間交給 SentriPet。原本的狀態列照常顯示，關掉時會還原", e.StatusLine.Settings, e.Name),
+                    toolBox);
+            }
             // "done / waiting for you" (#14)
             var hookError = Txt("", 11, Palette.Hex("#FCA5A5"), FontWeight.Normal);
             hookError.IsVisible = false;
@@ -1019,7 +1048,7 @@ namespace SentriPet
             var update = new StackPanel { Orientation = Orientation.Horizontal, VerticalAlignment = VerticalAlignment.Center };
             update.Children.Add(Btn(L.T("立即檢查"), ctl.CheckForUpdates));
             update.Children.Add(Toggle(S.CheckUpdates, v => { S.CheckUpdates = v; SaveSoon(); }));
-            Row(body, L.T("自動檢查新版本"), L.F("每天向 GitHub 查一次有沒有新版本，有的話會問你要不要更新（只送出查詢，不傳送任何用量資料）。目前是 {0} 版。", AppInfo.Version), update);
+            Row(body, L.T("自動檢查新版本"), L.F("每天向 GitHub 查一次有沒有新版本，並更新認得的 AI 工具清單；有新版本時會問你要不要更新（只送出查詢，不傳送任何用量資料）。目前是 {0} 版。", AppInfo.Version), update);
             var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 4) };
             buttons.Children.Add(Btn(L.T("設定資料夾"), () => Integration.OpenPath(AppPaths.DataDir)));
             buttons.Children.Add(Btn(L.T("記錄檔"), () => Integration.OpenPath(Path.Combine(AppPaths.LogDir, "app.log"))));

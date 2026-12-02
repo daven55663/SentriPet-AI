@@ -1,0 +1,43 @@
+{
+  "format": 1,
+  "updated": "2026-12-02",
+  "entries": [
+    {
+      "id": "agy",
+      "name": "agy",
+      "color": "#4C8DF6",
+      "mascot": "antenna",
+      "paths": ["%LOCALAPPDATA%/agy/bin", "~/.gemini/antigravity-cli"],
+      "commands": ["agy"],
+      "statusLine": {
+        "settings": "~/.gemini/antigravity-cli/settings.json",
+        "extra": { "stack_with_default": true },
+        "activity": "~/.gemini/antigravity-cli/conversations",
+        "source": { "zh-TW": "agy 狀態列", "zh-CN": "agy 状态栏", "en": "agy status line", "ja": "agy ステータスライン", "ko": "agy 상태 표시줄" }
+      }
+    },
+    {
+      "id": "gemini-desktop",
+      "name": { "zh-TW": "Gemini 桌面版", "zh-CN": "Gemini 桌面版", "en": "Gemini desktop", "ja": "Gemini デスクトップ版", "ko": "Gemini 데스크톱" },
+      "paths": ["%LOCALAPPDATA%/Google/Gemini"],
+      "hint": { "zh-TW": "額度只存在 Google 的伺服器上，本機沒有紀錄", "zh-CN": "额度只存在 Google 的服务器上，本机没有记录", "en": "Its quota lives on Google's servers only; nothing is kept on this computer", "ja": "枠は Google のサーバーにだけあり、このパソコンには記録されません", "ko": "한도는 Google 서버에만 있고 이 컴퓨터에는 기록되지 않아요" }
+    },
+    { "id": "gemini-cli", "name": "Gemini CLI", "paths": ["%APPDATA%/npm/node_modules/@google/gemini-cli", "/opt/homebrew/bin/gemini", "/usr/local/bin/gemini"], "commands": ["gemini"] },
+    { "id": "antigravity", "name": "Antigravity", "paths": ["%LOCALAPPDATA%/Programs/Antigravity", "/Applications/Antigravity.app"] },
+    { "id": "chatgpt", "name": { "zh-TW": "ChatGPT 桌面版", "zh-CN": "ChatGPT 桌面版", "en": "ChatGPT desktop", "ja": "ChatGPT デスクトップ版", "ko": "ChatGPT 데스크톱" }, "msixPackages": ["OpenAI.ChatGPT-Desktop", "OpenAI.ChatGPT"] },
+    { "id": "cursor", "name": "Cursor", "paths": ["%APPDATA%/Cursor", "%LOCALAPPDATA%/Programs/cursor"] },
+    { "id": "windsurf", "name": "Windsurf", "paths": ["%APPDATA%/Windsurf", "~/.codeium/windsurf"] },
+    { "id": "kiro", "name": "Kiro", "paths": ["~/.kiro", "%APPDATA%/Kiro"] },
+    { "id": "trae", "name": "Trae", "paths": ["%APPDATA%/Trae"] },
+    { "id": "qwen", "name": "Qwen Code", "paths": ["~/.qwen"], "commands": ["qwen"] },
+    { "id": "amp", "name": "Amp", "paths": ["~/.config/amp"], "commands": ["amp"] },
+    { "id": "aider", "name": "Aider", "paths": ["~/.aider*"], "commands": ["aider"] },
+    { "id": "continue", "name": "Continue", "paths": ["~/.continue"], "editorExtensions": ["continue.continue"] },
+    { "id": "cline", "name": "Cline", "editorExtensions": ["saoudrizwan.claude-dev"] },
+    { "id": "roo", "name": "Roo Code", "editorExtensions": ["rooveterinaryinc.roo-cline"] },
+    { "id": "kilo", "name": "Kilo Code", "editorExtensions": ["kilocode.kilo-code"] },
+    { "id": "lmstudio", "name": "LM Studio", "paths": ["~/.lmstudio", "%LOCALAPPDATA%/Programs/LM Studio"] },
+    { "id": "perplexity", "name": "Perplexity", "msixPackages": ["AI.Perplexity.Perplexity"], "paths": ["%LOCALAPPDATA%/Programs/perplexity"] },
+    { "id": "zed", "name": "Zed", "paths": ["%LOCALAPPDATA%/Zed"] }
+  ]
+}

@@ -26,15 +26,16 @@ namespace SentriPet
             }
         }
 
-        /// <summary>Tools that are recognised but have no usage source: the Gemini desktop app as well as its CLI (#37).</summary>
+        /// <summary>Tools that are recognised but have no usage source: the Gemini desktop app and its CLI separately (#37, #41).</summary>
         static void Catalog(TestKit t)
         {
             t.Section("偵測得到、沒有用量來源的工具");
             t.Run("Catalog", () =>
             {
-                var gemini = CatalogEntry.All.First(c => c.Id == "gemini");
-                t.Equal("名稱不限於 CLI", "Gemini", gemini.Name);
-                t.Check("桌面版和 CLI 的位置都會找", gemini.Paths.Contains("%LOCALAPPDATA%/Google/Gemini") && gemini.Paths.Contains("~/.gemini") && gemini.Commands.Contains("gemini"));
+                var gemini = CatalogEntry.All.First(c => c.Id == "gemini-desktop");
+                var cli = CatalogEntry.All.First(c => c.Id == "gemini-cli");
+                t.Check("Gemini 桌面版與 Gemini CLI 分開列（額度各自獨立）", gemini.Paths.Contains("%LOCALAPPDATA%/Google/Gemini") && cli.Commands.Contains("gemini") && !gemini.Commands.Contains("gemini"));
+                t.Check("Gemini 桌面版說明額度只在 Google 伺服器上", gemini.Hint != null && gemini.StatusLine == null);
                 if (!Os.Windows) { t.Skip("Gemini 桌面版的資料夾", "桌面版的位置只在 Windows 確認過"); return; }
                 string old = Environment.GetEnvironmentVariable("LOCALAPPDATA");
                 try

@@ -38,6 +38,8 @@ namespace SentriPet
                     L.Use(settings.Language);
                     Console.OutputEncoding = new System.Text.UTF8Encoding(false);
                     var stdin = new System.IO.StreamReader(Console.OpenStandardInput(), new System.Text.UTF8Encoding(false));
+                    int tool = Array.IndexOf(args, "--tool");   // another tool's status line (#42)
+                    if (tool >= 0 && tool + 1 < args.Length) return ToolStatusLine.Run(args[tool + 1], stdin, Console.Out, settings, DateTime.UtcNow);
                     int dir = Array.IndexOf(args, "--claude-dir");   // another account's folder (#26)
                     return ClaudeStatusLine.Run(stdin, Console.Out, settings, dir >= 0 && dir + 1 < args.Length ? args[dir + 1] : null);
                 }

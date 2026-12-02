@@ -32,6 +32,7 @@ namespace SentriPet
             ProviderTests.Run(t);
             ServiceTests.Run(t);
             UpdaterTests.Run(t);
+            ToolStatusLineTests.Run(t);
             PlatformTests.Run(t);
             I18nTests.Run(t);
         }

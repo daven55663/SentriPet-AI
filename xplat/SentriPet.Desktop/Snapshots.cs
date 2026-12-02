@@ -62,6 +62,7 @@ namespace SentriPet
             public void RemoveAccount(Account a) { }
             public void AccountChanged() { }
             public string SetAccountStatusLine(Account a, bool on) { return null; }
+            public string SetToolStatusLine(CatalogEntry e, bool on) { return null; }
             public string UsageServerUrl { get { return "http://127.0.0.1:" + settings.UsagePort + "/"; } }
             public void MakeShareCard() { }
         }
@@ -257,7 +258,7 @@ namespace SentriPet
                     var sample = new Release
                     {
                         Tag = "v9.9.0", Version = "9.9.0", Page = Updater.ReleasesPage,
-                        Notes = "## " + L.T("這一版的變化") + "\n\n- **" + L.T("自動檢查新版本") + "** (#39): " + L.T("每天向 GitHub 查一次有沒有新版本，有的話會問你要不要更新（只送出查詢，不傳送任何用量資料）。目前是 {0} 版。").Replace("{0}", AppInfo.Version) +
+                        Notes = "## " + L.T("這一版的變化") + "\n\n- **" + L.T("自動檢查新版本") + "** (#39): " + L.T("每天向 GitHub 查一次有沒有新版本，並更新認得的 AI 工具清單；有新版本時會問你要不要更新（只送出查詢，不傳送任何用量資料）。目前是 {0} 版。").Replace("{0}", AppInfo.Version) +
                                 "\n- **GIF** (#38): " + L.T("下載中…"),
                     };
                     var win = new UpdateWindow(sample, InstallKind.SelfUpdate, null, null);
