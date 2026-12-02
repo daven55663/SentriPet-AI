@@ -199,3 +199,53 @@ jobs:
             mobile/android/app/build/outputs/apk/debug/*.apk
             mobile/android/app/build/reports/tests/
           retention-days: 14
+
+  ios:
+    name: iOS app (unit tests, simulator)
+    runs-on: macos-latest
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: mobile/ios
+    steps:
+      - uses: actions/checkout@v7
+
+      # for the desktop's phone server the simulator connects to
+      - uses: actions/setup-dotnet@v6
+        with:
+          dotnet-version: 10.0.x
+
+      - name: Unit tests (the shared phone sync test vectors, the main AIs)
+        working-directory: mobile/ios/SentriPetKit
+        run: swift test
+
+      - name: Generate the Xcode project (XcodeGen)
+        run: |
+          brew install xcodegen
+          xcodegen generate
+          xcodebuild -version
+
+      - name: Build for the simulator
+        run: |
+          set +e
+          xcodebuild -project SentriPet.xcodeproj -scheme SentriPet -configuration Debug \
+            -destination 'generic/platform=iOS Simulator' -derivedDataPath build \
+            CODE_SIGN_STYLE=Manual CODE_SIGN_IDENTITY=- DEVELOPMENT_TEAM= build > build.log 2>&1
+          code=$?
+          grep -E "(error|warning): " build.log | grep -v "^ld: warning" | sort -u | head -80
+          tail -3 build.log
+          echo "### iOS: xcodebuild exit $code, $(grep -c 'error: ' build.log) error lines, $(grep -E 'warning: ' build.log | sort -u | wc -l) warnings" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - name: Try it on a simulator against the desktop's phone server
+        run: bash ci-simulator.sh
+
+      - name: Upload the screenshots and the build log
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: SentriPet-ios-screenshots
+          path: |
+            mobile/ios/screenshots/
+            mobile/ios/build.log
+          retention-days: 14

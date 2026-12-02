@@ -1,0 +1,76 @@
+{
+  "sourceLanguage": "en",
+  "strings": {
+    "NSCameraUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet uses the camera only to scan the pairing QR code shown by the desktop app."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet はパソコンに表示されるペアリング用 QR コードの読み取りにのみカメラを使います。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet은 컴퓨터에 표시된 페어링 QR 코드를 스캔할 때만 카메라를 사용해요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet 只用相机扫描电脑上显示的配对 QR 码。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet 只用相機掃描電腦上顯示的配對 QR code。"
+          }
+        }
+      }
+    },
+    "NSLocalNetworkUsageDescription": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet fetches your AI usage from the SentriPet app on your computer over your Wi-Fi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet は Wi-Fi 経由でパソコンの SentriPet から AI の使用量を取得します。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet은 Wi-Fi를 통해 컴퓨터의 SentriPet에서 AI 사용량을 가져와요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet 通过 Wi-Fi 从你电脑上的 SentriPet 获取 AI 用量。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet 透過 Wi-Fi 向你電腦上的 SentriPet 取得 AI 用量。"
+          }
+        }
+      }
+    }
+  },
+  "version": "1.0"
+}
