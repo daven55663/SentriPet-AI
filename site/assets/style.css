@@ -324,3 +324,10 @@ footer a { color: var(--mist); }
 .timeline ul { margin: 10px 0 8px; padding-left: 20px; color: var(--mist); }
 .timeline ul li { margin: 5px 0; }
 .timeline .full { font-size: 14px; }
+
+/* ---------------------------------------------------------------- Chinese line breaks: between phrases, never inside a word */
+:lang(zh) h1, :lang(zh) h2, :lang(zh) h3 { word-break: keep-all; overflow-wrap: anywhere; text-wrap: balance; }
+:lang(zh) .hero h1 { max-width: 9em; }
+:lang(zh) .promise h2 { max-width: 10em; }
+h1, h2, h3 { text-wrap: balance; }
+p, li, figcaption { text-wrap: pretty; }
