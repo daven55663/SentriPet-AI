@@ -35,7 +35,21 @@ bash mobile/ios/ci-simulator.sh        # screenshots in mobile/ios/screenshots
 ```
 
 Debug builds understand a few launch arguments for this: `-pair <link>`, `-unpair`, `-show-picker`,
-`-scroll-details` and `-render-widgets` (draws the widgets into Documents/widgets).
+`-scroll-details`, `-scroll-away` and `-render-widgets` (draws the widgets into Documents/widgets). The script also
+runs a relay on the Mac (`node relay/dev.mjs`): once the app has the remote pass from the "same Wi-Fi", it stops the
+desktop and checks that the app read the relay's copy.
+
+## Away from home and notifications
+
+The remote pass from the same-Wi-Fi snapshot stays in the shared Keychain and is renewed for 14 days with every fetch
+on the computer's Wi-Fi; only on mobile data, or when the computer does not answer, the app and the widgets read the
+relay's sealed copy. The reminder two days before the pass ends is a local notification and works in every build.
+
+The computer's "done / waiting" notifications come through Apple's push service, which needs the push entitlement and
+therefore a paid Apple Developer account: add `aps-environment: development` to the app's entitlements in
+`project.yml` (or Signing & Capabilities → + Push Notifications) and put an APNs key on the relay (relay/README.md).
+The notification service extension (`NotifyExtension/`) opens the sealed text with the pass and writes it in the
+phone's language. Without the entitlement iOS gives the app no device token, and the switch only gives the reminder.
 
 ## Layout
 
@@ -45,4 +59,5 @@ Debug builds understand a few launch arguments for this: `-pair <link>`, `-unpai
 | `Shared/` | used by the app and the widgets: the Keychain and App Group storage, fetching, texts, the rings and the pet, the widget views |
 | `App/` | the pairing screen (in-app QR scanner, the Camera app or a pasted link), the usage screen, the choice of the main AIs, background refresh |
 | `Widget/` | the WidgetKit extension: the timeline (it fetches when the numbers are older than ten minutes) |
+| `NotifyExtension/` | the notification service extension: opens the relay's sealed notifications with the remote pass |
 | `Shared/Localizable.xcstrings` | texts in English, Traditional and Simplified Chinese, Japanese and Korean, generated from the Android app's `strings.xml` by `make-strings.py` (iOS-only texts are in that script) — run it after changing those |

@@ -39,6 +39,27 @@ CI runs both tasks on Ubuntu and keeps the APK as an artifact.
 
 `node mobile/shared/check-vectors.mjs --fetch '<link>'` does the same as the app from the command line.
 
+## Away from home
+
+When *away from home* is on at the computer, the snapshot the phone gets on the same Wi-Fi carries a remote pass
+(docs/phone-sync.md). The app keeps it sealed with its Keystore key, renews it for 14 days with every fetch on the
+computer's Wi-Fi, and reads the relay's sealed copy on mobile data or when the computer does not answer. To try it on
+the emulator with a relay on this computer (`adb reverse` makes the computer's 127.0.0.1:8787 the emulator's too):
+
+```sh
+node relay/dev.mjs
+adb reverse tcp:8787 tcp:8787
+xplat/SentriPet.Tests/bin/Release/net10.0/SentriPet.Tests.exe --phone-demo 47292 1800 10.0.2.2 mix --relay http://127.0.0.1:8787
+```
+
+Pair with the printed link, then stop the demo: the app's title line says *via the relay*.
+
+Notifications from the computer come through Firebase Cloud Messaging and need a Firebase project: put its four
+values into `~/.gradle/gradle.properties` (or the `SENTRIPET_FCM_*` environment variables) before building —
+`sentripet.fcm.appId`, `sentripet.fcm.apiKey`, `sentripet.fcm.projectId`, `sentripet.fcm.senderId` — and the
+project's service account on the relay (relay/README.md). Without them the app never starts Firebase; the switch then
+only gives the reminder two days before the pass ends.
+
 ## Layout
 
 | File | |
@@ -46,7 +67,10 @@ CI runs both tasks on Ubuntu and keeps the APK as an artifact.
 | `PhoneCrypto.kt` | HKDF-SHA256 and AES-256-GCM (javax.crypto only) |
 | `Pairing.kt` | the pairing link; `PairingStore` keeps the secret sealed with an Android Keystore key |
 | `Snapshot.kt` | the usage snapshot (org.json) |
-| `Sync.kt` | fetching over the local network, the saved snapshot, WorkManager every 15 minutes |
+| `Sync.kt` | fetching over the local network (or through the relay), the saved snapshot, WorkManager every 15 minutes |
+| `Remote.kt` | away from home: the relay's address, the remote pass (sealed like the pairing secret) and the relay's requests |
+| `Push.kt` | Firebase Cloud Messaging (only in builds with a Firebase project): the registration with the relay, the incoming messages |
+| `Notifier.kt` | the phone's notifications: an AI finished or waits (opened with the relay key), and the reminder before the pass ends |
 | `MainActivity.kt` | the pairing and usage screens; `PairLinkActivity` receives `sentripet://pair` links |
 | `Theme.kt` | colours (light and dark), text sizes and the `Ring` of the quota left |
 | `MainAis.kt` | the four main AIs shown at the top and in the widget (chosen in the app, or the first four with a number) |

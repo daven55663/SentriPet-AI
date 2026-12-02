@@ -192,7 +192,7 @@ SentriPet looks for AI tools on your computer and every one it finds becomes a p
 | Reminders | Quota notifications, "nudge me to use up weekly quota", quiet hours, warning and critical thresholds |
 | Quota use | The last 8 weekly/monthly windows per quota and their average; a notification with the summary at each reset; the usage report |
 | Growth and achievements | Growing pets on or off, the level and its experience, the ten achievements and how far you are |
-| Phone | Phone sync for the coming phone app (3.0): off by default, encrypted, paired by QR code, directly on the same Wi-Fi ([how it works and privacy](docs/phone-sync.md)) |
+| Phone | Phone sync for the coming phone apps (3.0): off by default, encrypted, paired by QR code, directly on the same Wi-Fi; *away from home* also through an encrypted relay, renewed whenever the phone is back on your Wi-Fi (at least every 14 days) ([how it works and privacy](docs/phone-sync.md)) |
 | For other programs | `usage.json` for your scripts, the local page for OBS ([format and options](docs/usage-json.md)) |
 | General | Language, start at sign-in, open the settings / log / program folder |
 
@@ -421,7 +421,9 @@ Everything stays on your computer. SentriPet never reads or sends sign-in creden
 are the daily look for a new version and the download of its list of AI tools, both from GitHub, without any usage data
 (they can be turned off). Only if you turn on phone sync (off by default) does SentriPet hand out usage numbers: an
 encrypted snapshot, without e-mail addresses, paths or chat contents, that only your paired phone can read
-([details](docs/phone-sync.md)).
+([details](docs/phone-sync.md)). With *away from home* also on, the same sealed snapshot and the "done / waiting"
+notifications go through a relay that only ever sees ciphertext, and the relay deletes everything 14 days after the
+phone was last on your Wi-Fi.
 
 | AI | Source | How often |
 |---|---|---|

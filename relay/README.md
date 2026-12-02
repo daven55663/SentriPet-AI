@@ -41,7 +41,8 @@ an account.
      Notifications service*. Then `npx wrangler@4 secret put APNS_KEY < AuthKey_XXXXXXXXXX.p8`, and `APNS_KEY_ID` (the
      key's id) and `APNS_TEAM_ID` the same way. `APNS_TOPIC` in `wrangler.toml` is the app's bundle id.
    - Android: in the Firebase project, *Project settings → Service accounts → Generate new private key*, then
-     `npx wrangler@4 secret put FCM_SERVICE_ACCOUNT < the-key.json`.
+     `npx wrangler@4 secret put FCM_SERVICE_ACCOUNT < the-key.json`. The app is built with the same project's values
+     (mobile/android/README.md).
 4. On the computer: `"phoneRelay": "https://sentripet-relay.<your subdomain>.workers.dev"` in `settings.json`, or, for
    SentriPet's own relay, `RelayClient.Official` in `src/Core/PhoneRelay.cs`.
 
