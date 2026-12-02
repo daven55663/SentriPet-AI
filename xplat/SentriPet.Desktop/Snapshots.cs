@@ -52,6 +52,7 @@ namespace SentriPet
             public PhoneSync Phone { get { return phone; } }
             public void ApplyPhoneSettings() { }
             public void RenewPhonePairing() { if (phone != null) phone.Renew(DateTime.UtcNow); }
+            public string PhoneRelayUrl { get { return RelayClient.Official; } }
             public List<string> PhoneAddresses(DateTime now) { return phone != null ? new List<string> { "192.168.1.20:" + PhoneServer.DefaultPort } : new List<string>(); }
 
             /// <summary>Stops the LAN server and removes the throwaway pairing.</summary>

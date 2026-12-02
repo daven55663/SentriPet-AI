@@ -729,5 +729,14 @@
   "換一把新的金鑰，之前配對的手機就收不到資料，要重新掃描": "Makes a new key: phones paired before get no more data until they scan again",
   "換新金鑰": "New key",
   "手機會到這些位址拿資料：{0}": "The phone gets the data from: {0}",
-  "「同一個 Wi-Fi 時直接傳」沒有開啟，或找不到這台電腦的區網位址：手機目前收不到資料（在外面也能更新的加密中繼還在開發中）。": "\"Directly on the same Wi-Fi\" is off, or this computer has no address on the local network: the phone gets no data for now (the encrypted relay that also works away from home is still in development)."
+  "「同一個 Wi-Fi 時直接傳」沒有開啟，或找不到這台電腦的區網位址：手機目前收不到資料。": "\"Directly on the same Wi-Fi\" is off, or this computer has no address on the local network: the phone gets no data for now.",
+  "在外面也能看": "Away from home",
+  "手機不在同一個 Wi-Fi 時，經由加密中繼取得用量，Claude Code 或 Codex 做完、等你回覆時也會收到通知；中繼只拿得到密文。手機每 14 天要連上這台電腦的 Wi-Fi 一次，才能繼續在外面查看。": "When the phone is not on the same Wi-Fi, it gets the numbers through the encrypted relay, and a notification when Claude Code or Codex finishes or waits for you; the relay only sees ciphertext. The phone needs to be on this computer's Wi-Fi once every 14 days to keep working away from home.",
+  "SentriPet 的中繼還沒開放。自行架設的中繼，可以把位址填在設定資料夾裡 settings.json 的 phoneRelay。": "SentriPet's relay is not open yet. For a relay of your own, put its address in phoneRelay in settings.json in the settings folder.",
+  "等手機在同一個 Wi-Fi 下打開 SentriPet App 一次，之後在外面也能看。": "Open the SentriPet app once with the phone on the same Wi-Fi; after that it also works away from home.",
+  "要先打開「同一個 Wi-Fi 時直接傳」：手機只有在同一個 Wi-Fi 下才拿得到在外面用的通行證。": "Turn on \"Directly on the same Wi-Fi\" first: the phone gets its pass for away from home only on the same Wi-Fi.",
+  "手機已超過 14 天沒有連上這台電腦的 Wi-Fi，在外面查看已暫停；讓手機連上同一個 Wi-Fi 一次即可恢復。": "The phone has not been on this computer's Wi-Fi for 14 days, so away from home is paused; it comes back once the phone is on the same Wi-Fi again.",
+  "在外面也能看，有效到 {0}；手機每次連上同一個 Wi-Fi 都會再延長 14 天。": "Works away from home until {0}; every time the phone is on the same Wi-Fi it runs 14 more days.",
+  "中繼暫時連不上（{0}），稍後會再試。": "The relay cannot be reached right now ({0}); SentriPet tries again later.",
+  "中繼：{0}": "Relay: {0}"
 }

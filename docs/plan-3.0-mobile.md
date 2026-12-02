@@ -18,7 +18,7 @@
 |---|---|---|---|
 | 桌面版 | 現有 `xplat/`、`src/` | C#、.NET 10、Avalonia 12 | 產生手機用的用量快照、顯示配對 QR code、區網服務、上傳中繼 |
 | 區網同步 | 桌面版的 `UsageServer` | HTTP、AES-256-GCM | 手機與電腦在同一個 Wi-Fi 時，直接向電腦取快照 |
-| 加密中繼 | `relay/`（新增） | Cloudflare Workers、TypeScript | 暫存加密後的快照，收到新快照或提醒時發推播 |
+| 加密中繼 | `relay/`（新增） | Cloudflare Workers、Durable Objects、JavaScript | 在遠端通行證的期限內暫存加密後的快照，收到提醒時發推播，到期自動刪除 |
 | iOS App | `mobile/ios/`（新增） | Swift、SwiftUI、WidgetKit、ActivityKit | 小工具、即時動態、通知、App 內桌寵 |
 | Android App | `mobile/android/`（新增） | Kotlin、Jetpack Compose、Jetpack Glance、Firebase Cloud Messaging（FCM） | 小工具、常駐通知、通知、App 內桌寵 |
 
@@ -33,6 +33,13 @@
 區網同步與加密中繼兩條路都做。區網同步不經過任何伺服器，最單純也最隱私，手機在家或辦公室的 Wi-Fi 下直接向電腦取快照；
 加密中繼則讓人在外面時也能更新，推播也必須經過它。區網服務預設關閉，開啟後才在區網介面上提供加密快照；
 Windows 第一次會跳出防火牆詢問，iPhone 會詢問「區域網路」權限，兩者都在畫面上先說明。電腦換了 IP 時，手機以 Bonjour（mDNS）重新找到它。
+
+人在外面時的查看以「遠端通行證」控管，也就是電腦另外產生、專供中繼使用的一組 32 位元組隨機金鑰，用來確認手機仍在使用者身邊。
+配對時掃描 QR code 是第一次驗證；之後電腦只在手機於同一個 Wi-Fi 下取得快照時交出通行證，中繼上的資料不含這張通行證。通行證的期限是最後一次在同一個 Wi-Fi 下取得快照後的 14 天，
+人在家時 App 或背景更新會自動延長，不需要任何操作；超過 14 天沒有回到電腦的 Wi-Fi，遠端查看與推播便暫停，到期前兩天手機先行提醒，
+中繼也會在到期時自行刪除資料。驗證方式選擇 Wi-Fi 而不採用藍牙，原因是區網連線已經存在，不需要額外硬體；藍牙則要求電腦具備藍牙，
+Windows、macOS 與 Linux 各需一套實作，iPhone 在背景使用藍牙的限制也較多。這項設計同時限制手機遺失的影響，遺失的手機最多 14 天後就取不到資料，
+在電腦上解除配對則立即失效。通行證的推導方式、中繼的請求格式與推播內容寫在 `docs/phone-sync.md`。
 
 ## 三、小工具、即時動態與推播
 
@@ -71,6 +78,12 @@ GitHub Sponsors 目前不支援臺灣的收款人，因此贊助改以 PayPal �
 贊助屬自願性質，不提供任何商品或服務，可用來支應 Apple Developer Program 的年費。iOS 的開發不必等到募款成功，
 階段三全程可用免費帳號在自己的 iPhone 上進行，等要開推播或給其他人安裝時，再加入 Apple Developer Program。
 
+中繼採共用的無伺服器服務，由專案在 Cloudflare Workers 部署一份供所有使用者使用，其他使用者不必自行架設，專案也不必維護任何主機。
+Cloudflare 的免費方案中，Workers 與 Durable Objects 每天各有 100,000 次請求的額度；依階段四的上傳頻率估算，每位使用者每天約有三百至五百次請求，
+免費方案約可支應兩百位使用者，超過時改用每月 5 美元起的付費方案，由贊助支應。額度用完時只有當天的遠端查看暫停，同一個 Wi-Fi 下的直接傳送不受影響。
+iOS 的推播必須以專案在 Apple Developer Program 取得的推播金鑰送出，因此只能由專案的中繼代發；自行架設的中繼仍可提供遠端查看，
+Android 推播則需自備 Firebase 專案。iOS 推播的程式在階段四一併完成，加入 Apple Developer Program 並設定推播金鑰後即可啟用，在那之前 iPhone 仍可在外面查看用量。
+
 ## 五、分階段時程
 
 各階段的交付內容與所需帳號如下表；每個階段都加進持續整合（continuous integration, CI）的自動檢查，Android 在 Linux 上以 Gradle 建置與測試，iOS 在 macOS 上建置未簽章的版本並執行單元測試，中繼以本機模擬環境測試。
@@ -80,7 +93,7 @@ GitHub Sponsors 目前不支援臺灣的收款人，因此贊助改以 PayPal �
 | 一、桌面版的資料端 | 用量快照格式與文件、加密與共用測試資料、設定頁的手機同步與配對 QR code、區網服務 | 無 |
 | 二、Android App | 配對、區網同步、Glance 小工具、App 內詳細頁，於 GitHub Releases 發佈 APK | 無 |
 | 三、iOS App | 配對、區網同步、WidgetKit 主畫面與鎖定畫面小工具、App 內詳細頁 | Apple 免費帳號 |
-| 四、中繼與推播 | Cloudflare 中繼、Android 推播與常駐通知、iOS 推播與即時動態 | iOS 部分需付費帳號 |
+| 四、中繼與推播 | Cloudflare 中繼、14 天的遠端通行證、Android 推播與常駐通知、iOS 推播與即時動態 | iOS 推播需付費帳號 |
 | 五、桌寵與上架 | 手機端的自訂造型繪製與一款內建造型、Google Play、TestFlight、App Store，發佈 3.0 | 上架需付費帳號 |
 
 各階段的工作項目與進度記錄在 GitHub 的 [3.0 開發路線圖（#47）](https://github.com/daven55663/SentriPet-AI/issues/47)，

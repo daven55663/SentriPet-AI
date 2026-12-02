@@ -25,6 +25,7 @@ namespace SentriPet
             ReportTests.Run(t);
             ExportTests.Run(t);
             PhoneTests.Run(t);
+            PhoneRemoteTests.Run(t);
             CustomLinesTests.Run(t);
             GrowthTests.Run(t);
             CustomThemeTests.Run(t);

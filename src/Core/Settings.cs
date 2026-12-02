@@ -25,6 +25,8 @@ namespace SentriPet
         public bool PhoneSync;                // send the sealed usage snapshot to paired phones (3.0, #48, see PhoneSync)
         public bool PhoneLan = true;          // …directly on the same Wi-Fi (the LAN server)
         public int PhonePort = PhoneServer.DefaultPort;
+        public bool PhoneRemote;              // …and away from home, through the encrypted relay (#51)
+        public string PhoneRelay = "";        // the relay's https address; empty = SentriPet's own (RelayClient.Official)
         public bool HideOnFullscreen = true;  // step aside for full-screen videos / games
         public bool ClaudeEstimate = true;    // fill the gaps between desktop samples from Claude Code transcripts
         public bool Chatty = true;            // idle speech bubbles
@@ -116,6 +118,8 @@ namespace SentriPet
                 s.PhoneSync = Json.Bool(Json.Get(o, "phoneSync")) ?? false;
                 s.PhoneLan = Json.Bool(Json.Get(o, "phoneLan")) ?? true;
                 s.PhonePort = (int)Clamp(Json.Num(Json.Get(o, "phonePort")) ?? PhoneServer.DefaultPort, 1024, 65535);
+                s.PhoneRemote = Json.Bool(Json.Get(o, "phoneRemote")) ?? false;
+                s.PhoneRelay = Json.Str(Json.Get(o, "phoneRelay")) ?? "";
                 s.HideOnFullscreen = Json.Bool(Json.Get(o, "hideOnFullscreen")) ?? true;
                 s.ClaudeEstimate = Json.Bool(Json.Get(o, "claudeEstimate")) ?? true;
                 s.Chatty = Json.Bool(Json.Get(o, "chatty")) ?? true;
@@ -210,6 +214,8 @@ namespace SentriPet
                 o["phoneSync"] = PhoneSync;
                 o["phoneLan"] = PhoneLan;
                 o["phonePort"] = PhonePort;
+                o["phoneRemote"] = PhoneRemote;
+                o["phoneRelay"] = PhoneRelay;
                 o["hideOnFullscreen"] = HideOnFullscreen;
                 o["claudeEstimate"] = ClaudeEstimate;
                 o["chatty"] = Chatty;

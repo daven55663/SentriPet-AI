@@ -1,0 +1,12 @@
+{
+  "name": "sentripet-relay",
+  "private": true,
+  "description": "SentriPet's encrypted relay (Cloudflare Worker): away from home for the phone apps",
+  "license": "GPL-3.0-or-later",
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/relay.test.mjs",
+    "dev": "node dev.mjs",
+    "deploy": "npx wrangler@4 deploy"
+  }
+}

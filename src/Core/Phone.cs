@@ -116,6 +116,27 @@ namespace SentriPet
         /// <summary>What the phone shows to read (LAN, relay): 32 bytes as base64url.</summary>
         public static string Token(byte[] secret) { return B64Url(HKDF.DeriveKey(HashAlgorithmName.SHA256, secret, 32, new byte[0], TokenInfo)); }
 
+        // the remote pass (#51): 32 random bytes the phone gets only on the same Wi-Fi; the relay knows only what comes from it
+        static readonly byte[] RelayKeyInfo = Encoding.ASCII.GetBytes("SentriPet relay v1 key");
+        static readonly byte[] RelayChannelInfo = Encoding.ASCII.GetBytes("SentriPet relay v1 channel");
+        static readonly byte[] ReadInfo = Encoding.ASCII.GetBytes("SentriPet relay v1 read");
+        static readonly byte[] WriteInfo = Encoding.ASCII.GetBytes("SentriPet relay v1 write");
+
+        /// <summary>The key of the relay's snapshot and of the notifications.</summary>
+        public static byte[] RelayKey(byte[] pass) { return HKDF.DeriveKey(HashAlgorithmName.SHA256, pass, 32, new byte[0], RelayKeyInfo); }
+
+        /// <summary>The relay's name for this pass: 16 bytes as lowercase hex.</summary>
+        public static string RelayChannel(byte[] pass) { return Convert.ToHexString(HKDF.DeriveKey(HashAlgorithmName.SHA256, pass, 16, new byte[0], RelayChannelInfo)).ToLowerInvariant(); }
+
+        /// <summary>What the phone shows the relay.</summary>
+        public static string ReadToken(byte[] pass) { return B64Url(HKDF.DeriveKey(HashAlgorithmName.SHA256, pass, 32, new byte[0], ReadInfo)); }
+
+        /// <summary>What the computer shows the relay.</summary>
+        public static string WriteToken(byte[] pass) { return B64Url(HKDF.DeriveKey(HashAlgorithmName.SHA256, pass, 32, new byte[0], WriteInfo)); }
+
+        /// <summary>The SHA-256 of a token as written (its ASCII text), lowercase hex: all the relay keeps of it.</summary>
+        public static string TokenHash(string token) { return Convert.ToHexString(SHA256.HashData(Encoding.ASCII.GetBytes(token))).ToLowerInvariant(); }
+
         public static byte[] Seal(byte[] key, byte[] plaintext, byte[] nonce = null)
         {
             nonce = nonce ?? RandomNumberGenerator.GetBytes(NonceBytes);
@@ -179,6 +200,11 @@ namespace SentriPet
         public const int LinkVersion = 1;
         public byte[] Secret { get; private set; }
         public DateTime CreatedAt { get; private set; }
+        /// <summary>The remote pass (#51) while "away from home" is on: the phone gets it only on the same Wi-Fi.</summary>
+        public byte[] RemotePass { get; private set; }
+        /// <summary>When a phone last got the snapshot on the same Wi-Fi with this pass (the pass lasts 14 days from then).</summary>
+        public DateTime? LanSeenAt { get; private set; }
+        DateTime? lanSeenSaved;
 
         readonly string file;
 
@@ -192,6 +218,8 @@ namespace SentriPet
         public PhonePairing Load()
         {
             Secret = null;
+            RemotePass = null;
+            LanSeenAt = null;
             try
             {
                 if (!File.Exists(file)) return this;
@@ -201,17 +229,26 @@ namespace SentriPet
                 {
                     Secret = s;
                     CreatedAt = Json.Date(Json.Get(o, "createdAt")) ?? DateTime.UtcNow;
+                    var r = Json.Obj(Json.Get(o, "remote"));
+                    var pass = r != null ? PhoneCrypto.FromB64Url(Json.Str(Json.Get(r, "pass"))) : null;
+                    if (pass != null && pass.Length == PhoneCrypto.SecretBytes)
+                    {
+                        RemotePass = pass;
+                        LanSeenAt = lanSeenSaved = Json.Date(Json.Get(r, "lanSeenAt"));
+                    }
                 }
             }
             catch (Exception ex) { Log.Warn("phone.json: " + ex.Message); }
             return this;
         }
 
-        /// <summary>A new secret: every phone paired before stops getting the numbers.</summary>
+        /// <summary>A new secret (and a new remote pass, when there is one): every phone paired before stops getting the numbers.</summary>
         public void Renew(DateTime nowUtc)
         {
             Secret = PhoneCrypto.NewSecret();
             CreatedAt = nowUtc;
+            if (RemotePass != null) RemotePass = PhoneCrypto.NewSecret();
+            LanSeenAt = lanSeenSaved = null;
             Save();
         }
 
@@ -219,8 +256,39 @@ namespace SentriPet
         public void Forget()
         {
             Secret = null;
+            RemotePass = null;
+            LanSeenAt = lanSeenSaved = null;
             try { if (File.Exists(file)) File.Delete(file); }
             catch (Exception ex) { Log.Warn("phone.json: " + ex.Message); }
+        }
+
+        /// <summary>"Away from home" was turned on: a remote pass, valid once a phone fetched it on the same Wi-Fi.</summary>
+        public void NewRemote()
+        {
+            if (Secret == null) return;
+            RemotePass = PhoneCrypto.NewSecret();
+            LanSeenAt = lanSeenSaved = null;
+            Save();
+        }
+
+        /// <summary>"Away from home" was turned off.</summary>
+        public void ForgetRemote()
+        {
+            if (RemotePass == null) return;
+            RemotePass = null;
+            LanSeenAt = lanSeenSaved = null;
+            Save();
+        }
+
+        /// <summary>A phone got the snapshot (with the pass) on the same Wi-Fi: the pass runs 14 days from now.
+        /// Written to phone.json at most every ten minutes (phones ask every minute while the app is open).</summary>
+        public void SeenOnLan(DateTime nowUtc)
+        {
+            if (RemotePass == null) return;
+            LanSeenAt = nowUtc;
+            if (lanSeenSaved.HasValue && nowUtc - lanSeenSaved.Value < TimeSpan.FromMinutes(10)) return;
+            lanSeenSaved = nowUtc;
+            Save();
         }
 
         void Save()
@@ -235,6 +303,12 @@ namespace SentriPet
                     { "secret", PhoneCrypto.B64Url(Secret) },
                     { "createdAt", CreatedAt.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) },
                 };
+                if (RemotePass != null)
+                    o["remote"] = new Dictionary<string, object>
+                    {
+                        { "pass", PhoneCrypto.B64Url(RemotePass) },
+                        { "lanSeenAt", LanSeenAt.HasValue ? LanSeenAt.Value.ToString("yyyy-MM-dd'T'HH:mm:ss'Z'", CultureInfo.InvariantCulture) : null },
+                    };
                 string tmp = file + ".tmp";
                 File.WriteAllText(tmp, Json.Serialize(o, true), new UTF8Encoding(false));
                 if (File.Exists(file)) File.Replace(tmp, file, null);

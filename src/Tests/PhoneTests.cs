@@ -28,6 +28,11 @@ namespace SentriPet
         /// <summary>The fixed secret of the test vectors: bytes 0x00…0x1f.</summary>
         static byte[] FixedSecret { get { return Enumerable.Range(0, 32).Select(i => (byte)i).ToArray(); } }
 
+        /// <summary>The fixed remote pass of the test vectors (#51): bytes 0x20…0x3f.</summary>
+        static byte[] FixedPass { get { return Enumerable.Range(32, 32).Select(i => (byte)i).ToArray(); } }
+
+        const string ExampleNotification = "{\"provider\":\"claude\",\"name\":\"Claude\",\"kind\":\"done\",\"at\":\"2026-12-02T07:59:00Z\",\"seconds\":61}";
+
         internal static List<ProviderView> Views(double claudeLeft)
         {
             var five = new Meter { Key = "five_hour", Label = "5 小時", ShortLabel = "5h", Used = 100 - claudeLeft, WindowMinutes = 300, ResetsAt = Now.AddMinutes(133), UsedApprox = true };
@@ -162,6 +167,25 @@ namespace SentriPet
             var now = Json.Obj(Json.Parse(Json.Serialize(PhoneSnapshot.Build(Views(58.26), Events(), new List<string> { "192.168.1.20:47292" }, Now), false)));
             string missing = string.Join(", ", Keys(now).Except(Keys(example)));
             t.Check("範例快照涵蓋目前所有欄位", missing.Length == 0, missing.Length == 0 ? null : "missing: " + missing);
+            var exampleRemote = Json.Obj(Json.Get(example, "remote"));
+            t.Check("範例快照有 remote（同一個 Wi-Fi 才有的通行證）", exampleRemote != null && Json.Str(Json.Get(exampleRemote, "pass")) == PhoneCrypto.B64Url(FixedPass)
+                && Json.Num(Json.Get(exampleRemote, "days")) == RemotePass.Days);
+
+            // the remote pass (#51): its four values, the token hash and a sealed notification
+            var r = Json.Obj(Json.Get(v, "remote"));
+            var pass = r != null ? PhoneCrypto.FromB64Url(Json.Str(Json.Get(r, "pass"))) : null;
+            t.Check("測試資料的遠端通行證", pass != null && pass.SequenceEqual(FixedPass));
+            if (pass == null) return;
+            var rp = new RemotePass(pass);
+            t.Equal("中繼金鑰相同", Json.Str(Json.Get(r, "relayKey")), Convert.ToHexString(rp.Key).ToLowerInvariant());
+            t.Equal("中繼頻道相同", Json.Str(Json.Get(r, "relayChannel")), rp.Channel);
+            t.Equal("讀取權杖相同", Json.Str(Json.Get(r, "readToken")), rp.Read);
+            t.Equal("寫入權杖相同", Json.Str(Json.Get(r, "writeToken")), rp.Write);
+            t.Equal("讀取權杖的雜湊相同", Json.Str(Json.Get(r, "readHash")), rp.ReadHash);
+            var note = Json.Obj(Json.Get(r, "notification"));
+            var noteNonce = Convert.FromHexString(Json.Str(Json.Get(note, "nonce")));
+            var notePlain = Encoding.UTF8.GetBytes(Json.Str(Json.Get(note, "plaintext")));
+            t.Equal("加密後的推播相同", Json.Str(Json.Get(note, "envelope")), PhoneCrypto.B64Url(PhoneCrypto.Seal(rp.Key, notePlain, noteNonce)));
         }
 
         static IEnumerable<string> Keys(Dictionary<string, object> o)
@@ -185,6 +209,8 @@ namespace SentriPet
             var snap = PhoneSnapshot.Build(Views(58.26), Events(), new List<string> { "192.168.1.20:47292" }, Now);
             snap["appVersion"] = "3.0.0";
             snap["language"] = "en";
+            snap["remote"] = new Dictionary<string, object> { { "pass", PhoneCrypto.B64Url(FixedPass) }, { "relay", "https://relay.example.com" }, { "days", RemotePass.Days } };
+            var rp = new RemotePass(FixedPass);
             string snapText = Json.Serialize(snap, false);
             var plain = new[] { "", "{\"hello\":\"phone\"}", "中文與 emoji ✦", snapText };
             var sealedList = new List<object>();
@@ -210,7 +236,7 @@ namespace SentriPet
             var lan = new List<string> { "192.168.1.20:47292", "10.0.0.7:47292" };
             return new Dictionary<string, object>
             {
-                { "about", "Test vectors for SentriPet phone sync (docs/phone-sync.md). The desktop app (C#), the phone apps (Swift, Kotlin) and the relay must all get these results. Binary values are lowercase hex (key, channel, nonce) or base64url without padding (secret, token, envelope)." },
+                { "about", "Test vectors for SentriPet phone sync (docs/phone-sync.md). The desktop app (C#), the phone apps (Swift, Kotlin) and the relay must all get these results. Binary values are lowercase hex (key, channel, nonce, hash) or base64url without padding (secret, pass, token, envelope). \"remote\" is the remote pass of away from home (#51): its values come from the pass by HKDF-SHA256 like the pairing secret's; readHash is the SHA-256 of the read token's ASCII text." },
                 { "version", 1 },
                 { "secret", PhoneCrypto.B64Url(secret) },
                 { "key", Convert.ToHexString(key).ToLowerInvariant() },
@@ -220,6 +246,21 @@ namespace SentriPet
                 { "rejected", rejected },
                 { "pairing", new Dictionary<string, object> { { "name", "Desk PC 書房" }, { "lan", lan.Cast<object>().ToList() }, { "link", PhonePairing.Link(secret, "Desk PC 書房", lan) } } },
                 { "snapshotExample", snap },
+                { "remote", new Dictionary<string, object>
+                    {
+                        { "pass", PhoneCrypto.B64Url(FixedPass) },
+                        { "relayKey", Convert.ToHexString(rp.Key).ToLowerInvariant() },
+                        { "relayChannel", rp.Channel },
+                        { "readToken", rp.Read },
+                        { "writeToken", rp.Write },
+                        { "readHash", rp.ReadHash },
+                        { "notification", new Dictionary<string, object>
+                            {
+                                { "nonce", Convert.ToHexString(nonce(12)).ToLowerInvariant() },
+                                { "plaintext", ExampleNotification },
+                                { "envelope", PhoneCrypto.B64Url(PhoneCrypto.Seal(rp.Key, Encoding.UTF8.GetBytes(ExampleNotification), nonce(12))) },
+                            } },
+                    } },
             };
         }
 

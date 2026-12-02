@@ -50,6 +50,14 @@ jobs:
         if: runner.os == 'Linux'
         run: node mobile/shared/check-vectors.mjs
 
+      - name: The encrypted relay's tests (Node, the Cloudflare Worker's code)
+        if: runner.os == 'Linux'
+        run: node --test relay/test/relay.test.mjs
+
+      - name: Away from home end to end (local relay, the desktop's phone sync, a stand-in phone)
+        if: runner.os == 'Linux'
+        run: bash mobile/shared/e2e-relay.sh
+
       - name: Chinese fonts for the screenshots (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk > /dev/null

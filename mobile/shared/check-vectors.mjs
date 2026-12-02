@@ -2,8 +2,10 @@
 // code, and the same API the relay (Cloudflare Workers) will use. Run: node mobile/shared/check-vectors.mjs
 //
 // It is also a stand-in for the phone: with a pairing link it fetches the snapshot from the computer on the LAN and
-// decrypts it, the way the apps will:
-//   node mobile/shared/check-vectors.mjs --fetch "sentripet://pair?v=1&s=…&l=192.168.1.20:47292"
+// decrypts it, the way the apps do; with --away it then also fetches the relay's copy with the remote pass it got (#51),
+// and with --expect-push it registers for "done" notifications and waits for one (only against the local relay,
+// relay/dev.mjs, which collects the notifications instead of sending them):
+//   node mobile/shared/check-vectors.mjs --fetch "sentripet://pair?v=1&s=…&l=192.168.1.20:47292" [--away [--expect-push]]
 //
 // Format: docs/phone-sync.md. Exit code = number of failures.
 
@@ -33,6 +35,21 @@ export async function derive(secret) {
     channel: hex(await hkdf(secret, "SentriPet phone v1 channel", 16)),
     token: b64url(await hkdf(secret, "SentriPet phone v1 token", 32)),
   };
+}
+
+/** The remote pass's values (#51): the relay's key and channel, the phone's and the computer's tokens. */
+export async function deriveRemote(pass) {
+  return {
+    key: await hkdf(pass, "SentriPet relay v1 key", 32),
+    channel: hex(await hkdf(pass, "SentriPet relay v1 channel", 16)),
+    read: b64url(await hkdf(pass, "SentriPet relay v1 read", 32)),
+    write: b64url(await hkdf(pass, "SentriPet relay v1 write", 32)),
+  };
+}
+
+/** SHA-256 of a token's ASCII text, lowercase hex: all the relay keeps of a token. */
+export async function tokenHash(token) {
+  return hex(await subtle.digest("SHA-256", enc.encode(token)));
 }
 
 /** 0x01 ‖ nonce (12) ‖ ciphertext ‖ tag (16), the first byte authenticated as associated data. */
@@ -91,11 +108,23 @@ async function checkVectors() {
   check("pairing link", p && p.version === 1 && b64url(p.secret) === v.secret && p.name === v.pairing.name && p.lan.join() === v.pairing.lan.join());
   const snap = JSON.parse(v.sealed.at(-1).plaintext);
   check("the sealed snapshot is the example", snap.format === "sentripet-phone" && snap.version === 1 && JSON.stringify(snap) === JSON.stringify(v.snapshotExample));
+
+  const r = await deriveRemote(fromB64url(v.remote.pass));
+  check("remote: relay key", hex(r.key) === v.remote.relayKey, hex(r.key));
+  check("remote: relay channel", r.channel === v.remote.relayChannel, r.channel);
+  check("remote: read token", r.read === v.remote.readToken);
+  check("remote: write token", r.write === v.remote.writeToken);
+  check("remote: read token hash", (await tokenHash(r.read)) === v.remote.readHash);
+  const n = v.remote.notification;
+  const sealedNote = await seal(r.key, enc.encode(n.plaintext), fromHex(n.nonce));
+  const openedNote = await open(r.key, fromB64url(n.envelope));
+  check("remote: sealed notification", b64url(sealedNote) === n.envelope && openedNote !== null && dec.decode(openedNote) === n.plaintext);
+  check("remote: the example snapshot carries the pass", snap.remote?.pass === v.remote.pass && snap.remote?.days === 14);
   console.log(`${failed === 0 ? "ALL PASS" : failed + " FAILED"}  (${passed} passed, ${failed} failed)`);
   return failed;
 }
 
-async function fetchSnapshot(link) {
+async function fetchSnapshot(link, away) {
   const p = parseLink(link);
   if (!p) throw new Error("not a pairing link");
   const d = await derive(p.secret);
@@ -108,7 +137,8 @@ async function fetchSnapshot(link) {
       const s = JSON.parse(dec.decode(plain));
       console.log(`${addr}: snapshot ${s.format} v${s.version} from SentriPet ${s.appVersion}, updated ${s.updatedAt}`);
       for (const pv of s.providers) console.log(`  ${pv.name}: ${pv.remaining ?? "—"}% left${pv.plan ? " (" + pv.plan + ")" : ""}`);
-      return 0;
+      if (!away) return 0;
+      return await fetchAway(s.remote);
     } catch (e) {
       console.log(`${addr}: ${e.message}`);
     }
@@ -116,5 +146,52 @@ async function fetchSnapshot(link) {
   return 1;
 }
 
+/** Away from home: the relay's copy, with the pass from the LAN snapshot (waits up to 20 s for the computer's upload). */
+async function fetchAway(remote) {
+  if (!remote?.pass || !remote?.relay) { console.log("away: the LAN snapshot carries no remote pass (away from home is off)"); return 1; }
+  const r = await deriveRemote(fromB64url(remote.pass));
+  const url = `${remote.relay}/v1/c/${r.channel}/snapshot`;
+  for (let tries = 0; tries < 20; tries++) {
+    const res = await fetch(url, { headers: { Authorization: `Bearer ${r.read}` }, signal: AbortSignal.timeout(4000) });
+    if (res.status === 200) {
+      const plain = await open(r.key, new Uint8Array(await res.arrayBuffer()));
+      if (!plain) { console.log("away: cannot decrypt the relay's copy"); return 1; }
+      const s = JSON.parse(dec.decode(plain));
+      const clean = !("remote" in s) && !("lan" in s);
+      console.log(`away: the relay's copy, updated ${s.updatedAt}, ${s.providers.length} AI(s)${clean ? ", without the pass and the LAN addresses" : " — IT CARRIES THE PASS OR THE LAN ADDRESSES"}`);
+      if (!clean) return 1;
+      return process.argv.includes("--expect-push") ? await expectPush(remote.relay, r) : 0;
+    }
+    if (res.status !== 404) { console.log(`away: HTTP ${res.status}`); return 1; }
+    await new Promise((ok) => setTimeout(ok, 1000));
+  }
+  console.log("away: the computer uploaded nothing within 20 s");
+  return 1;
+}
+
+/** Registers this stand-in phone for "done" and waits up to 45 s for one, collected by the local relay. */
+async function expectPush(relay, r) {
+  const id = "5e" + "0".repeat(29) + "1";
+  const token = "standin-phone-0001";
+  const reg = await fetch(`${relay}/v1/c/${r.channel}/devices/${id}`, {
+    method: "PUT", headers: { Authorization: `Bearer ${r.read}` }, body: JSON.stringify({ platform: "fcm", token, kinds: ["done"] }),
+  });
+  if (reg.status !== 204) { console.log(`push: registering answered HTTP ${reg.status}`); return 1; }
+  for (let tries = 0; tries < 45; tries++) {
+    const pushes = await (await fetch(`${relay}/dev/pushes`)).json();
+    const mine = pushes.filter((p) => p.token === token);
+    if (mine.length > 0) {
+      const plain = await open(r.key, fromB64url(mine.at(-1).sp));
+      if (!plain) { console.log("push: cannot open the notification"); return 1; }
+      const note = JSON.parse(dec.decode(plain));
+      console.log(`push: ${note.name} ${note.kind} after ${note.seconds} s (sealed; the relay saw only "${mine.at(-1).kind}")`);
+      return note.kind === "done" ? 0 : 1;
+    }
+    await new Promise((ok) => setTimeout(ok, 1000));
+  }
+  console.log("push: no notification within 45 s");
+  return 1;
+}
+
 const i = process.argv.indexOf("--fetch");
-process.exitCode = i >= 0 ? await fetchSnapshot(process.argv[i + 1] ?? "") : await checkVectors();
+process.exitCode = i >= 0 ? await fetchSnapshot(process.argv[i + 1] ?? "", process.argv.includes("--away")) : await checkVectors();

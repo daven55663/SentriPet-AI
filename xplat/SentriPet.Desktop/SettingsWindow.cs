@@ -53,6 +53,8 @@ namespace SentriPet
         void ApplyPhoneSettings();
         void RenewPhonePairing();
         List<string> PhoneAddresses(DateTime now);
+        /// <summary>The relay "away from home" uses (#51): the user's own or SentriPet's; empty while there is none.</summary>
+        string PhoneRelayUrl { get; }
     }
 
     /// <summary>
@@ -1049,12 +1051,50 @@ namespace SentriPet
                 busy.Margin = new Thickness(0, -4, 0, 10);
                 rows.Children.Add(busy);
             }
+            Row(rows, L.T("在外面也能看"), L.T("手機不在同一個 Wi-Fi 時，經由加密中繼取得用量，Claude Code 或 Codex 做完、等你回覆時也會收到通知；中繼只拿得到密文。手機每 14 天要連上這台電腦的 Wi-Fi 一次，才能繼續在外面查看。"),
+                Toggle(S.PhoneRemote, v => { S.PhoneRemote = v; ctl.ApplyPhoneSettings(); SaveSoon(); ShowPhone(); }));
+            if (S.PhoneRemote) rows.Children.Add(RemoteStatus(phone));
             qrButton = Btn(L.T("顯示 QR code"), ToggleQr);
             Row(rows, L.T("配對手機"), L.T("用 SentriPet 手機 App 掃描 QR code。QR code 裡有解開資料的金鑰，不要讓別人拍到，直播或分享螢幕時也別打開。"), qrButton);
             qrHost = new StackPanel { IsVisible = false, Margin = new Thickness(0, 0, 0, 12) };
             rows.Children.Add(qrHost);
             Row(rows, L.T("解除所有手機的配對"), L.T("換一把新的金鑰，之前配對的手機就收不到資料，要重新掃描"),
                 Btn(L.T("換新金鑰"), () => { ctl.RenewPhonePairing(); ShowPhone(); }));
+        }
+
+        /// <summary>Where "away from home" stands: no relay yet, waiting for the phone on the same Wi-Fi, valid until when, expired.</summary>
+        Control RemoteStatus(PhoneSync phone)
+        {
+            var now = DateTime.UtcNow;
+            var state = phone != null ? phone.Remote(now) : PhoneSync.RemoteState.NoRelay;
+            string text;
+            bool warn = false;
+            switch (state)
+            {
+                case PhoneSync.RemoteState.NoRelay:
+                    text = L.T("SentriPet 的中繼還沒開放。自行架設的中繼，可以把位址填在設定資料夾裡 settings.json 的 phoneRelay。");
+                    warn = true;
+                    break;
+                case PhoneSync.RemoteState.WaitingForPhone:
+                    text = S.PhoneLan ? L.T("等手機在同一個 Wi-Fi 下打開 SentriPet App 一次，之後在外面也能看。")
+                                      : L.T("要先打開「同一個 Wi-Fi 時直接傳」：手機只有在同一個 Wi-Fi 下才拿得到在外面用的通行證。");
+                    warn = !S.PhoneLan;
+                    break;
+                case PhoneSync.RemoteState.Expired:
+                    text = L.T("手機已超過 14 天沒有連上這台電腦的 Wi-Fi，在外面查看已暫停；讓手機連上同一個 Wi-Fi 一次即可恢復。");
+                    warn = true;
+                    break;
+                default:
+                    text = L.F("在外面也能看，有效到 {0}；手機每次連上同一個 Wi-Fi 都會再延長 14 天。", Fmt.When(phone.RemoteExpiresUtc));
+                    var relay = phone.Relay;
+                    if (relay != null && relay.LastError != null) { text += " " + L.F("中繼暫時連不上（{0}），稍後會再試。", relay.LastError); warn = true; }
+                    break;
+            }
+            if (state != PhoneSync.RemoteState.NoRelay && !string.IsNullOrEmpty(ctl.PhoneRelayUrl)) text += "\n" + L.F("中繼：{0}", ctl.PhoneRelayUrl);
+            var t = Txt(text, 12, warn ? Palette.Hex("#FCA5A5") : SubC, FontWeight.Normal);
+            t.Margin = new Thickness(0, -4, 0, 10);
+            t.Tag = "phone-remote";
+            return t;
         }
 
         /// <summary>Shows the pairing QR code for three minutes (or hides it).</summary>
@@ -1086,7 +1126,7 @@ namespace SentriPet
                 Background = Brushes.White, Tag = "phone-qr",
             });
             string where = lan.Count > 0 ? L.F("手機會到這些位址拿資料：{0}", string.Join(", ", lan))
-                         : L.T("「同一個 Wi-Fi 時直接傳」沒有開啟，或找不到這台電腦的區網位址：手機目前收不到資料（在外面也能更新的加密中繼還在開發中）。");
+                         : L.T("「同一個 Wi-Fi 時直接傳」沒有開啟，或找不到這台電腦的區網位址：手機目前收不到資料。");
             var info = Txt(where, 11.5, lan.Count > 0 ? SubC : Palette.Hex("#FCA5A5"), FontWeight.Normal);
             info.Margin = new Thickness(0, 8, 0, 0);
             qrHost.Children.Add(info);

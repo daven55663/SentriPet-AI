@@ -1,6 +1,7 @@
 using System;
 using System.Diagnostics;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace SentriPet
@@ -17,8 +18,9 @@ namespace SentriPet
             // the Codex tests start this program again as a stand-in for "codex app-server"
             if (args.Length > 0 && args[0] == "--fake-codex-app-server")
                 return FakeCodexServer.Run(args.Length > 1 ? args[1] : null, Array.IndexOf(args, "--unit-params") > 1);
-            // --phone-demo PORT SECONDS [HOST] [a|b|c|mix]: the desktop's real phone server, on this computer only, with the sample numbers —
-            // for trying the phone apps in an emulator (Android reaches this computer as 10.0.2.2) without a firewall prompt
+            // --phone-demo PORT SECONDS [HOST] [a|b|c|mix] [--relay URL]: the desktop's real phone server, on this computer only, with the
+            // sample numbers — for trying the phone apps in an emulator (Android reaches this computer as 10.0.2.2) without a firewall
+            // prompt; with --relay also "away from home" through that relay (#51), with a "done" notification every 30 s
             if (args.Length > 0 && args[0] == "--phone-demo")
                 return PhoneDemo.Run(args);
 
@@ -55,6 +57,9 @@ namespace SentriPet
     {
         public static int Run(string[] args)
         {
+            int r = Array.IndexOf(args, "--relay");
+            string relay = r > 0 && r + 1 < args.Length ? args[r + 1] : null;
+            if (r > 0) args = args.Where((a, i) => i != r && i != r + 1).ToArray();
             int port = args.Length > 1 ? int.Parse(args[1]) : PhoneServer.DefaultPort;
             int seconds = args.Length > 2 ? int.Parse(args[2]) : 600;
             string host = args.Length > 3 ? args[3] : "10.0.2.2";
@@ -63,14 +68,25 @@ namespace SentriPet
             string file = Path.Combine(Path.GetTempPath(), "SentriPet-phone-demo.json");
             var sync = new PhoneSync(file, System.Net.IPAddress.Loopback);
             sync.Apply(true, true, port, DateTime.UtcNow);
+            if (relay != null)
+            {
+                sync.ApplyRemote(true, relay);
+                if (sync.Remote(DateTime.UtcNow) == PhoneSync.RemoteState.NoRelay) { Console.Error.WriteLine("not a relay address: " + relay); return 1; }
+            }
             if (!sync.ServerRunning) { Console.Error.WriteLine("port " + port + " is taken"); return 1; }
             var lan = new System.Collections.Generic.List<string> { host + ":" + port };
             Console.OutputEncoding = Encoding.UTF8;
             Console.WriteLine(PhonePairing.Link(sync.Pairing.Secret, "SentriPet demo", lan));
             Console.Out.Flush();
             var end = DateTime.UtcNow.AddSeconds(seconds);
+            var nextNote = DateTime.UtcNow.AddSeconds(30);
             while (DateTime.UtcNow < end)
             {
+                if (relay != null && DateTime.UtcNow >= nextNote)
+                {
+                    sync.Notify(new AgentEvent { Source = "claude", Kind = AgentEvent.Done, At = DateTime.UtcNow, Seconds = 184 }, "Claude", DateTime.UtcNow);
+                    nextNote = DateTime.UtcNow.AddSeconds(30);
+                }
                 // the sample numbers, with reset times moving along with the clock
                 var now = DateTime.UtcNow;
                 var views = set == "b" ? MockData.B() : set == "c" ? MockData.C() : MockData.A();
@@ -79,7 +95,7 @@ namespace SentriPet
                 sync.Update(views, events, lan, now);
                 System.Threading.Thread.Sleep(1000);
             }
-            Console.WriteLine("served " + sync.Served + " snapshot(s)");
+            Console.WriteLine("served " + sync.Served + " snapshot(s)" + (sync.Relay != null ? ", relay: " + sync.Relay.Uploads + " upload(s), " + sync.Relay.Notifications + " notification(s)" : ""));
             sync.Dispose();
             return 0;
         }

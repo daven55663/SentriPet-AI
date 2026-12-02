@@ -740,6 +740,23 @@ namespace SentriPet
                 renew.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
                 for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
                 t.Check("設定頁：換新金鑰 → 金鑰改變、QR code 收起來", !phone.Pairing.Secret.SequenceEqual(secret) && !qrShown());
+                // away from home (#51): without a relay it says where to put one; with one it waits for the phone on the same Wi-Fi
+                Func<ToggleSwitch> remoteSwitch = () => win.GetVisualDescendants().OfType<TextBlock>().First(tb => tb.Text == L.T("在外面也能看"))
+                    .FindAncestorOfType<Grid>().GetVisualDescendants().OfType<ToggleSwitch>().First();
+                host.Settings.PhoneRelay = "";
+                remoteSwitch().IsChecked = true;
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                t.Check("設定頁：在外面也能看，還沒有中繼 → 說明要把位址填在 phoneRelay", host.Settings.PhoneRemote && (RelayClient.Official.Length > 0 || shown("phoneRelay")));
+                host.Settings.PhoneRelay = "https://relay.invalid";   // never resolves: no request leaves this computer
+                remoteSwitch().IsChecked = false;
+                remoteSwitch().IsChecked = true;
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                t.Check("設定頁：有中繼 → 產生通行證，等手機在同一個 Wi-Fi 拿一次", phone.Pairing.RemotePass != null && phone.Remote(DateTime.UtcNow) == PhoneSync.RemoteState.WaitingForPhone
+                        && shown(L.T("等手機在同一個 Wi-Fi 下打開 SentriPet App 一次，之後在外面也能看。")) && shown("relay.invalid"));
+                remoteSwitch().IsChecked = false;
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                t.Check("設定頁：關掉在外面也能看 → 忘掉通行證", !host.Settings.PhoneRemote && phone.Pairing.RemotePass == null);
+                host.Settings.PhoneRelay = "";
                 phoneSwitch.IsChecked = false;
                 for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
                 t.Check("設定頁：關掉手機同步 → 區網服務停止、配對列收起", !phone.ServerRunning && !shown(L.T("配對手機")));
@@ -798,9 +815,11 @@ namespace SentriPet
                 Changed++;
                 if (phone == null) phone = new PhoneSync(Path.Combine(Path.GetTempPath(), "SentriPet-selftest-phone-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".json"), System.Net.IPAddress.Loopback);
                 phone.Apply(settings.PhoneSync, settings.PhoneLan, 0, DateTime.UtcNow);
+                phone.ApplyRemote(settings.PhoneRemote, PhoneRelayUrl);
             }
             public void RenewPhonePairing() { Changed++; phone.Renew(DateTime.UtcNow); }
             public List<string> PhoneAddresses(DateTime now) { return phone != null && phone.ServerRunning ? new List<string> { "127.0.0.1:" + phone.ServerPort } : new List<string>(); }
+            public string PhoneRelayUrl { get { return string.IsNullOrWhiteSpace(settings.PhoneRelay) ? RelayClient.Official : settings.PhoneRelay; } }
         }
 
         // ------------------------------------------------------------------ languages

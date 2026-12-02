@@ -1,0 +1,20 @@
+# SentriPet's encrypted relay on Cloudflare Workers (#51). Deploy: see README.md.
+name = "sentripet-relay"
+main = "src/index.mjs"
+compatibility_date = "2026-11-01"
+
+# one Durable Object per channel (remote pass); SQLite-backed, as the Workers Free plan requires
+[[durable_objects.bindings]]
+name = "CHANNELS"
+class_name = "Channel"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["Channel"]
+
+[vars]
+# the iPhone app's bundle id (APNs topic)
+APNS_TOPIC = "io.github.daven55663.sentripet"
+
+# Secrets (wrangler secret put <NAME>): APNS_KEY, APNS_KEY_ID, APNS_TEAM_ID, FCM_SERVICE_ACCOUNT. Without them the
+# relay still keeps snapshots for "away from home"; only notifications to that platform are unavailable.

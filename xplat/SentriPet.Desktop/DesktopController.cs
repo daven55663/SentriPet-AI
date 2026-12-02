@@ -362,6 +362,8 @@ namespace SentriPet
                 Log.Info("agent " + e.Source + " " + e.Kind + (e.Seconds >= 0 ? " after " + Math.Round(e.Seconds) + " s" : ""));
                 string pet = e.PetId(Settings);   // (#36: the terminal's own account has its own pet)
                 var v = views.FirstOrDefault(x => x.Id == pet) ?? views.FirstOrDefault(x => x.Id == e.Source);
+                // away from home: a notification on the phone through the relay (#51; the phone keeps its own quiet time)
+                if (phone != null && Settings.PhoneSync) phone.Notify(e, v != null ? v.Name : (e.Source == "codex" ? "Codex" : "Claude"), DateTime.UtcNow);
                 if (e.Kind == AgentEvent.Done && v != null && window.CurrentTheme != null) window.CurrentTheme.AgentDone(v.Id);   // its "done" picture (#34)
                 if (IsQuiet) continue;
                 string name = v != null ? v.Name : (e.Source == "codex" ? "Codex" : "Claude");
@@ -975,7 +977,14 @@ namespace SentriPet
         {
             if (phone == null) phone = new PhoneSync(PhonePairing.DefaultFile);
             phone.Apply(Settings.PhoneSync, Settings.PhoneLan, Settings.PhonePort, DateTime.UtcNow);
+            phone.ApplyRemote(Settings.PhoneRemote, PhoneRelayUrl);
             UpdatePhone(DateTime.UtcNow);
+        }
+
+        /// <summary>The relay "away from home" uses: the user's own, or SentriPet's (#51).</summary>
+        public string PhoneRelayUrl
+        {
+            get { return string.IsNullOrWhiteSpace(Settings.PhoneRelay) ? RelayClient.Official : Settings.PhoneRelay.Trim(); }
         }
 
         /// <summary>Unpair every phone: a new secret, so the phones paired before get nothing more.</summary>
