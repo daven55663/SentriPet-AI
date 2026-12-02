@@ -18,15 +18,18 @@ namespace SentriPet
                 var now = DateTime.UtcNow;
                 t.Equal("百分比四捨五入", "62%", Fmt.Pct(61.6));
                 t.Equal("百分比 0", "0%", Fmt.Pct(0.2));
-                t.Equal("倒數：天", "2天3時", Fmt.Countdown(now.AddHours(51).AddMinutes(10)));
-                t.Equal("倒數：時", "4時12分", Fmt.Countdown(now.AddHours(4).AddMinutes(12).AddSeconds(30)));
-                t.Equal("倒數：分", "5分30秒", Fmt.Countdown(now.AddMinutes(5).AddSeconds(30.6)));
-                t.Equal("倒數：秒", "40秒", Fmt.Countdown(now.AddSeconds(40.6)));
-                t.Equal("倒數：已過", "即將重置", Fmt.Countdown(now.AddMinutes(-1)));
-                t.Equal("倒數：未知", "—", Fmt.Countdown(null));
-                t.Equal("時鐘：時分秒", "02:13:45", Fmt.Clock(now.AddHours(2).AddMinutes(13).AddSeconds(45.6)));
-                t.Equal("時鐘：天", "3d 04:12", Fmt.Clock(now.AddDays(3).AddHours(4).AddMinutes(12).AddSeconds(30)));
-                t.Equal("時鐘：已過", "00:00:00", Fmt.Clock(now.AddSeconds(-5)));
+                // (at a fixed moment: on a slow CI machine the first call, which loads the language tables, took over half a
+                // second and "5分30秒" came out as "5分29秒")
+                t.Equal("倒數：天", "2天3時", Fmt.Countdown(now.AddHours(51).AddMinutes(10), now));
+                t.Equal("倒數：時", "4時12分", Fmt.Countdown(now.AddHours(4).AddMinutes(12).AddSeconds(30), now));
+                t.Equal("倒數：分", "5分30秒", Fmt.Countdown(now.AddMinutes(5).AddSeconds(30.6), now));
+                t.Equal("倒數：秒", "40秒", Fmt.Countdown(now.AddSeconds(40.6), now));
+                t.Equal("倒數：已過", "即將重置", Fmt.Countdown(now.AddMinutes(-1), now));
+                t.Equal("倒數：未知", "—", Fmt.Countdown(null, now));
+                t.Equal("時鐘：時分秒", "02:13:45", Fmt.Clock(now.AddHours(2).AddMinutes(13).AddSeconds(45.6), now));
+                t.Equal("時鐘：天", "3d 04:12", Fmt.Clock(now.AddDays(3).AddHours(4).AddMinutes(12).AddSeconds(30), now));
+                t.Equal("時鐘：已過", "00:00:00", Fmt.Clock(now.AddSeconds(-5), now));
+                t.Check("不給時間時用現在的時間", Fmt.Countdown(DateTime.UtcNow.AddHours(4).AddMinutes(12).AddSeconds(30)) == "4時12分");
 
                 var today15 = DateTime.Today.AddHours(15);
                 t.Equal("日期：今天", "今天 15:00", Fmt.When(today15.ToUniversalTime()));

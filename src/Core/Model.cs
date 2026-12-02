@@ -374,10 +374,13 @@ namespace SentriPet
         }
 
         /// <summary>Compact Chinese countdown: 2天3時 / 4時12分 / 12分 / 45秒.</summary>
-        public static string Countdown(DateTime? resetUtc)
+        public static string Countdown(DateTime? resetUtc) { return Countdown(resetUtc, DateTime.UtcNow); }
+
+        /// <summary>The countdown as seen at <paramref name="nowUtc"/> (tests pass a fixed moment, so a slow machine can't tick a second off).</summary>
+        public static string Countdown(DateTime? resetUtc, DateTime nowUtc)
         {
             if (!resetUtc.HasValue) return "—";
-            var d = resetUtc.Value - DateTime.UtcNow;
+            var d = resetUtc.Value - nowUtc;
             if (d.TotalSeconds <= 0) return L.T("即將重置");
             if (d.TotalDays >= 1) return L.F("{0}天{1}時", (int)d.TotalDays, d.Hours);
             if (d.TotalHours >= 1) return L.F("{0}時{1}分", (int)d.TotalHours, d.Minutes.ToString("00"));
@@ -386,10 +389,13 @@ namespace SentriPet
         }
 
         /// <summary>Clock style countdown: 02:13:45 or 3d 04:12.</summary>
-        public static string Clock(DateTime? resetUtc)
+        public static string Clock(DateTime? resetUtc) { return Clock(resetUtc, DateTime.UtcNow); }
+
+        /// <summary>The clock countdown as seen at <paramref name="nowUtc"/>.</summary>
+        public static string Clock(DateTime? resetUtc, DateTime nowUtc)
         {
             if (!resetUtc.HasValue) return "--:--:--";
-            var d = resetUtc.Value - DateTime.UtcNow;
+            var d = resetUtc.Value - nowUtc;
             if (d.TotalSeconds <= 0) return "00:00:00";
             if (d.TotalDays >= 1) return (int)d.TotalDays + "d " + d.Hours.ToString("00") + ":" + d.Minutes.ToString("00");
             return ((int)d.TotalHours).ToString("00") + ":" + d.Minutes.ToString("00") + ":" + d.Seconds.ToString("00");
