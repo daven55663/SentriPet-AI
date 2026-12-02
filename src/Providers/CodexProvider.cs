@@ -58,6 +58,9 @@ namespace SentriPet
         readonly ConcurrentDictionary<string, bool> hotFiles = new ConcurrentDictionary<string, bool>(StringComparer.OrdinalIgnoreCase);
         string codexExe;
         DateTime codexExeCheckedAt = DateTime.MinValue;
+        ResetCreditInfo resetCredits;                        // (#44) from the last live query
+        DateTime creditDetailsAt = DateTime.MinValue;        // when their expiry dates were last asked for
+        int creditDetailsCount = -1;                         // how many there were then
 
         /// <summary>Set by the self-test to talk to a fake app-server instead of the installed codex.</summary>
         internal static string ExeOverride, ArgsOverride;
@@ -154,9 +157,11 @@ namespace SentriPet
             snap.Active = activity.ActiveWithin(60);
             if (liveError != null && best == logSnap)
             {
-                snap.Note = L.F("即時查詢失敗（{0}），顯示本機紀錄", liveError);
+                snap.Note = L.F("即時查詢失敗（{0}），顯示本機紀錄", liveError) + (snap.Note != null ? L.T("；") + snap.Note : "");
                 if ((now - best.ObservedAt).TotalHours > 6) snap.Stale = true;
             }
+            // (#44) reset credits come only from the live query; a credit past its expiry is gone
+            if (resetCredits != null) snap.SetResetCredits(resetCredits.WithoutExpired(now));
             return snap;
         }
 
@@ -253,6 +258,51 @@ namespace SentriPet
             }
             var reached = Json.Str(Json.Get(o, "rate_limit_reached_type") ?? Json.Get(o, "rateLimitReachedType"));
             if (!string.IsNullOrEmpty(reached) && rs.Reached == null) rs.Reached = reached.Replace('_', ' ');
+        }
+
+        /// <summary>
+        /// (#44) rateLimitResetCredits: {availableCount, credits: [{title, grantedAt, expiresAt, status…}] or null}. Null
+        /// credits means only the number was asked for. Ids and descriptions are not kept.
+        /// </summary>
+        internal static ResetCreditInfo ParseResetCredits(object o, DateTime observed)
+        {
+            if (Json.Obj(o) == null) return null;
+            var n = Json.Num(Json.Get(o, "availableCount") ?? Json.Get(o, "available_count"));
+            if (!n.HasValue) return null;
+            var info = new ResetCreditInfo { Available = Math.Max(0, (int)n.Value), ObservedAt = observed };
+            var arr = Json.Arr(Json.Get(o, "credits"));
+            info.HasDetails = arr != null;
+            if (arr != null)
+                foreach (var c in arr)
+                {
+                    string status = Json.Str(Json.Get(c, "status"));
+                    if (status != null && status != "available") continue;   // being redeemed, or used
+                    string title = Json.Str(Json.Get(c, "title"));
+                    info.Credits.Add(new ResetCredit
+                    {
+                        Title = title != null && title.Length <= 80 ? title : null,
+                        GrantedAt = Json.Date(Json.Get(c, "grantedAt") ?? Json.Get(c, "granted_at")) ?? observed,
+                        ExpiresAt = Json.Date(Json.Get(c, "expiresAt") ?? Json.Get(c, "expires_at")),
+                    });
+                }
+            info.Credits = info.Credits.OrderBy(c => c.ExpiresAt ?? DateTime.MaxValue).ToList();
+            return info;
+        }
+
+        /// <summary>Keeps the expiry dates from the last detailed answer while the number stays the same.</summary>
+        void KeepResetCredits(ResetCreditInfo got)
+        {
+            if (got == null) { resetCredits = null; return; }
+            if (got.HasDetails)
+            {
+                creditDetailsAt = got.ObservedAt;
+                creditDetailsCount = got.Available;
+                resetCredits = got;
+                return;
+            }
+            if (resetCredits != null && resetCredits.HasDetails && resetCredits.Available == got.Available)
+                got = new ResetCreditInfo { Available = got.Available, HasDetails = true, Credits = resetCredits.Credits, ObservedAt = got.ObservedAt };
+            resetCredits = got;
         }
 
         // ------------------------------------------------------------ session logs
@@ -450,7 +500,10 @@ namespace SentriPet
                 if (Json.Get(init, "error") != null) { error = ErrorText(init); return null; }
 
                 input.WriteLine("{\"method\":\"initialized\"}");
-                input.WriteLine("{\"id\":2,\"method\":\"account/rateLimits/read\",\"params\":{\"excludeResetCreditDetails\":true}}");
+                // (#44) the reset credits' expiry dates are a separate lookup on Codex's side: asked for every 6 hours and
+                // whenever their number changed; otherwise only the number comes along
+                bool details = resetCredits == null || (DateTime.UtcNow - creditDetailsAt).TotalHours >= 6 || resetCredits.Available != creditDetailsCount;
+                input.WriteLine("{\"id\":2,\"method\":\"account/rateLimits/read\",\"params\":{\"excludeResetCreditDetails\":" + (details ? "false" : "true") + "}}");
                 var resp = WaitFor(lines, 2, 25000);
                 if (resp == null) { error = L.T("查詢逾時"); return null; }
                 if (Json.Get(resp, "error") != null && ErrorText(resp).StartsWith("Invalid request", StringComparison.OrdinalIgnoreCase))
@@ -482,6 +535,7 @@ namespace SentriPet
                     FillExtras(rs, single);
                 }
                 if (rs.Buckets.Count == 0) { error = L.T("帳號沒有回傳用量（可能未用 ChatGPT 登入 Codex）"); return null; }
+                KeepResetCredits(ParseResetCredits(Json.Get(result, "rateLimitResetCredits"), rs.ObservedAt));
                 return rs;
             }
             catch (Exception ex)

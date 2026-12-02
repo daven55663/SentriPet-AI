@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using System.Linq;
+using System.Text.RegularExpressions;
 
 namespace SentriPet
 {
@@ -41,6 +42,7 @@ namespace SentriPet
         public bool Offline;           // local service not running → hide from widget
         public bool Active;            // the AI is working right now
         public bool Stale;             // numbers are old
+        public ResetCreditInfo ResetCredits;   // (#44) official credits that reset the limits early, when the AI tells
 
         public Snapshot Clone()
         {
@@ -52,6 +54,206 @@ namespace SentriPet
         public static Snapshot Fail(string error)
         {
             return new Snapshot { Error = error };
+        }
+
+        /// <summary>(#44) Sets the reset credits and says them on the card ("重置券 2 張（最早 12/13 到期）").</summary>
+        public void SetResetCredits(ResetCreditInfo rc)
+        {
+            ResetCredits = rc;
+            string text = rc != null ? rc.Describe() : null;
+            if (text != null && (Note == null || !Note.Contains(text))) Note = Note == null ? text : Note + L.T("；") + text;
+        }
+    }
+
+    /// <summary>
+    /// Credits that reset an account's limits on the spot (#44): Codex hands some out ("Full reset (Weekly + 5 hr)", each
+    /// with an expiry date). SentriPet only reads them — spending one is the AI's own command.
+    /// </summary>
+    class ResetCreditInfo
+    {
+        public int Available;
+        public bool HasDetails;   // the expiry dates were asked for (Codex looks them up separately)
+        public List<ResetCredit> Credits = new List<ResetCredit>();   // available ones, soonest expiry first; may be fewer than Available
+        public DateTime ObservedAt;
+
+        /// <summary>When the first of them expires (null when unknown or never).</summary>
+        public DateTime? NextExpiry
+        {
+            get { return Credits.Where(c => c.ExpiresAt.HasValue).Select(c => c.ExpiresAt).OrderBy(x => x).FirstOrDefault(); }
+        }
+
+        public bool Manual;       // entered by the user in the settings, because the AI doesn't tell
+
+        /// <summary>"重置券 2 張（最早 12/13 05:05 到期）" — for the hover card.</summary>
+        public string Describe()
+        {
+            if (Available <= 0) return null;
+            var next = NextExpiry;
+            if (Manual) return next.HasValue ? L.F("重置券 {0} 張（手動登記，最早 {1} 到期）", Available, Fmt.When(next)) : L.F("重置券 {0} 張（手動登記）", Available);
+            return next.HasValue ? L.F("重置券 {0} 張（最早 {1} 到期）", Available, Fmt.When(next)) : L.F("重置券 {0} 張", Available);
+        }
+
+        static readonly string[] Keys =
+        {
+            "ratelimitresetcredits", "resetcredits", "resetcredit", "resetvouchers", "resetvoucher", "resettickets", "resetticket",
+            "resettokens", "freeresets", "limitresets", "availableresets", "resetsavailable",
+        };
+
+        /// <summary>
+        /// Reset credits wherever an AI's own data mentions them — a status line, a cache, a log, a plugin's answer: a key
+        /// like rateLimitResetCredits, reset_credits, reset_vouchers or free_resets holding a number, a list, or
+        /// {availableCount | available | count | remaining, credits | items: [{expiresAt…}]}. Only Codex says so today; the
+        /// others are read the same way the day they do. Searched six levels deep. Null when nothing says (not 0).
+        /// </summary>
+        public static ResetCreditInfo Find(object root, DateTime observed)
+        {
+            return Find(root, observed, 0);
+        }
+
+        static ResetCreditInfo Find(object o, DateTime observed, int depth)
+        {
+            if (o == null || depth > 6) return null;
+            var obj = Json.Obj(o);
+            if (obj != null)
+            {
+                foreach (var kv in obj)
+                {
+                    if (Array.IndexOf(Keys, kv.Key.Replace("_", "").Replace("-", "").ToLowerInvariant()) < 0) continue;
+                    var r = FromValue(kv.Value, observed);
+                    if (r != null) return r;
+                }
+                foreach (var kv in obj)
+                {
+                    var r = Find(kv.Value, observed, depth + 1);
+                    if (r != null) return r;
+                }
+                return null;
+            }
+            var arr = Json.Arr(o);
+            if (arr != null)
+                foreach (var x in arr)
+                {
+                    var r = Find(x, observed, depth + 1);
+                    if (r != null) return r;
+                }
+            return null;
+        }
+
+        static object First(object o, params string[] keys)
+        {
+            foreach (var k in keys)
+            {
+                var v = Json.Get(o, k);
+                if (v != null) return v;
+            }
+            return null;
+        }
+
+        /// <summary>The value under a reset-credit key: a number, a list of credits, or an object with either.</summary>
+        internal static ResetCreditInfo FromValue(object v, DateTime observed)
+        {
+            if (v is string) return null;
+            var n = Json.Num(v);
+            if (n.HasValue) return new ResetCreditInfo { Available = Math.Max(0, (int)n.Value), ObservedAt = observed };
+            var list = Json.Arr(v);
+            double? count = null;
+            if (list == null)
+            {
+                if (Json.Obj(v) == null) return null;
+                count = Json.Num(First(v, "availableCount", "available_count", "available", "count", "remaining"));
+                list = Json.Arr(First(v, "credits", "items", "vouchers", "list"));
+                if (!count.HasValue && list == null) return null;
+            }
+            var info = new ResetCreditInfo { ObservedAt = observed, HasDetails = list != null };
+            if (list != null)
+                foreach (var c in list)
+                {
+                    if (Json.Obj(c) == null) continue;
+                    string status = Json.Str(First(c, "status", "state"));
+                    if (status != null && !string.Equals(status, "available", StringComparison.OrdinalIgnoreCase) &&
+                        !string.Equals(status, "active", StringComparison.OrdinalIgnoreCase)) continue;
+                    string title = Json.Str(First(c, "title", "name", "label"));
+                    info.Credits.Add(new ResetCredit
+                    {
+                        Title = title != null && title.Length <= 80 ? title : null,
+                        GrantedAt = Json.Date(First(c, "grantedAt", "granted_at", "createdAt", "created_at", "issuedAt", "issued_at")) ?? observed,
+                        ExpiresAt = Json.Date(First(c, "expiresAt", "expires_at", "expiry", "expires", "expiration", "expirationDate", "expiration_date")),
+                    });
+                }
+            info.Available = count.HasValue ? Math.Max(0, (int)count.Value) : info.Credits.Count;
+            info.Credits = info.Credits.OrderBy(c => c.ExpiresAt ?? DateTime.MaxValue).ToList();
+            return info;
+        }
+
+        /// <summary>For the files SentriPet keeps (the status lines' numbers).</summary>
+        public Dictionary<string, object> ToJson()
+        {
+            return new Dictionary<string, object>
+            {
+                { "available", Available }, { "details", HasDetails }, { "observedAt", ObservedAt },
+                { "credits", Credits.Select(c => (object)new Dictionary<string, object> { { "title", c.Title }, { "grantedAt", c.GrantedAt }, { "expiresAt", c.ExpiresAt } }).ToList() },
+            };
+        }
+
+        public static ResetCreditInfo FromJson(object o)
+        {
+            var n = Json.Num(Json.Get(o, "available"));
+            if (!n.HasValue) return null;
+            var info = new ResetCreditInfo { Available = (int)n.Value, HasDetails = Json.Bool(Json.Get(o, "details")) ?? false, ObservedAt = Json.Date(Json.Get(o, "observedAt")) ?? DateTime.UtcNow };
+            var arr = Json.Arr(Json.Get(o, "credits"));
+            if (arr != null)
+                foreach (var c in arr)
+                    info.Credits.Add(new ResetCredit { Title = Json.Str(Json.Get(c, "title")), GrantedAt = Json.Date(Json.Get(c, "grantedAt")) ?? info.ObservedAt, ExpiresAt = Json.Date(Json.Get(c, "expiresAt")) });
+            return info;
+        }
+
+        /// <summary>Without the credits that expired by <paramref name="now"/> (the AI hasn't been asked since).</summary>
+        public ResetCreditInfo WithoutExpired(DateTime now)
+        {
+            if (!Credits.Any(c => c.ExpiresAt.HasValue && c.ExpiresAt.Value <= now)) return this;
+            var left = Credits.Where(c => !c.ExpiresAt.HasValue || c.ExpiresAt.Value > now).ToList();
+            return new ResetCreditInfo { Available = Math.Max(0, Available - (Credits.Count - left.Count)), HasDetails = HasDetails, Credits = left, ObservedAt = ObservedAt, Manual = Manual };
+        }
+    }
+
+    class ResetCredit
+    {
+        public string Title;          // as the AI's server wrote it (not translated)
+        public DateTime GrantedAt;    // UTC
+        public DateTime? ExpiresAt;   // UTC, null = doesn't expire
+    }
+
+    /// <summary>(#44) A reset credit the user entered for an AI that doesn't tell its own (Settings → AI services).</summary>
+    class ManualResetCredit
+    {
+        public string Provider;
+        public DateTime AddedAt;      // UTC
+        public DateTime? ExpiresAt;   // UTC, null = doesn't expire
+
+        static readonly Regex DateRx = new Regex(@"^(?:(?<y>\d{4})[-/.])?(?<mo>\d{1,2})[-/.](?<d>\d{1,2})(?:\s+(?<h>\d{1,2}):(?<mi>\d{2}))?$");
+
+        /// <summary>
+        /// "12/31", "2026-12-31", "2026/12/31 18:00" → that day (local time) at 23:59 or the time given, as UTC; "" → no
+        /// expiry. Without a year it is the next such day. False when it can't be read or has passed.
+        /// </summary>
+        public static bool TryParseExpiry(string text, DateTime nowLocal, out DateTime? utc)
+        {
+            utc = null;
+            text = (text ?? "").Trim();
+            if (text.Length == 0) return true;
+            var m = DateRx.Match(text);
+            if (!m.Success) return false;
+            int mo = int.Parse(m.Groups["mo"].Value, CultureInfo.InvariantCulture), d = int.Parse(m.Groups["d"].Value, CultureInfo.InvariantCulture);
+            int h = m.Groups["h"].Success ? int.Parse(m.Groups["h"].Value, CultureInfo.InvariantCulture) : 23;
+            int mi = m.Groups["mi"].Success ? int.Parse(m.Groups["mi"].Value, CultureInfo.InvariantCulture) : 59;
+            bool yearGiven = m.Groups["y"].Success;
+            int y = yearGiven ? int.Parse(m.Groups["y"].Value, CultureInfo.InvariantCulture) : nowLocal.Year;
+            if (mo < 1 || mo > 12 || d < 1 || d > DateTime.DaysInMonth(y, mo) || h > 23 || mi > 59) return false;
+            var local = new DateTime(y, mo, d, h, mi, 0, DateTimeKind.Local);
+            if (!yearGiven && local <= nowLocal && d <= DateTime.DaysInMonth(y + 1, mo)) local = local.AddYears(1);
+            if (local <= nowLocal) return false;
+            utc = local.ToUniversalTime();
+            return true;
         }
     }
 

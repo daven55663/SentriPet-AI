@@ -57,6 +57,7 @@
 | `reset` | 額度重置 | 同上 |
 | `runsOut` | 照最近的速度會在重置前用完 | 同上＋`{time}` |
 | `useIt` | 每週／每月額度快重置卻還剩很多 | 同上＋`{quota}` `{left}` `{when}` `{upct}` |
+| `resetCredit` | 重置券剩 3 天到期時，以及到期前最後一天（Codex） | 同上＋`{when}` `{left}` |
 | `done` | Claude Code／Codex 做完任務 | `{name}` `{project}` `{time}` |
 | `waiting` | …在等你回覆 | `{name}` `{project}` |
 | `permission` | …要你確認 | `{name}` `{project}` |
@@ -74,8 +75,8 @@
 | `{second}`、`{secondpct}` | 第二個額度的名稱與剩餘 |
 | `{time}` | `runsOut`：幾點用完（`今天 16:54`）；`done`：任務花了多久（`1分30秒`） |
 | `{quota}` | 額度的說法（`每週額度`） |
-| `{left}` | `useIt`：距離重置還有多久；`weekSummary`：浪費掉的部分（`18%`） |
-| `{when}` | 額度什麼時候重置（`週四 23:00`） |
+| `{left}` | `useIt`：距離重置還有多久；`resetCredit`：距離重置券到期還有多久；`weekSummary`：浪費掉的部分（`18%`） |
+| `{when}` | 額度什麼時候重置（`週四 23:00`）；`resetCredit`：重置券什麼時候到期 |
 | `{upct}` | 快過期的那個額度還剩多少 |
 | `{used}` | 那一期用掉多少（`82%`） |
 | `{project}` | AI 工作的資料夾名稱（可能是空的） |

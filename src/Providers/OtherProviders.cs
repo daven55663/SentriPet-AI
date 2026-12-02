@@ -176,6 +176,8 @@ namespace SentriPet
                 snap.Stale = true;
                 snap.Note = L.F("快取來自 {0}（Copilot CLI 使用時才會更新）", Fmt.Ago(snap.ObservedAt));
             }
+            var credits = ResetCreditInfo.Find(root, snap.ObservedAt ?? now);   // (#44) none today; read the day the cache has them
+            if (credits != null) snap.SetResetCredits(credits.WithoutExpired(now));
             return snap;
         }
     }

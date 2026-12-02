@@ -113,6 +113,34 @@ namespace SentriPet
             }
         }
 
+        /// <summary>
+        /// (#44) A reset credit that expires unused: announced once when 3 days are left and once in its last day, with
+        /// the "use it before it resets" reminders (and remembered with them). Returns (view, credit, level) to announce.
+        /// </summary>
+        public static List<Tuple<ProviderView, ResetCredit, int>> ExpiringCredits(AppSettings s, List<ProviderView> views, DateTime now)
+        {
+            var due = new List<Tuple<ProviderView, ResetCredit, int>>();
+            if (!s.UseItReminder) return due;
+            foreach (var v in views)
+            {
+                var rc = v.Snap != null ? v.Snap.ResetCredits : null;
+                if (rc == null) continue;
+                foreach (var c in rc.Credits)
+                {
+                    if (!c.ExpiresAt.HasValue || c.ExpiresAt.Value <= now) continue;
+                    double hours = (c.ExpiresAt.Value - now).TotalHours;
+                    int level = hours <= 24 ? 2 : hours <= 72 ? 1 : 0;
+                    if (level == 0) continue;
+                    string key = "credit|" + v.Id + "|" + Json.ToUnixMs(c.GrantedAt);
+                    if (level <= AnnouncedLevel(s, key, c.ExpiresAt.Value)) continue;
+                    Prune(s, now);
+                    s.UseItNotified[key] = c.ExpiresAt.Value.ToString("o", CultureInfo.InvariantCulture) + "#" + level;
+                    due.Add(Tuple.Create(v, c, level));
+                }
+            }
+            return due;
+        }
+
         /// <summary>"2026-09-24T15:00:00.0000000Z#2" → reset time (UTC) and level.</summary>
         static bool TryParse(string text, out DateTime at, out int level)
         {

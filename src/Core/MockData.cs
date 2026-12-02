@@ -27,6 +27,11 @@ namespace SentriPet
             var codex = new Snapshot { Source = L.T("Codex 官方 app-server"), ObservedAt = DateTime.UtcNow, Plan = "Plus", Active = true };
             codex.Meters.Add(M("codex:300", L.T("5 小時"), "5h", 4, 4.9, false, 300));
             codex.Meters.Add(M("codex:10080", L.T("每週"), L.T("週"), 23, 3.5, false, 10080));
+            // (#44) two reset credits, the first expiring in 11 days
+            codex.ResetCredits = new ResetCreditInfo { Available = 2, HasDetails = true, ObservedAt = DateTime.UtcNow };
+            codex.ResetCredits.Credits.Add(new ResetCredit { Title = "Full reset (Weekly + 5 hr)", GrantedAt = DateTime.UtcNow.AddDays(-19), ExpiresAt = DateTime.UtcNow.AddDays(11) });
+            codex.ResetCredits.Credits.Add(new ResetCredit { Title = "Full reset (Weekly + 5 hr)", GrantedAt = DateTime.UtcNow.AddDays(-6), ExpiresAt = DateTime.UtcNow.AddDays(24) });
+            codex.Note = codex.ResetCredits.Describe();
             var copilot = new Snapshot { Source = L.T("Copilot CLI 快取"), ObservedAt = DateTime.UtcNow.AddDays(-11), Stale = true, Plan = "Pro" };
             copilot.Meters.Add(new Meter { Key = "premium_interactions", Label = L.T("進階請求"), ShortLabel = "PR", Used = 0, ResetsAt = DateTime.UtcNow.AddDays(7.7), WindowMinutes = 43200, ValueText = "200 / 200" });
             return new List<ProviderView> { View(new ClaudeProvider(), claude), View(new CodexProvider(), codex), View(new CopilotProvider(), copilot) };

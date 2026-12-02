@@ -61,7 +61,8 @@ reader never sees half of it. Turning the option off deletes the file.
           "runsOutAt": null,
           "value": null
         }
-      ]
+      ],
+      "resetCredits": null
     }
   ]
 }
@@ -95,6 +96,7 @@ Each provider:
 | `status`, `error` | string or null | The status line shown on the card, and why there is no data |
 | `observedAt` | string or null | When the numbers were measured (UTC) |
 | `meters` | array | Every usage window |
+| `resetCredits` | object or null | Credits that reset the limits on the spot, when the AI tells (Codex): `available` (how many), `nextExpiry` (when the first expires, UTC, or null), `credits` (each `title`, `grantedAt`, `expiresAt`; can list fewer than `available`) |
 
 Each meter:
 

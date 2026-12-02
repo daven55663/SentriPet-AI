@@ -14,6 +14,7 @@
 //                                              {name} {pct} {meter} {reset}
 //   runsOut                                    {name} {pct} {meter} {reset} {time}
 //   useIt                                      {name} {pct} {meter} {reset} {quota} {left} {when} {upct}
+//   resetCredit                                {name} {pct} {meter} {reset} {when} {left}
 //   done                                       {name} {project} {time}
 //   waiting permission                         {name} {project}
 //   weekSummary                                {name} {quota} {used} {left}

@@ -105,6 +105,7 @@ namespace SentriPet
                 new CodexProvider(),
                 new CopilotProvider(),
                 new OllamaProvider(),
+                new GrokProvider(),   // (#46)
             };
             if (settings != null && settings.ClaudeCliSeparate) list.Insert(1, ClaudeProvider.ForCli());   // (#36) next to the desktop app's
             // tools whose quota comes through their own status line, from the catalog (#42)

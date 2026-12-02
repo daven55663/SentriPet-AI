@@ -183,6 +183,10 @@ namespace SentriPet
                     }
             }
             if (snap.Meters.Count == 0) return Snapshot.Fail(L.T("外掛沒有產生任何用量資料"));
+            // (#44) reset credits: where the definition says ("resetCredits": "$.path"), or under a reset-credit key anywhere
+            var rcDef = Json.Get(def, "resetCredits");
+            var credits = rcDef != null ? ResetCreditInfo.FromValue(Resolve(root, rcDef), DateTime.UtcNow) : ResetCreditInfo.Find(root, DateTime.UtcNow);
+            if (credits != null) snap.SetResetCredits(credits.WithoutExpired(DateTime.UtcNow));
             return snap;
         }
 

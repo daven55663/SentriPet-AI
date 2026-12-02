@@ -59,6 +59,7 @@ seconds; the settings page shows how many of your lines are in use and anything 
 | `reset` | A quota resets | same |
 | `runsOut` | At the recent pace a quota runs out before its reset | same + `{time}` |
 | `useIt` | A weekly/monthly quota is about to reset unused | same + `{quota}` `{left}` `{when}` `{upct}` |
+| `resetCredit` | A reset credit expires in 3 days, and again in its last day (Codex) | same + `{when}` `{left}` |
 | `done` | Claude Code / Codex finished a task | `{name}` `{project}` `{time}` |
 | `waiting` | … waits for your reply | `{name}` `{project}` |
 | `permission` | … needs your OK | `{name}` `{project}` |
@@ -76,8 +77,8 @@ seconds; the settings page shows how many of your lines are in use and anything 
 | `{second}`, `{secondpct}` | The second quota's name and what's left of it |
 | `{time}` | `runsOut`: when it runs out (`today 16:54`); `done`: how long the task took (`1m 30s`) |
 | `{quota}` | The quota as a phrase (`weekly quota`) |
-| `{left}` | `useIt`: time until the reset; `weekSummary`: the part that was wasted (`18%`) |
-| `{when}` | When the quota resets (`Thu 23:00`) |
+| `{left}` | `useIt`: time until the reset; `resetCredit`: time until the credit expires; `weekSummary`: the part that was wasted (`18%`) |
+| `{when}` | When the quota resets (`Thu 23:00`); `resetCredit`: when the credit expires |
 | `{upct}` | Left in the quota that is about to expire |
 | `{used}` | How much of the quota was used (`82%`) |
 | `{project}` | The folder the AI worked in (may be empty) |

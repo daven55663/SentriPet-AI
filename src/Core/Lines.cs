@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using System.Globalization;
 using System.Linq;
 
 namespace SentriPet
@@ -110,7 +111,19 @@ namespace SentriPet
 
         public static string Critical(ProviderView v, Meter m)
         {
+            int credits = v != null && v.Snap != null && v.Snap.ResetCredits != null ? v.Snap.ResetCredits.Available : 0;
+            if (credits > 0)
+                return Choose("critical", null, v, m, new[] { "credits", credits.ToString(CultureInfo.InvariantCulture) },
+                              "{name} 的「{meter}」快用完了（剩 {pct}），{reset}後重置；你還有 {credits} 張重置券可以用");
             return Choose("critical", null, v, m, null, "{name} 的「{meter}」快用完了（剩 {pct}），{reset}後重置");
+        }
+
+        /// <summary>(#44) A reset credit expires soon (level 1: 3 days left, 2: its last day).</summary>
+        public static string ResetCreditExpiring(ProviderView v, ResetCredit c, int level)
+        {
+            string[] vars = { "when", Fmt.When(c.ExpiresAt), "left", Fmt.Countdown(c.ExpiresAt) };
+            if (level >= 2) return Choose("resetCredit", null, v, null, vars, "{name} 的重置券 {when} 就到期了（剩 {left}），額度不夠用時記得拿來用");
+            return Choose("resetCredit", null, v, null, vars, "{name} 有一張重置券 {when} 到期，額度用完時可以拿來重置");
         }
 
         /// <summary>At the recent pace a quota runs out before its reset (#15).</summary>
@@ -143,7 +156,9 @@ namespace SentriPet
         {
             string[] vars = { "name", r.Name ?? "", "quota", QuotaName(new Meter { Label = r.Label }), "used", Fmt.Pct(r.Used), "left", Fmt.Pct(r.Wasted) };
             string key;
-            if (r.Used >= 90) key = "{name} 這次的{quota}用掉 {used}，幾乎沒浪費，太厲害了！";
+            if (r.ResetCredit) key = "{name} 用重置券提前重置了{quota}，重置前用掉 {used}";
+            else if (r.Early) key = "{name} 的{quota}提前重置了，重置前用掉 {used}";
+            else if (r.Used >= 90) key = "{name} 這次的{quota}用掉 {used}，幾乎沒浪費，太厲害了！";
             else if (r.Used >= 70) key = "{name} 這次的{quota}用掉 {used}，只浪費 {left}，不錯喔";
             else if (r.Used >= 40) key = "{name} 這次的{quota}用掉 {used}，浪費了 {left}，下次多用一點吧";
             else key = "{name} 這次的{quota}只用了 {used}，{left} 白白浪費了…下次一起加油！";

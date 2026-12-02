@@ -62,6 +62,7 @@ namespace SentriPet
                     { "error", string.IsNullOrEmpty(v.Error) ? null : v.Error },
                     { "observedAt", Utc(v.Snap != null ? v.Snap.ObservedAt : null) },
                     { "meters", meters },
+                    { "resetCredits", ResetCredits(v.Snap != null ? v.Snap.ResetCredits : null) },
                 });
             }
             return new Dictionary<string, object>
@@ -77,6 +78,21 @@ namespace SentriPet
         }
 
         static double Round(double v) { return Math.Round(v, 1); }
+
+        /// <summary>(#44) {available, nextExpiry, credits: [{title, grantedAt, expiresAt}]}, or null when the AI tells none.</summary>
+        static object ResetCredits(ResetCreditInfo rc)
+        {
+            if (rc == null) return null;
+            return new Dictionary<string, object>
+            {
+                { "available", rc.Available },
+                { "nextExpiry", Utc(rc.NextExpiry) },
+                { "credits", rc.Credits.Select(c => (object)new Dictionary<string, object>
+                    {
+                        { "title", c.Title }, { "grantedAt", Utc(c.GrantedAt) }, { "expiresAt", Utc(c.ExpiresAt) },
+                    }).ToList() },
+            };
+        }
 
         static string Utc(DateTime? t)
         {

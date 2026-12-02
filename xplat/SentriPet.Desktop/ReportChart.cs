@@ -27,7 +27,8 @@ namespace SentriPet
             {
                 var col = Column(r.Used, height, width, false, r.SeenToEnd ? 0.9 : 0.45);
                 if (dates) col.Children.Add(Date(r.EndedAt.ToLocalTime().Month + "/" + r.EndedAt.ToLocalTime().Day));
-                ToolTip.SetTip(col, L.F("{0} 重置：用掉 {1}", Fmt.When(r.EndedAt), Fmt.Pct(r.Used)) +
+                ToolTip.SetTip(col, (r.Early ? L.F("{0} 提前重置：用掉 {1}", Fmt.When(r.EndedAt), Fmt.Pct(r.Used)) : L.F("{0} 重置：用掉 {1}", Fmt.When(r.EndedAt), Fmt.Pct(r.Used))) +
+                                    (r.ResetCredit ? "\n" + L.T("用了一張重置券") : "") +
                                     (r.SeenToEnd ? "" : "\n" + L.T("這一期最後一段 SentriPet 沒在執行，實際可能用得更多")) +
                                     (r.NudgeLevel > 0 ? "\n" + L.T("這一期有催過你") : ""));
                 sp.Children.Add(col);

@@ -133,6 +133,7 @@ namespace SentriPet
             { "reset", With() },
             { "runsOut", With("time") },
             { "useIt", With("quota", "left", "when", "upct") },
+            { "resetCredit", With("when", "left") },
             { "done", new[] { "name", "project", "time" } },
             { "waiting", new[] { "name", "project" } },
             { "permission", new[] { "name", "project" } },

@@ -49,6 +49,29 @@ namespace SentriPet
         public string ClaudeStatusLineChain;  // the user's own statusLine object (JSON), shown through SentriPet and restored when turned off
         public List<Account> Accounts = new List<Account>();   // other Claude Code / Codex accounts (#26)
         public Dictionary<string, ToolBridge> ToolStatusLines = new Dictionary<string, ToolBridge>();   // other tools' status lines (#42)
+        public List<ManualResetCredit> ManualResetCredits = new List<ManualResetCredit>();   // (#44) reset credits the user entered
+
+        /// <summary>(#44) The user's own reset credits for an AI that doesn't tell its own, or null when there are none left.</summary>
+        public ResetCreditInfo ManualCreditsFor(string provider, DateTime now)
+        {
+            var mine = ManualResetCredits.Where(c => c.Provider == provider && (!c.ExpiresAt.HasValue || c.ExpiresAt.Value > now)).ToList();
+            if (mine.Count == 0) return null;
+            var info = new ResetCreditInfo { Available = mine.Count, HasDetails = true, Manual = true, ObservedAt = now };
+            foreach (var c in mine.OrderBy(c => c.ExpiresAt ?? DateTime.MaxValue))
+                info.Credits.Add(new ResetCredit { GrantedAt = c.AddedAt, ExpiresAt = c.ExpiresAt });
+            return info;
+        }
+
+        /// <summary>(#44) An early reset used one: the one that expires first goes. False when there was none.</summary>
+        public bool SpendManualCredit(string provider, DateTime now)
+        {
+            var c = ManualResetCredits.Where(x => x.Provider == provider && (!x.ExpiresAt.HasValue || x.ExpiresAt.Value > now))
+                                      .OrderBy(x => x.ExpiresAt ?? DateTime.MaxValue).FirstOrDefault();
+            if (c == null) return false;
+            ManualResetCredits.Remove(c);
+            ManualResetCredits.RemoveAll(x => x.ExpiresAt.HasValue && x.ExpiresAt.Value <= now.AddDays(-7));   // (and long-expired ones)
+            return true;
+        }
         public Dictionary<string, bool> Enabled = new Dictionary<string, bool>();
         public List<string> Order = new List<string>();
         public bool FirstRunDone;
@@ -136,6 +159,19 @@ namespace SentriPet
                         var t = Json.Obj(kv.Value);
                         if (t != null) s.ToolStatusLines[kv.Key] = new ToolBridge { On = Json.Bool(Json.Get(t, "on")) ?? false, Chain = Json.Str(Json.Get(t, "chain")) };
                     }
+                var manual = Json.Arr(Json.Get(o, "manualResetCredits"));
+                if (manual != null)
+                    foreach (var x in manual)
+                    {
+                        string prov = Json.Str(Json.Get(x, "provider"));
+                        if (string.IsNullOrEmpty(prov)) continue;
+                        s.ManualResetCredits.Add(new ManualResetCredit
+                        {
+                            Provider = prov,
+                            AddedAt = Json.Date(Json.Get(x, "addedAt")) ?? DateTime.UtcNow,
+                            ExpiresAt = Json.Date(Json.Get(x, "expiresAt")),
+                        });
+                    }
                 var ord = Json.Arr(Json.Get(o, "order"));
                 if (ord != null) s.Order = ord.Cast<object>().Select(x => Json.Str(x)).Where(x => x != null).ToList();
             }
@@ -203,6 +239,12 @@ namespace SentriPet
                 if (Accounts.Count > 0) o["accounts"] = Accounts.Select(a => (object)a.ToJson()).ToList();
                 if (ToolStatusLines.Count > 0)
                     o["toolStatusLines"] = ToolStatusLines.ToDictionary(kv => kv.Key, kv => (object)new Dictionary<string, object> { { "on", kv.Value.On }, { "chain", kv.Value.Chain } });
+                if (ManualResetCredits.Count > 0)
+                    o["manualResetCredits"] = ManualResetCredits.Select(c => (object)new Dictionary<string, object>
+                    {
+                        { "provider", c.Provider }, { "addedAt", c.AddedAt.ToString("o", CultureInfo.InvariantCulture) },
+                        { "expiresAt", c.ExpiresAt.HasValue ? c.ExpiresAt.Value.ToString("o", CultureInfo.InvariantCulture) : null },
+                    }).ToList();
                 string tmp = AppPaths.SettingsFile + ".tmp";
                 File.WriteAllText(tmp, Json.Serialize(o, true), new UTF8Encoding(false));
                 if (File.Exists(AppPaths.SettingsFile)) File.Replace(tmp, AppPaths.SettingsFile, null);

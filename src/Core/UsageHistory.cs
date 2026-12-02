@@ -16,6 +16,8 @@ namespace SentriPet
         public int NudgeLevel;        // highest "use it before it resets" level announced in that window (0 = none)
         public bool SeenToEnd;        // the widget was running until shortly before the reset (otherwise Used may be low)
         public double EmptyHours;     // how long before the reset it was used up (0 = never, or only at the very end) — planning (#23)
+        public bool Early;            // (#44) reset before its time; EndedAt is when that happened
+        public bool ResetCredit;      // (#44) …with one of the account's reset credits
 
         public double Wasted { get { return Math.Max(0, 100 - Used); } }
         public string Key { get { return Provider + "|" + Meter; } }
@@ -48,6 +50,7 @@ namespace SentriPet
 
         readonly Dictionary<string, Track> tracks = new Dictionary<string, Track>();
         readonly List<WindowResult> results = new List<WindowResult>();
+        readonly Dictionary<string, int> credits = new Dictionary<string, int>();   // (#44) reset credits last seen per AI
         readonly string file;
         bool dirty;
         DateTime lastSave = DateTime.MinValue;
@@ -70,6 +73,18 @@ namespace SentriPet
         public List<WindowResult> Observe(List<ProviderView> views, AppSettings s, DateTime now)
         {
             var ended = new List<WindowResult>();
+            // (#44) one reset credit fewer than last time, together with an early reset: it was spent on that reset
+            // (fewer alone means one expired)
+            var spent = new HashSet<string>();
+            foreach (var v in views)
+            {
+                var rc = v.Snap != null ? v.Snap.ResetCredits : null;
+                if (rc == null) continue;
+                int before;
+                bool known = credits.TryGetValue(v.Id, out before);
+                if (known && rc.Available < before) spent.Add(v.Id);
+                if (!known || before != rc.Available) { credits[v.Id] = rc.Available; dirty = true; }
+            }
             foreach (var v in views)
             {
                 if (!v.HasData || v.Stale) continue;
@@ -87,18 +102,25 @@ namespace SentriPet
                     t.Name = v.Name;
                     t.Label = m.Label;
                     t.WindowMinutes = m.WindowMinutes;
-                    if (Rolled(t, m, now))
+                    DateTime? early;
+                    if (Rolled(t, m, now, out early))
                     {
                         if (t.WindowMinutes >= ReportWindowMinutes)
                         {
+                            var end = early ?? t.ResetsAt.Value;
                             var r = new WindowResult
                             {
-                                Provider = v.Id, Name = v.Name, Meter = m.Key, Label = t.Label, EndedAt = t.ResetsAt.Value,
+                                Provider = v.Id, Name = v.Name, Meter = m.Key, Label = t.Label, EndedAt = end,
                                 Used = Math.Round(Math.Max(0, Math.Min(100, t.LastUsed)), 1),
                                 NudgeLevel = UseItTracker.AnnouncedLevel(s, key, t.ResetsAt.Value),
-                                SeenToEnd = (t.ResetsAt.Value - t.LastSeen).TotalMinutes <= 90,
-                                EmptyHours = t.EmptySince.HasValue ? Math.Round(Math.Max(0, (t.ResetsAt.Value - t.EmptySince.Value).TotalHours), 1) : 0,
+                                SeenToEnd = (end - t.LastSeen).TotalMinutes <= 90,
+                                EmptyHours = t.EmptySince.HasValue ? Math.Round(Math.Max(0, (end - t.EmptySince.Value).TotalHours), 1) : 0,
+                                Early = early.HasValue,
+                                ResetCredit = early.HasValue && spent.Contains(v.Id),
                             };
+                            // (#44) credits the user entered by hand: the early reset used the one that expires first
+                            if (r.Early && !r.ResetCredit && v.Snap != null && v.Snap.ResetCredits != null && v.Snap.ResetCredits.Manual)
+                                r.ResetCredit = s.SpendManualCredit(v.Id, now);
                             if (!results.Any(x => x.Key == r.Key && Math.Abs((x.EndedAt - r.EndedAt).TotalHours) < 12))
                             {
                                 results.Add(r);
@@ -129,13 +151,30 @@ namespace SentriPet
             return ended;
         }
 
-        /// <summary>The window rolled over: its reset time moved on by a good part of a window, or passed and the number dropped.</summary>
-        static bool Rolled(Track t, Meter m, DateTime now)
+        /// <summary>
+        /// The window rolled over: its reset time moved on by a good part of a window, or passed and the number dropped —
+        /// or (#44) it was reset before its time (a reset credit, or the AI reset everyone's limits): back to (nearly)
+        /// nothing used while the reset moved later. <paramref name="early"/> then says when that happened: when the new
+        /// window started (its reset minus its length) if that was since the last look, otherwise now.
+        /// </summary>
+        static bool Rolled(Track t, Meter m, DateTime now, out DateTime? early)
         {
+            early = null;
             if (!t.ResetsAt.HasValue) return false;
             double tolerance = Math.Max(120, t.WindowMinutes * 0.25);   // minutes: estimated reset times wander
-            if ((m.ResetsAt.Value - t.ResetsAt.Value).TotalMinutes > tolerance) return true;
-            return now >= t.ResetsAt.Value && m.Used < t.LastUsed - 10;
+            double moved = (m.ResetsAt.Value - t.ResetsAt.Value).TotalMinutes;
+            bool due = now >= t.ResetsAt.Value.AddMinutes(-60);          // (an estimated reset can come a little early)
+            // (a reset that is only estimated may stay put: then the number has to fall from 20% or more to nothing)
+            bool rolled = moved > tolerance || (now >= t.ResetsAt.Value && m.Used < t.LastUsed - 10)
+                          || (!due && t.LastUsed >= 10 && moved > 30 && m.Used <= Math.Min(5, t.LastUsed * 0.25))
+                          || (!due && m.ResetApprox && t.LastUsed >= 20 && m.Used <= 1);
+            if (!rolled) return false;
+            if (!due)
+            {
+                var start = m.ResetsAt.Value.AddMinutes(-t.WindowMinutes);
+                early = start > t.LastSeen && start <= now ? start : now;
+            }
+            return true;
         }
 
         /// <summary>
@@ -225,7 +264,16 @@ namespace SentriPet
                             NudgeLevel = (int)(Json.Num(Json.Get(x, "nudge")) ?? 0),
                             SeenToEnd = Json.Bool(Json.Get(x, "seenToEnd")) ?? true,
                             EmptyHours = Json.Num(Json.Get(x, "emptyHours")) ?? 0,
+                            Early = Json.Bool(Json.Get(x, "early")) ?? false,
+                            ResetCredit = Json.Bool(Json.Get(x, "resetCredit")) ?? false,
                         });
+                    }
+                var rcs = Json.Obj(Json.Get(o, "resetCredits"));
+                if (rcs != null)
+                    foreach (var kv in rcs)
+                    {
+                        var n = Json.Num(kv.Value);
+                        if (n.HasValue) credits[kv.Key] = (int)n.Value;
                     }
             }
             catch (Exception ex) { Log.Error("report load", ex); }
@@ -258,8 +306,10 @@ namespace SentriPet
                 {
                     { "provider", r.Provider }, { "name", r.Name }, { "meter", r.Meter }, { "label", r.Label }, { "endedAt", Iso(r.EndedAt) },
                     { "used", r.Used }, { "nudge", r.NudgeLevel }, { "seenToEnd", r.SeenToEnd }, { "emptyHours", r.EmptyHours },
+                    { "early", r.Early }, { "resetCredit", r.ResetCredit },
                 }).ToList();
-                var o = new Dictionary<string, object> { { "version", 1 }, { "tracks", tr }, { "windows", ws } };
+                var o = new Dictionary<string, object> { { "version", 1 }, { "tracks", tr }, { "windows", ws },
+                                                         { "resetCredits", credits.ToDictionary(kv => kv.Key, kv => (object)kv.Value) } };
                 Directory.CreateDirectory(Path.GetDirectoryName(file));
                 string tmp = file + ".tmp";
                 File.WriteAllText(tmp, Json.Serialize(o, true), new UTF8Encoding(false));

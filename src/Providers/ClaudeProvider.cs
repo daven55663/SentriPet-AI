@@ -140,11 +140,17 @@ namespace SentriPet
             activity.Ensure();
 
             var now = DateTime.UtcNow;
-            if (account != null) return FetchAccount(settings, now);
-            if (cli) return FetchCli(settings, now);
-            // the terminal signed in to another account (#36): the status line is its, and so are the replies that aren't
-            // the desktop app's
+            // (#45) the plan Claude Code noted for its account: another account's folder, the terminal's, or — when the
+            // desktop app and the terminal are one account — the desktop app's too
             bool split = settings.ClaudeCliSeparate;
+            Snapshot s = account != null ? FetchAccount(settings, now) : cli ? FetchCli(settings, now) : FetchDesktop(settings, now, split);
+            if (s != null && s.Error == null && s.Plan == null && (account != null || cli || !split))
+                s.Plan = PlanOf(ConfigJson(account != null ? account.Home : null));
+            return s;
+        }
+
+        Snapshot FetchDesktop(AppSettings settings, DateTime now, bool split)
+        {
             usage.Only = split ? ClaudeCodeUsage.Origin.Desktop : ClaudeCodeUsage.Origin.All;
             // official numbers from Claude Code's status line (when the bridge is on), ignored once a week old
             var bridge = settings.ClaudeStatusBridge && !split ? ClaudeStatusLine.Load() : null;
@@ -351,6 +357,7 @@ namespace SentriPet
             if (weeklyUnknown) hints.Add(L.T("每週重置時間推算不出來，可以在 設定 → AI 服務 填一次，例如「週四 23:00」"));
             if (hints.Count > 0) snap.Note = string.Join(L.T("；"), new[] { snap.Note }.Concat(hints));
             snap.Active = split ? usage.ActiveWithin(90) : activity.ActiveWithin(90);
+            if (bridge != null && bridge.ResetCredits != null) snap.SetResetCredits(bridge.ResetCredits.WithoutExpired(now));   // (#44)
             return snap;
         }
 
@@ -469,6 +476,7 @@ namespace SentriPet
                 if ((now - bridge.ObservedAt).TotalHours > 6) snap.Stale = true;
             }
             snap.Active = activity.ActiveWithin(90);
+            if (bridge.ResetCredits != null) snap.SetResetCredits(bridge.ResetCredits.WithoutExpired(now));   // (#44)
             return snap;
         }
 
@@ -640,6 +648,59 @@ namespace SentriPet
 
         /// <summary>Forgets the calibration read from the file (tests).</summary>
         internal static void ForgetCalibration() { savedCalibration = null; }
+
+        // ------------------------------------------------------------------ the plan (#45)
+
+        /// <summary>Claude Code's own settings file for the account in a folder: CLAUDE_CONFIG_DIR/.claude.json, by default ~/.claude.json.</summary>
+        internal static string ConfigJson(string claudeDir = null)
+        {
+            if (!string.IsNullOrEmpty(claudeDir)) return Path.Combine(AppPaths.Expand(claudeDir), ".claude.json");
+            string cfg = Environment.GetEnvironmentVariable("CLAUDE_CONFIG_DIR");
+            return string.IsNullOrEmpty(cfg) ? Path.Combine(AppPaths.Home, ".claude.json") : Path.Combine(cfg, ".claude.json");
+        }
+
+        static readonly Dictionary<string, Tuple<DateTime, DateTime, string>> planCache = new Dictionary<string, Tuple<DateTime, DateTime, string>>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// The plan Claude Code noted for the account it is signed in to ("Max 5x"): from its .claude.json, only
+        /// oauthAccount.organizationType and organizationRateLimitTier — the file also holds the name and e-mail address,
+        /// which are not read into anything. No sign-in tokens are in that file. Read again at most every 10 minutes.
+        /// </summary>
+        internal static string PlanOf(string configJson)
+        {
+            try
+            {
+                var fi = new FileInfo(configJson);
+                if (!fi.Exists) return null;
+                Tuple<DateTime, DateTime, string> c;
+                lock (planCache)
+                    if (planCache.TryGetValue(configJson, out c) && (c.Item1 == fi.LastWriteTimeUtc || (DateTime.UtcNow - c.Item2).TotalMinutes < 10)) return c.Item3;
+                string text = AppPaths.ReadShared(configJson);
+                string account = ClaudeCodeUsage.ObjectAfter(text, "\"oauthAccount\"");
+                var o = account != null ? Json.TryParse(account) : null;
+                string plan = o == null ? null : PlanName(Json.Str(Json.Get(o, "organizationType")), Json.Str(Json.Get(o, "organizationRateLimitTier")));
+                lock (planCache) planCache[configJson] = Tuple.Create(fi.LastWriteTimeUtc, DateTime.UtcNow, plan);
+                return plan;
+            }
+            catch (Exception ex)
+            {
+                Log.Warn("claude plan: " + ex.Message);
+                return null;
+            }
+        }
+
+        /// <summary>"claude_max" + "default_claude_max_20x" → "Max 20x"; "claude_pro" → "Pro"; anything else unknown → null.</summary>
+        internal static string PlanName(string organizationType, string rateLimitTier)
+        {
+            var m = Regex.Match((organizationType ?? "").ToLowerInvariant(), "^claude_([a-z]+)$");
+            if (!m.Success) return null;
+            string kind = m.Groups[1].Value;
+            string name = kind == "max" ? "Max" : kind == "pro" ? "Pro" : kind == "team" ? "Team" : kind == "enterprise" ? "Enterprise" : kind == "free" ? "Free" : Fmt.Title(kind);
+            var x = Regex.Match(rateLimitTier ?? "", @"_(\d{1,3})x$");
+            return x.Success ? name + " " + x.Groups[1].Value + "x" : name;
+        }
+
+        internal static void ForgetPlans() { lock (planCache) planCache.Clear(); }
 
         internal static DateTime? RoundToHour(DateTime? t)
         {

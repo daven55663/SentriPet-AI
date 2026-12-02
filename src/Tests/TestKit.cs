@@ -269,7 +269,19 @@ namespace SentriPet
                 if (method == "initialize") stdout.WriteLine("{\"id\":" + rid + ",\"result\":{\"userAgent\":\"fake-codex/0.0\"}}");
                 else if (method == "account/rateLimits/read" && unitParams && Json.Obj(Json.Get(o, "params")) != null)
                     stdout.WriteLine("{\"id\":" + rid + ",\"error\":{\"code\":-32600,\"message\":\"Invalid request: invalid type: map, expected unit\"}}");
-                else if (method == "account/rateLimits/read") stdout.WriteLine("{\"id\":" + rid + ",\"result\":" + result + "}");
+                else if (method == "account/rateLimits/read")
+                {
+                    // like Codex: with excludeResetCreditDetails only the number of reset credits comes back (#44)
+                    string reply = result;
+                    var rc = Json.Obj(Json.Get(Json.Parse(result), "rateLimitResetCredits"));
+                    if (rc != null && Json.Bool(Json.Get(Json.Get(o, "params"), "excludeResetCreditDetails")) == true)
+                    {
+                        var all = Json.Obj(Json.Parse(result));
+                        Json.Obj(all["rateLimitResetCredits"])["credits"] = null;
+                        reply = Json.Serialize(all, false);
+                    }
+                    stdout.WriteLine("{\"id\":" + rid + ",\"result\":" + reply + "}");
+                }
                 else stdout.WriteLine("{\"id\":" + rid + ",\"error\":{\"message\":\"unknown method\"}}");
             }
             return 0;

@@ -283,6 +283,17 @@ namespace SentriPet
             return j < 0 ? null : line.Substring(i, j - i);
         }
 
+        /// <summary>The JSON object that follows the first <paramref name="marker"/> (a key with its quotes), or null.</summary>
+        internal static string ObjectAfter(string s, string marker)
+        {
+            if (s == null) return null;
+            int i = s.IndexOf(marker, StringComparison.Ordinal);
+            if (i < 0) return null;
+            int j = i + marker.Length;
+            while (j < s.Length && (s[j] == ':' || char.IsWhiteSpace(s[j]))) j++;
+            return j < s.Length && s[j] == '{' ? ObjectAt(s, j) : null;
+        }
+
         /// <summary>The JSON object starting at <paramref name="start"/> (brace matching, strings skipped).</summary>
         static string ObjectAt(string s, int start)
         {

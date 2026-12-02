@@ -307,7 +307,8 @@ namespace SentriPet
                 {
                     foreach (var r in History.Observe(views, Settings, now))
                     {
-                        Log.Info("window ended: " + r.Key + " used " + r.Used + "%" + (r.SeenToEnd ? "" : " (last seen earlier)"));
+                        Log.Info("window ended: " + r.Key + " used " + r.Used + "%" + (r.SeenToEnd ? "" : " (last seen earlier)") + (r.Early ? " early" : "") + (r.ResetCredit ? " with a reset credit" : ""));
+                        if (r.ResetCredit) Settings.Save();   // (#44) a credit entered by hand was used up
                         pendingSummaries.Add(r);
                         if (progress != null) Grow(progress.Window(r, History.Results));
                     }
@@ -497,6 +498,15 @@ namespace SentriPet
                     if (Settings.Notifications) Integration.Notify(AppInfo.Name + " · " + L.T("額度快過期了"), e.Text);
                 }
                 window.Say(e.View.Id, e.Text);
+            }
+            // (#44) a reset credit about to expire unused
+            foreach (var c in UseItTracker.ExpiringCredits(Settings, views, DateTime.UtcNow))
+            {
+                string text = Lines.ResetCreditExpiring(c.Item1, c.Item2, c.Item3);
+                Log.Info("reset credit of " + c.Item1.Id + " expires " + c.Item2.ExpiresAt + ": " + text);
+                Settings.Save();
+                if (Settings.Notifications) Integration.Notify(AppInfo.Name + " · " + L.T("重置券快到期了"), text);
+                window.Say(c.Item1.Id, text);
             }
         }
 

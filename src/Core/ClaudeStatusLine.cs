@@ -27,6 +27,7 @@ namespace SentriPet
             public DateTime ObservedAt;   // UTC: when Claude Code last heard the numbers (its session's last reply)
             public Window FiveHour, SevenDay;
             public string Model;
+            public ResetCreditInfo ResetCredits;   // (#44) if Claude Code ever hands them over
             /// <summary>The readings of the last days, oldest first (#36): how many %-points a token is worth for this account.</summary>
             public List<Reading> History = new List<Reading>();
 
@@ -113,6 +114,7 @@ namespace SentriPet
             if (rl == null) return null;
             var d = new Data { ObservedAt = nowUtc, FiveHour = WindowOf(Json.Get(rl, "five_hour")), SevenDay = WindowOf(Json.Get(rl, "seven_day")) };
             d.Model = Json.Str(Json.Path(root, "model.display_name"));
+            d.ResetCredits = ResetCreditInfo.Find(rl, nowUtc) ?? ResetCreditInfo.Find(root, nowUtc);
             var reply = LastReplyAt(Json.Str(Json.Get(root, "transcript_path")));
             if (reply.HasValue && reply.Value < nowUtc) d.ObservedAt = reply.Value;
             return d.FiveHour != null || d.SevenDay != null ? d : null;
@@ -179,6 +181,7 @@ namespace SentriPet
             var o = new Dictionary<string, object>();
             o["observedAt"] = d.ObservedAt;
             if (d.Model != null) o["model"] = d.Model;
+            if (d.ResetCredits != null) o["resetCredits"] = d.ResetCredits.ToJson();
             if (d.FiveHour != null) o["fiveHour"] = WindowJson(d.FiveHour);
             if (d.SevenDay != null) o["sevenDay"] = WindowJson(d.SevenDay);
             o["history"] = history.Select(r =>
@@ -215,6 +218,7 @@ namespace SentriPet
                 var d = new Data { ObservedAt = at.Value, Model = Json.Str(Json.Get(o, "model")) };
                 d.FiveHour = SavedWindow(Json.Get(o, "fiveHour"));
                 d.SevenDay = SavedWindow(Json.Get(o, "sevenDay"));
+                d.ResetCredits = ResetCreditInfo.FromJson(Json.Get(o, "resetCredits"));
                 var history = Json.Arr(Json.Get(o, "history"));
                 if (history != null)
                     foreach (var h in history)

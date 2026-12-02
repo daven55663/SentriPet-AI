@@ -218,6 +218,19 @@ the widget: the bar that's about to expire blinks and the pet's face changes; th
 Each new level shows one notification (not repeated after a restart). The pets never interrupt while an AI is working, and
 don't nudge while the 5-hour quota is used up (you couldn't use it anyway). Turn it off in *Settings → Reminders*.
 
+### Reset credits
+
+Some AIs now and then hand out credits that reset your limits on the spot (Codex: "Full reset (Weekly + 5 hr)", each
+expiring after a month). SentriPet shows how many you have and when the first one expires on the hover card, reminds you
+once when one has 3 days left and once in its last day, and mentions them when a quota is nearly used up. It only reads
+them: spending one is the AI's own command.
+
+- **Codex** tells its credits through the official `codex app-server`, so they appear by themselves.
+- **Every other AI** is read the same way the day its own data (a status line, a cache, a log, a plugin's answer) carries
+  them. Until then, enter the credits you got in *Settings → Reset credits*: pick the AI and the expiry date.
+- **The report** marks a weekly quota that was reset before its time, for every AI, and whether a credit was used
+  (a credit entered by hand is then used up, the one that expires first).
+
 ### "Done or waiting for you" (Claude Code, Codex)
 
 Turn on *Settings → AI services → Tell me when an AI is done or waiting* and the Claude or Codex pet hops up and tells
@@ -411,9 +424,15 @@ are the daily look for a new version and the download of its list of AI tools, b
 | Claude | The Claude desktop app's own `plan-usage-history.json` (the same numbers as *Settings → Usage*), plus the token counts in Claude Code's local transcripts (numbers only, never the content); with the status line connected, the official usage and reset times Claude Code hands to it | The desktop app writes a sample now and then (it used to be every 15 minutes; recent versions write one mostly when they start); after it, SentriPet estimates from Claude Code's tokens, calibrated on your own samples of the last 8 days (each model's tokens weighted by its API price; after a change of plan only the samples since count; when the desktop app has no samples close enough together, the 5-hour rate follows from the weekly one) and kept for when there are no new ones (on the development machine, 17 hours after the desktop app's last sample, within 3 percentage points of the official numbers); the status line updates after every Claude Code reply |
 | Codex | The official `codex app-server` (`account/rateLimits/read`), plus the rate limits in `~/.codex/sessions` | Every 5 minutes by default; the local records update live while you use Codex |
 | Copilot | Copilot CLI's quota cache | When you use Copilot CLI |
+| Grok Build | The credits answer Grok Build writes into its own log (`~/.grok/logs/unified.jsonl`) each time it asks xAI: the share of the weekly or monthly pool used, when the period ends, the plan | Whenever you use Grok Build |
 | Ollama | `http://127.0.0.1:11434` (no quota, shows the loaded models) | 30 seconds |
 | agy (Antigravity CLI) | The official quota buckets agy hands to its status line, once *Connect the agy status line* is on (only the remaining share and reset time are kept) | Whenever agy updates its status line |
 | Others | Gemini desktop, Gemini CLI, Cursor, Windsurf, LM Studio… are detected and listed in the settings; add their usage with a plugin. The Gemini desktop app keeps no quota on the computer (it lives on Google's servers only) | — |
+
+The plan names come from the same places (Codex, Copilot, agy, Grok Build). For Claude, SentriPet reads only
+`organizationType` and `organizationRateLimitTier` from Claude Code's own `~/.claude.json` (`Max 5x`, `Pro`…); that file
+holds no sign-in tokens, and its other fields are not used. When the desktop app and the terminal are different accounts,
+the plan is shown on the *Claude CLI* pet, since the file belongs to the terminal's account.
 
 ## AI tools that come out later
 

@@ -201,6 +201,12 @@ namespace SentriPet
                 var snap = SnapshotFor(p.Id);
                 if (snap == null) continue;           // not fetched yet
                 if (snap.Offline && !includeHidden) continue;
+                if (snap.ResetCredits == null && snap.Error == null)
+                {
+                    // (#44) the AI doesn't tell its reset credits: the ones the user entered
+                    var manual = s.ManualCreditsFor(p.Id, DateTime.UtcNow);
+                    if (manual != null) { snap = snap.Clone(); snap.SetResetCredits(manual); }
+                }
                 var v = MakeView(p, snap);
                 if (!s.UseItReminder) { v.UseIt = null; v.UseItLevel = 0; }
                 views.Add(v);

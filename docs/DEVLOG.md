@@ -490,5 +490,26 @@ xplat/                新的跨平台版（.NET 10）
     每週重置時間在歸零區間不超過 6 小時時，取區間內最後一個整點。
   - 驗證：核心測試由 933 項增加為 953 項，與自我測試 158 項全部通過。以 `install.cmd` 重新安裝後，正在執行的桌寵顯示 5 小時 20.6%、每週 60.1%，
     官方同時為 18% 與 57%，每週重置時間週四 23:00 與官方一致。
+- 2026-12-02：**#44 重置券**、**#45 Claude 的方案**、**#46 Grok Build**（使用者：新的 AI 能不能自動偵測、各家的方案、官方發的重置券能不能記錄，而且各家都要做）。
+  - 調查：Codex 的 app-server 協定（`codex app-server generate-json-schema`）在 `account/rateLimits/read` 的回應裡有 `rateLimitResetCredits`
+    （`availableCount` 與每張的 `title`、`grantedAt`、`expiresAt`、`status`），SentriPet 原本帶 `excludeResetCreditDetails` 只為省下明細查詢，張數也沒有讀。
+    這台電腦的 Codex 帳號實際有 2 張「Full reset (Weekly + 5 hr)」，分別在 12/13 與 12/26 到期。Claude 桌面版的用量頁、Claude Code 狀態列、agy 狀態列
+    （欄位形狀見已存的 shape）與 Copilot 快取目前都沒有重置券欄位。Claude Code 的 `~/.claude.json` 在 `oauthAccount` 下記有 `organizationType`
+    （`claude_max`）與 `organizationRateLimitTier`（`default_claude_max_5x`），不是登入憑證檔。Grok Build（xai-org/grok-build，開源）的狀態列只帶上下文與費用，
+    但每次經代理程式與用戶端協定（Agent Client Protocol, ACP）的擴充 `x.ai/billing` 查詢額度後，會在 `$GROK_HOME/logs/unified.jsonl` 寫一行 `billing: fetched credits config`，內含 `creditUsagePercent`、
+    `currentPeriod`（類型與起訖）、`prepaidBalance` 與 `subscriptionTier`。
+  - 重置券：`ResetCreditInfo` 為各家共用的資料；Codex 每 6 小時或張數改變時才要明細，其餘只問張數並沿用到期日。`ResetCreditInfo.Find` 在任何官方資料
+    （Claude Code 與其他工具的狀態列、Copilot 快取、Grok 記錄、外掛回應，外掛也可用 `"resetCredits": "$.路徑"` 指定）裡尋找重置券欄位，
+    數字、清單或物件都讀得懂，狀態列的資料檔一併保存。官方沒有提供時，設定頁新增「重置券」區塊，可替任何一家手動登記到期日。
+    卡片顯示張數與最早到期日；剩 3 天與最後一天各提醒一次（併入「催我用完週額度」的開關，事件 `resetCredit` 可自訂台詞）；快用完的提醒會提到重置券；
+    `usage.json` 多了 `resetCredits`。報表在各家的週額度提前重置時記錄實際時間與 `early`，同時少了一張官方重置券、或有手動登記的重置券時記為 `resetCredit`，
+    手動登記的會扣掉最早到期的那張。重置時間只是估算（Claude 桌面版）時，數字須由 20% 以上歸零才算提前重置，避免推算誤差造成誤判。
+  - 方案：`ClaudeProvider.PlanOf` 只從 `.claude.json` 截出 `oauthAccount` 物件，讀兩個欄位，每 10 分鐘最多讀一次；終端機帳號、其他帳號（各自的資料夾），
+    以及桌面版與終端機為同一帳號時的桌面版都會顯示。
+  - Grok Build：`GrokProvider` 由記錄檔尾端每次往前讀 256 KB，找到最新一筆額度紀錄為止（記錄檔上限 5 MB），檔案沒有變就不重讀；週期類型或起訖決定每週或每月，
+    期間已結束時歸零並推到下一期，預付點數寫在卡片說明。依原始碼的格式與測試資料實作，這台電腦沒有安裝 Grok Build，尚未以真實帳號驗證。
+  - 驗證：核心測試由 953 項增加為 1026 項（Codex 對假伺服器的明細與張數、各種欄位形狀、狀態列與外掛、手動登記與日期解析、提前重置與存讀、方案、
+    Grok 記錄格式與 650 KB 之外的舊紀錄），自我測試 158 項、煙霧測試 8 項全部通過；`--probe` 讀到真實的 Codex「重置券 2 張（最早 12/13 05:05 到期）」與 Claude 的 Max 5x，
+    四種語言的卡片與設定頁截圖確認版面。版本號改為 2.8.0，一併發佈 #41～#46。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

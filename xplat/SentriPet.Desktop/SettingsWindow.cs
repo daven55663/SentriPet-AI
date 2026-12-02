@@ -100,6 +100,7 @@ namespace SentriPet
             BuildThemes(root);
             BuildLook(root);
             BuildProviders(root);
+            BuildResetCredits(root);
             BuildAlerts(root);
             BuildReport(root);
             BuildGrowth(root);
@@ -744,6 +745,70 @@ namespace SentriPet
             var meters = string.Join(L.T("、"), s.Meters.Take(3).Select(m => L.F("{0} 剩 {1}", m.Label, m.Unlimited ? "∞" : Fmt.Pct(m.Remaining))));
             string when = s.ObservedAt.HasValue ? s.ObservedAt.Value.ToLocalTime().ToString("HH:mm") : "";
             return "✓ " + meters + " · " + (s.Source ?? "") + (when.Length > 0 ? " · " + when : "") + (s.Stale ? " · " + L.T("資料較舊") : "");
+        }
+
+        /// <summary>(#44) Reset credits: the ones the AIs tell (Codex), and the ones the user entered for the others.</summary>
+        void BuildResetCredits(StackPanel root)
+        {
+            var body = Section(root, L.T("重置券"), L.T("Codex 會自己告訴 SentriPet 有幾張重置券；其他 AI 發給你重置券時，在這裡登記到期日。到期前會提醒你，額度提前重置時自動扣掉一張"));
+            var list = new StackPanel();
+            body.Children.Add(list);
+            Func<string, string> nameOf = id => { var p = ctl.Service.Providers.FirstOrDefault(x => x.Id == id); return p != null ? p.Name : id; };
+            Func<string, bool> official = id =>
+            {
+                var v = ctl.Views.FirstOrDefault(x => x.Id == id);
+                return v != null && v.Snap != null && v.Snap.ResetCredits != null && !v.Snap.ResetCredits.Manual;
+            };
+            Action fill = null;
+            fill = () =>
+            {
+                list.Children.Clear();
+                var now = DateTime.UtcNow;
+                foreach (var v in ctl.Views.Where(x => official(x.Id)))
+                {
+                    var rc = v.Snap.ResetCredits;
+                    Row(list, v.Name, rc.Available > 0 ? rc.Describe() : L.T("目前沒有重置券"), Txt(L.T("官方資料"), 11.5, SubC, FontWeight.Normal));
+                }
+                foreach (var c in S.ManualResetCredits.Where(x => !x.ExpiresAt.HasValue || x.ExpiresAt.Value > now).OrderBy(x => x.ExpiresAt ?? DateTime.MaxValue).ToList())
+                {
+                    var credit = c;
+                    var del = Btn(L.T("刪除"), () => { S.ManualResetCredits.Remove(credit); SaveSoon(); ctl.RefreshViews(); fill(); });
+                    del.Margin = new Thickness(0);
+                    Row(list, nameOf(c.Provider), c.ExpiresAt.HasValue ? L.F("手動登記，{0} 到期", Fmt.When(c.ExpiresAt)) : L.T("手動登記，沒有到期日"), del);
+                }
+                if (list.Children.Count == 0) Row(list, L.T("目前沒有重置券"), null, null);
+            };
+            fill();
+
+            // a credit an AI gave out but doesn't show in its own data
+            var ais = ctl.Views.Select(v => new KeyValuePair<string, string>(v.Id, v.Name))
+                .Concat(ctl.Service.Providers.Where(p => { var d = ctl.Service.DetectionFor(p.Id); return d != null && d.Installed; }).Select(p => new KeyValuePair<string, string>(p.Id, p.Name)))
+                .Where(x => !official(x.Key)).GroupBy(x => x.Key).Select(g => g.First()).ToList();
+            var pick = new ComboBox { MinWidth = 130, ItemsSource = ais.Select(p => p.Value).ToList(), SelectedIndex = ais.Count > 0 ? 0 : -1, Margin = new Thickness(0, 0, 8, 8) };
+            var date = new TextBox { Width = 130, Text = "", Margin = new Thickness(0, 0, 8, 8) };
+            var msg = Txt(L.T("到期日例如 12/31 或 2026-12-31；留空 = 不會到期"), 11, SubC, FontWeight.Normal);
+            msg.MaxWidth = 300;
+            var add = Btn(L.T("登記"), () =>
+            {
+                if (pick.SelectedIndex < 0 || pick.SelectedIndex >= ais.Count) return;
+                DateTime? exp;
+                if (!ManualResetCredit.TryParseExpiry(date.Text, DateTime.Now, out exp)) { msg.Text = L.T("看不懂這個日期（或已經過了），例如 12/31 或 2026-12-31"); return; }
+                S.ManualResetCredits.Add(new ManualResetCredit { Provider = ais[pick.SelectedIndex].Key, AddedAt = DateTime.UtcNow, ExpiresAt = exp });
+                date.Text = "";
+                msg.Text = L.F("已登記 {0} 的重置券", ais[pick.SelectedIndex].Value);
+                SaveSoon();
+                ctl.RefreshViews();
+                fill();
+            });
+            var line = new WrapPanel();
+            line.Children.Add(pick);
+            line.Children.Add(date);
+            line.Children.Add(add);
+            var right = new StackPanel { MaxWidth = 330 };
+            right.Children.Add(line);
+            right.Children.Add(msg);
+            if (ais.Count > 0)
+                Row(body, L.T("登記一張重置券"), L.T("AI 發了重置券、它的資料裡卻看不到時（例如活動或補償），選 AI、填到期日"), right);
         }
 
         void BuildAlerts(StackPanel root)

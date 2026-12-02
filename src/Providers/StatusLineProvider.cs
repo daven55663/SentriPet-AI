@@ -70,6 +70,7 @@ namespace SentriPet
             }
             if (snap.Meters.Count == 0) return new Snapshot { Error = L.F("{0} 的狀態列沒有帶額度資訊", entry.Name), Active = active, ObservedAt = data.At };
             snap.Note = L.F("數字在 {0} 每次更新狀態列時刷新", entry.Name);
+            if (data.ResetCredits != null) snap.SetResetCredits(data.ResetCredits.WithoutExpired(now));   // (#44)
             return snap;
         }
 

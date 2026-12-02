@@ -192,6 +192,13 @@ namespace SentriPet
                     var card = DetailCardView.Build(set.Value[0]);
                     card.SetPointer(DetailPlacement.Side.Above, 90);
                     Render(card.Root, Path.Combine(outDir, "detail_" + set.Key + ".png"), scale, true);
+                    // (#44) and every card that tells reset credits
+                    foreach (var v in set.Value.Skip(1).Where(x => x.Snap != null && x.Snap.ResetCredits != null))
+                    {
+                        var c2 = DetailCardView.Build(v);
+                        c2.SetPointer(DetailPlacement.Side.Above, 90);
+                        Render(c2.Root, Path.Combine(outDir, "detail_" + set.Key + "_" + v.Id + ".png"), scale, true);
+                    }
                 }
                 catch (Exception ex)
                 {

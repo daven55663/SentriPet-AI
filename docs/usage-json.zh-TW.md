@@ -59,7 +59,8 @@ SentriPet 可以把用量交給你自己的腳本、Stream Deck 或直播畫面�
           "runsOutAt": null,
           "value": null
         }
-      ]
+      ],
+      "resetCredits": null
     }
   ]
 }
@@ -93,6 +94,7 @@ SentriPet 可以把用量交給你自己的腳本、Stream Deck 或直播畫面�
 | `status`、`error` | 字串或 null | 卡片上的狀態文字，以及沒有資料的原因 |
 | `observedAt` | 字串或 null | 數字量到的時間（UTC） |
 | `meters` | 陣列 | 每一個額度視窗 |
+| `resetCredits` | 物件或 null | AI 有提供時（Codex），可以立刻重置額度的重置券：`available`（張數）、`nextExpiry`（最早到期的時間，UTC，沒有則為 null）、`credits`（每張的 `title`、`grantedAt`、`expiresAt`，張數可能少於 `available`） |
 
 每個額度：
 

@@ -223,6 +223,16 @@ SentriPet 會自動找出電腦上的 AI 工具，找到的每個 AI 就是一�
 每升一級會跳一次通知（重開機也不會重複跳）。AI 正在工作時不會打擾你（桌寵會開心地看你用）；
 5 小時額度用完時也先不催（反正用不了）。設定 → 提醒 →「催我用完週額度」可以關掉。
 
+### 重置券
+
+有些 AI 會不定期發放重置券，可以立刻把額度重置（例如 Codex 的「Full reset (Weekly + 5 hr)」，發放後一個月到期）。SentriPet 在懸停卡片上顯示剩幾張、
+最早哪天到期，剩 3 天和最後一天各提醒一次，額度快用完時桌寵也會提醒你還有重置券可以用。SentriPet 只讀取，用券要在那個 AI 自己的介面操作。
+
+- **Codex** 透過官方 `codex app-server` 提供重置券資料，會自動顯示。
+- **其他 AI** 的官方資料（狀態列、快取、記錄檔、外掛的回應）只要出現重置券欄位，就用同樣的方式讀取，不必更新程式。在那之前，可以在設定頁的「重置券」區塊
+  選 AI、填到期日，手動登記拿到的重置券。
+- **報表**會標出每一家被提前重置的週額度，以及有沒有用掉重置券；手動登記的重置券會在提前重置時自動扣掉最早到期的那張。
+
 ### 「AI 做完或在等你」（Claude Code、Codex）
 
 開啟 設定 → AI 服務 →「AI 做完或在等你時提醒」後，Claude Code 做完較長的任務（超過 30 秒，平常一問一答不會吵你）、
@@ -404,9 +414,14 @@ macOS 的全螢幕 App 會在自己的桌面空間裡，桌寵本來就不會出
 | Claude | Claude 桌面版自己記錄的 `plan-usage-history.json`（和「設定 → 用量」同一份數字），加上 Claude Code 本機對話紀錄裡的 token 數（只讀數字，不讀內容）；開啟「連接 Claude Code 狀態列」時，另外使用 Claude Code 交給狀態列的官方用量與重置時間 | 桌面版不定時寫一次（以前約每 15 分鐘，新版大多在啟動時）；之後用 Claude Code 的 token 用量即時推算（比例用你自己最近 8 天的紀錄自動校準，各模型的 token 依 API 價格加權，換方案之後只採用換方案以後的紀錄；桌面版沒有相隔夠近的紀錄時，5 小時的比例由每週的比例換算；沒有新紀錄時沿用上次的校準。在開發環境，距離桌面版上次記錄 17 小時，和官方數字相差 3 個百分點以內）；狀態列在 Claude Code 每次回覆後更新 |
 | Codex | 官方 `codex app-server` 的 `account/rateLimits/read`，加上 `~/.codex/sessions` 對話紀錄裡的 rate_limits | 預設每 5 分鐘即時查詢一次；用 Codex 時本機紀錄會即時更新 |
 | Copilot | Copilot CLI 的額度快取 | 用 Copilot CLI 時才會更新 |
+| Grok Build | Grok Build 每次向 xAI 查詢額度後寫進自己記錄檔（`~/.grok/logs/unified.jsonl`）的結果：每週或每月額度池用掉的比例、這一期的結束時間、方案 | 用 Grok Build 時才會更新 |
 | Ollama | 本機 `http://127.0.0.1:11434`（沒有額度，只顯示載入中的模型） | 30 秒 |
 | agy（Antigravity CLI） | 打開「連接 agy 狀態列」後，agy 交給狀態列的官方額度（只保留剩餘比例與重置時間） | agy 每次更新狀態列時 |
 | 其他 | Gemini 桌面版、Gemini CLI、Cursor、Windsurf、LM Studio… 會被偵測到並列在設定裡，可以用外掛接上用量；Gemini 桌面版的額度只存在 Google 的伺服器上，本機沒有紀錄 | — |
+
+方案名稱也來自上述來源（Codex、Copilot、agy、Grok Build）。Claude 的方案只讀 Claude Code 自己的 `~/.claude.json` 裡 `organizationType` 與
+`organizationRateLimitTier` 兩個欄位（顯示成 `Max 5x`、`Pro` 等）；這個檔案沒有登入權杖，其他欄位也不會使用。桌面版和終端機是不同帳號時，
+這個檔案屬於終端機的帳號，所以方案顯示在「Claude CLI」桌寵上。
 
 ## 之後出現的 AI 工具
 

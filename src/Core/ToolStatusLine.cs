@@ -38,6 +38,7 @@ namespace SentriPet
             public string Plan;
             public List<Bucket> Buckets = new List<Bucket>();
             public List<string> Shape = new List<string>();   // the input's field paths and types, no values
+            public ResetCreditInfo ResetCredits;               // (#44) when the tool mentions any
         }
 
         internal static string DirOverride, HomeOverride;
@@ -133,6 +134,7 @@ namespace SentriPet
                 .ThenBy(b => b.WindowMinutes > 0 ? b.WindowMinutes : int.MaxValue).ThenBy(b => b.Key, StringComparer.Ordinal).Take(6).ToList();
             var top = Json.Obj(root);
             if (top != null) foreach (var k in PlanKeys) { var p = Json.Str(Json.Get(top, k)); if (!string.IsNullOrEmpty(p) && p.Length <= 30) { d.Plan = p; break; } }
+            d.ResetCredits = ResetCreditInfo.Find(root, nowUtc);
             return d;
         }
 
@@ -283,6 +285,7 @@ namespace SentriPet
                         { "resetsAt", b.ResetsAt.HasValue ? b.ResetsAt.Value.ToString("o", System.Globalization.CultureInfo.InvariantCulture) : null },
                     }).ToList() },
                 { "shape", d.Shape.Cast<object>().ToList() },
+                { "resetCredits", d.ResetCredits != null ? d.ResetCredits.ToJson() : null },
             };
             string tmp = path + "." + Process.GetCurrentProcess().Id + ".tmp";
             File.WriteAllText(tmp, Json.Serialize(o, true), new UTF8Encoding(false));
@@ -298,6 +301,7 @@ namespace SentriPet
                 var o = Json.Obj(Json.TryParse(AppPaths.ReadShared(path)));
                 if (o == null) return null;
                 var d = new Data { At = Json.Date(Json.Get(o, "at")) ?? File.GetLastWriteTimeUtc(path), Plan = Json.Str(Json.Get(o, "plan")) };
+                d.ResetCredits = ResetCreditInfo.FromJson(Json.Get(o, "resetCredits"));
                 var arr = Json.Arr(Json.Get(o, "buckets"));
                 if (arr != null)
                     foreach (var x in arr)
