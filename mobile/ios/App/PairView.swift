@@ -1,3 +1,4 @@
+import AVFoundation
 import SentriPetKit
 import SwiftUI
 import Vision
@@ -74,11 +75,17 @@ struct PairView: View {
     }
 
     private func scan() {
-        if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
-            model.message = nil
-            scanning = true
-        } else {
-            model.message = L("scanner_unavailable_ios")
+        Task {
+            // the scanner counts as unavailable until the camera is allowed, so ask the first time
+            if AVCaptureDevice.authorizationStatus(for: .video) == .notDetermined {
+                _ = await AVCaptureDevice.requestAccess(for: .video)
+            }
+            if DataScannerViewController.isSupported && DataScannerViewController.isAvailable {
+                model.message = nil
+                scanning = true
+            } else {
+                model.message = L("scanner_unavailable_ios")
+            }
         }
     }
 }

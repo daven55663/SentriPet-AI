@@ -100,5 +100,18 @@ final class SharedVectorsTests: XCTestCase {
         XCTAssertNil(Snapshot.parse("not json"))
     }
 
+    func testNumbersOutsideIntAreLeftOut() {
+        XCTAssertNil(Json.int(NSNumber(value: 1e20)))
+        XCTAssertNil(Json.int(NSNumber(value: -1e20)))
+        XCTAssertEqual(Json.int(NSNumber(value: 300.9)), 300)
+        XCTAssertEqual(Json.int(NSNumber(value: 7)), 7)
+        // a whole snapshot with such a number still opens; only that field is missing
+        let json = "{\"format\":\"sentripet-phone\",\"version\":1,\"providers\":[{\"id\":\"x\",\"name\":\"X\","
+            + "\"meters\":[{\"key\":\"k\",\"label\":\"K\",\"windowMinutes\":1e20}]}]}"
+        let meter = Snapshot.parse(json)?.providers.first?.meters.first
+        XCTAssertNotNil(meter)
+        XCTAssertNil(meter?.windowMinutes)
+    }
+
     private func date(_ s: String) -> Date { ISO8601DateFormatter().date(from: s)! }
 }

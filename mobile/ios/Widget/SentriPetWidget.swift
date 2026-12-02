@@ -64,7 +64,7 @@ struct RingsTimeline: TimelineProvider {
         Task {
             let state = SyncState().view()
             if state.paired, Date().timeIntervalSince(state.fetchedAt ?? .distantPast) > 10 * 60 {
-                await Sync.refresh(reloadWidgets: false)
+                await Sync.refresh(reloadWidgets: false, budget: 10)
             }
             let now = Date()
             let first = RingsEntry.load(now: now)

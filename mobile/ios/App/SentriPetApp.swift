@@ -16,7 +16,7 @@ struct SentriPetApp: App {
         }
         .backgroundTask(.appRefresh(AppRefresh.id)) {
             AppRefresh.schedule()
-            await Sync.refresh()
+            await Sync.refresh(budget: 20)
         }
     }
 }
@@ -67,7 +67,12 @@ final class AppModel: ObservableObject {
         let store = PairingStore()
         // the same computer again (the same QR code scanned twice): keep what the phone already has
         let same = store.load()?.secret == p.secret
-        store.save(p)
+        guard store.save(p) else {
+            // the old secret is gone as well: show the pairing screen with the message
+            message = L("pair_save_failed")
+            view = SyncState().view()
+            return
+        }
         if !same {
             SyncState().clear()
             MainChoice.forget()

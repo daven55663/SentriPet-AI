@@ -176,7 +176,7 @@ struct Avatar: View {
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.26, style: .continuous)
             .fill(Color(argb: ai.color))
-            .overlay(PetView(fill: .white).padding(size * 0.17))
+            .overlay { PetView(fill: .white).padding(size * 0.17) }
             .frame(width: size, height: size)
     }
 }
@@ -188,7 +188,7 @@ struct AppIconView: View {
     var body: some View {
         RoundedRectangle(cornerRadius: size * 0.225, style: .continuous)
             .fill(Color.iconBackground)
-            .overlay(PetView(fill: .petGreen, detailed: true).padding(size * 0.17))
+            .overlay { PetView(fill: .petGreen, detailed: true).padding(size * 0.17) }
             .frame(width: size, height: size)
     }
 }

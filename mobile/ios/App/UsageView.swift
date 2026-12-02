@@ -271,6 +271,8 @@ private struct PickSheet: View {
                     ForEach(providers) { ai in
                         let on = ids.contains(ai.id)
                         Button {
+                            // one stays chosen: none would show the first four again while nothing is ticked here
+                            if on && ids.count == 1 { return }
                             ids = on ? ids.filter { $0 != ai.id } : providers.map(\.id).filter { ids.contains($0) || $0 == ai.id }
                             onChange(ids)
                         } label: {

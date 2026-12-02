@@ -25,6 +25,13 @@ IOS = {
         "ja": "この端末ではアプリ内で読み取れません。「カメラ」アプリで QR コードを読み取るか、下にリンクを貼り付けてください。",
         "ko": "이 기기에서는 앱 안에서 스캔할 수 없어요. '카메라' 앱으로 QR 코드를 스캔하거나 아래에 링크를 붙여넣으세요.",
     },
+    "pair_save_failed": {
+        "en": "The pairing could not be saved on this iPhone. Please try again.",
+        "zh-Hant": "無法在這支 iPhone 上儲存配對，請再試一次。",
+        "zh-Hans": "无法在这台 iPhone 上保存配对，请再试一次。",
+        "ja": "この iPhone にペアリングを保存できませんでした。もう一度お試しください。",
+        "ko": "이 iPhone에 페어링을 저장하지 못했어요. 다시 시도해 주세요.",
+    },
     "add_widget_hint": {
         "en": "To add the widget, touch and hold the Home Screen, tap Edit, then Add Widget, and choose SentriPet.",
         "zh-Hant": "加入小工具：在主畫面長按，點「編輯」再點「加入小工具」，然後選擇 SentriPet。",

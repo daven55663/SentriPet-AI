@@ -208,7 +208,8 @@ enum Json {
         return d.isNaN ? nil : d
     }
 
-    static func int(_ v: Any?) -> Int? { number(v).map { Int($0) } }
+    /// Nil for numbers outside Int's range (Int(Double) would stop the app).
+    static func int(_ v: Any?) -> Int? { number(v).flatMap { Int(exactly: $0.rounded(.towardZero)) } }
 
     static func bool(_ v: Any?) -> Bool { (v as? Bool) ?? false }
 

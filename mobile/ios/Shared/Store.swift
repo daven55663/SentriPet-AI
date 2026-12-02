@@ -45,14 +45,15 @@ enum SecretStore {
         return nil
     }
 
-    static func save(_ secret: Data) {
+    static func save(_ secret: Data) -> Bool {
         clear()
         for shared in [true, false] {
             var q = query(shared: shared)
             q[kSecValueData as String] = secret
             q[kSecAttrAccessible as String] = kSecAttrAccessibleAfterFirstUnlockThisDeviceOnly
-            if SecItemAdd(q as CFDictionary, nil) == errSecSuccess { return }
+            if SecItemAdd(q as CFDictionary, nil) == errSecSuccess { return true }
         }
+        return false
     }
 
     static func clear() {
@@ -74,11 +75,13 @@ struct PairingStore {
         return Pairing(secret: secret, name: name, lan: d.stringArray(forKey: "pairing.lan") ?? [])
     }
 
-    func save(_ p: Pairing) {
-        SecretStore.save(p.secret)
+    /// False when the Keychain did not take the secret (the phone then stays unpaired).
+    func save(_ p: Pairing) -> Bool {
+        guard SecretStore.save(p.secret) else { return false }
         d.set(p.name, forKey: "pairing.name")
         d.set(p.lan, forKey: "pairing.lan")
         d.set(true, forKey: "pairing.paired")
+        return true
     }
 
     /// The computer told its current addresses (they come first; the old ones stay as a fallback).
@@ -126,7 +129,9 @@ struct SyncState {
 
     func view() -> SyncView {
         let pairing = PairingStore()
-        let paired = pairing.isPaired
+        // the flag and the secret: a backup restored on a new phone brings the preferences and the snapshot back, but
+        // not the secret (this device only) — without it the numbers would stay old for good, so pair again
+        let paired = pairing.load() != nil
         let snapshot = paired ? (try? Data(contentsOf: file)).flatMap { Snapshot.parse($0) } : nil
         return SyncView(
             paired: paired,

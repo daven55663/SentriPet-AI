@@ -22,15 +22,19 @@ enum SyncClient {
         return URLSession(configuration: c)
     }()
 
-    static func fetch(_ pairing: Pairing) async -> FetchResult {
+    /// [budget]: seconds for all the addresses together (a widget only has a little time).
+    static func fetch(_ pairing: Pairing, budget: TimeInterval = 60) async -> FetchResult {
         if pairing.lan.isEmpty { return .failed(.noAddress) }
+        let deadline = Date().addingTimeInterval(budget)
         let key = PhoneCrypto.key(pairing.secret)
         let token = PhoneCrypto.token(pairing.secret)
         var last = Problem.unreachable
         var tried = Set<String>()
         for address in pairing.lan {
+            let left = deadline.timeIntervalSinceNow
+            if left < 1 { break }
             guard tried.insert(address).inserted, let url = URL(string: "http://\(address)/sentripet/v1/snapshot") else { continue }
-            var request = URLRequest(url: url)
+            var request = URLRequest(url: url, timeoutInterval: min(4, left))
             request.setValue("Bearer \(token)", forHTTPHeaderField: "Authorization")
             do {
                 let (data, response) = try await session.data(for: request)
@@ -61,10 +65,10 @@ enum Sync {
     /// Fetches now and keeps the result; the app also redraws the widgets (a widget fetching for itself does not).
     /// Nil when the phone is not paired.
     @discardableResult
-    static func refresh(reloadWidgets: Bool = true) async -> FetchResult? {
+    static func refresh(reloadWidgets: Bool = true, budget: TimeInterval = 60) async -> FetchResult? {
         let store = PairingStore()
         guard let pairing = store.load() else { return nil }
-        let result = await SyncClient.fetch(pairing)
+        let result = await SyncClient.fetch(pairing, budget: budget)
         let state = SyncState()
         let now = Date()
         switch result {

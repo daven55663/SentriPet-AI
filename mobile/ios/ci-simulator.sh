@@ -41,6 +41,8 @@ for runtime, devices in json.load(sys.stdin)["devices"].items():
         score = (version, "Pro" in name and "Max" not in name, name)
         if best is None or score > best[0]:
             best = (score, d["udid"])
+if best:
+    sys.stderr.write("iOS %d.%d\n" % best[0][0])
 print(best[1] if best else "")
 ')
 [ -n "$UDID" ] || { echo "No iPhone simulator"; xcrun simctl list devices available; exit 1; }

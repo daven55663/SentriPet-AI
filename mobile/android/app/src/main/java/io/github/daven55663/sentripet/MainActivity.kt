@@ -601,6 +601,8 @@ private fun PickSheet(providers: List<Provider>, initial: List<String>, onChange
                     val enabled = on || ids.size < MainAis.MAX
                     Row(
                         Modifier.fillMaxWidth().press(enabled = enabled) {
+                            // one stays chosen: none would show the first four again while nothing is ticked here
+                            if (on && ids.size == 1) return@press
                             ids = if (on) ids - ai.id else providers.map { it.id }.filter { it in ids || it == ai.id }
                             onChange(ids)
                         }.alpha(if (enabled) 1f else 0.4f).padding(horizontal = 16.dp, vertical = 11.dp),
