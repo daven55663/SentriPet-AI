@@ -217,6 +217,22 @@
     target.addEventListener("click", function () { p.hop(); });
   });
 
+  // ---------------------------------------------------------------- the backdrop follows the section in view
+  // (in the story, the pet's mood: warm while it's happy, red when it sweats, night blue while it sleeps)
+  var toned = Array.prototype.slice.call(document.querySelectorAll("[data-tone]"));
+  var storyMood = "great", toneQueued = false;
+  function tone() {
+    toneQueued = false;
+    var mid = window.innerHeight / 2, t = "hero";
+    toned.forEach(function (s) { var r = s.getBoundingClientRect(); if (r.top <= mid && r.bottom > mid) t = s.getAttribute("data-tone"); });
+    if (t === "story") t = "mood-" + storyMood;
+    if (document.documentElement.getAttribute("data-tone") !== t) document.documentElement.setAttribute("data-tone", t);
+  }
+  if (toned.length) {
+    window.addEventListener("scroll", function () { if (!toneQueued) { toneQueued = true; requestAnimationFrame(tone); } }, { passive: true });
+    tone();
+  }
+
   // ---------------------------------------------------------------- the story: a day with your quota
   var stage = document.querySelector(".stage");
   if (stage) {
@@ -240,7 +256,9 @@
       setBar(week, w);
       reset.textContent = step.getAttribute("data-reset") || "";
       sp.setLevel(f);
-      sp.setMood(step.getAttribute("data-mood") || moodFor(f));
+      storyMood = step.getAttribute("data-mood") || moodFor(f);
+      sp.setMood(storyMood);
+      if (toned.length) tone();
       if (step.hasAttribute("data-sparkle")) { sp.sparkle(); sp.hop(); }
       if (step.getAttribute("data-mood") === "alarm") sp.hop();
     }
@@ -256,6 +274,25 @@
     window.addEventListener("resize", pick);
     pick();
     sp.setLevel(parseFloat(current.getAttribute("data-five")), true);
+  }
+
+  // ---------------------------------------------------------------- commands: a click copies the whole command
+  var dl = document.querySelector(".downloads");
+  if (dl && navigator.clipboard) {
+    dl.querySelectorAll(".cmd code").forEach(function (c) {
+      var full = c.textContent;
+      c.setAttribute("title", (dl.getAttribute("data-copy") || "Click to copy") + String.fromCharCode(10) + full);
+      c.setAttribute("tabindex", "0");
+      function copy() {
+        navigator.clipboard.writeText(full).then(function () {
+          c.classList.add("copied");
+          c.textContent = dl.getAttribute("data-copied") || "Copied";
+          setTimeout(function () { c.classList.remove("copied"); c.textContent = full; }, 1300);
+        });
+      }
+      c.addEventListener("click", copy);
+      c.addEventListener("keydown", function (e) { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); copy(); } });
+    });
   }
 
   // ---------------------------------------------------------------- the download button follows the visitor's system

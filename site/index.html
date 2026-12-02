@@ -46,6 +46,7 @@
 <!--analytics-->
 </head>
 <body>
+<div class="backdrop" aria-hidden="true"><i class="a"></i><i class="b"></i></div>
 <header class="top">
   <div class="wrap">
     <a class="brand" href="__SITE__"><img src="__SITE__img/app.png" alt="" width="28" height="28">SentriPet</a>
@@ -61,7 +62,7 @@
 </header>
 
 <main>
-<section class="hero">
+<section class="hero" data-tone="hero">
   <div class="wrap center">
     <h1>Your AI quota, at a glance.</h1>
     <p class="lead">A little pet on your desktop that knows how much of your Claude, Codex and Copilot plan is left, when each limit resets, and nudges you to use a weekly quota before it goes to waste.</p>
@@ -79,8 +80,8 @@
   </div>
 </section>
 
-<section class="story" id="how" aria-label="How it works">
-  <div class="story-head">
+<section class="story" id="how" data-tone="story" aria-label="How it works">
+  <div class="head">
     <h2>A day with your quota</h2>
     <p>The pet's belly is your quota. Scroll through a day and watch it.</p>
   </div>
@@ -117,10 +118,10 @@
   </div>
 </section>
 
-<section class="lineup" id="ais">
+<section class="lineup" id="ais" data-tone="lineup">
   <div class="wrap">
-    <h2>One pet for every AI you use</h2>
-    <p>SentriPet finds the AI tools on your computer by itself and reads the numbers they already keep. Hover a pet to say hello.</p>
+    <div class="head"><h2>One pet for every AI you use</h2>
+    <p>SentriPet finds the AI tools on your computer by itself and reads the numbers they already keep. Hover a pet to say hello.</p></div>
     <div class="pets">
       <figure><div data-pet data-color="#D97757" data-mascot="sparkle" data-level="66"></div><figcaption>Claude<span>desktop app and Claude Code</span></figcaption></figure>
       <figure><div data-pet data-color="#6C7BFF" data-mascot="prompt" data-level="88"></div><figcaption>Codex<span>app and CLI</span></figcaption></figure>
@@ -133,7 +134,7 @@
   </div>
 </section>
 
-<section class="chapter">
+<section class="chapter" data-tone="chapter">
   <div class="wrap">
     <div class="copy">
       <h2>Every limit, and when it resets</h2>
@@ -144,7 +145,7 @@
   </div>
 </section>
 
-<section class="chapter flip">
+<section class="chapter flip" data-tone="chapter">
   <div class="wrap">
     <div class="copy">
       <h2>How well did you use last week?</h2>
@@ -155,7 +156,7 @@
   </div>
 </section>
 
-<section class="chapter wide">
+<section class="chapter wide" data-tone="chapter">
   <div class="wrap">
     <div class="copy">
       <h2>Eight looks. Or your own.</h2>
@@ -165,18 +166,17 @@
   </div>
 </section>
 
-<section class="promise">
+<section class="promise" data-tone="promise">
   <div class="wrap">
     <h2>It never reads your sign-in.</h2>
     <p>The app only reads the usage numbers your AI tools already keep on your computer. Nothing is uploaded. The only things it asks GitHub for are new versions and its list of AI tools.</p>
   </div>
 </section>
 
-<section class="block" id="download">
+<section class="block" id="download" data-tone="end">
   <div class="wrap">
-    <h2>Download</h2>
-    <p class="intro">Version __VERSION__. Each package has everything it needs, so there's no .NET to install. SentriPet asks you when a new version is out.</p>
-    <div class="downloads">
+    <div class="head"><h2>Download</h2><p>Version __VERSION__. Each package has everything it needs, so there's no .NET to install. SentriPet asks you when a new version is out.</p></div>
+    <div class="downloads" data-copy="Click to copy" data-copied="Copied">
       <div class="os">
         <h3>Windows</h3>
         <p class="req">Windows 10 and 11</p>
@@ -191,19 +191,18 @@
       </div>
       <div class="os">
         <h3>Linux</h3>
-        <p class="req">x64, X11 or XWayland</p>
+        <p class="req">x64, X11 or XWayland, no root needed</p>
         <div class="buttons"><a class="btn primary" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-linux-x64.tar.gz">Download .tar.gz</a></div>
-        <div class="cmd">Unpack it and run <code>./install.sh</code> (no root needed).</div>
+        <div class="cmd">Unpack it, then run:<code>./install.sh</code></div>
       </div>
     </div>
     <div class="note">SentriPet isn't code-signed yet. On Windows, if SmartScreen says <i>Windows protected your PC</i>, choose <i>More info</i>, then <i>Run anyway</i>. On a Mac, install with Homebrew or follow the <a href="https://github.com/daven55663/SentriPet-AI#install">first-start steps</a>. Every package's SHA-256 is on the <a href="https://github.com/daven55663/SentriPet-AI/releases/latest">release page</a>.</div>
   </div>
 </section>
 
-<section class="block center" id="support">
+<section class="block" id="support" data-tone="end">
   <div class="wrap">
-    <h2>Support SentriPet</h2>
-    <p class="intro">SentriPet is free and open source, made by one developer. If it saves you time, a donation helps keep it going. It's voluntary, and nothing is sold in return. A star on GitHub or telling a friend helps too.</p>
+    <div class="head"><h2>Support SentriPet</h2><p>SentriPet is free and open source, made by one developer. If it saves you time, a donation helps keep it going. It's voluntary, and nothing is sold in return. A star on GitHub or telling a friend helps too.</p></div>
     <div class="buttons">
       <a class="btn primary" href="https://www.paypal.com/paypalme/OUTIEN" rel="noopener">Donate with PayPal</a>
       <a class="btn" href="https://github.com/daven55663/SentriPet-AI">Star on GitHub</a>
@@ -211,9 +210,10 @@
   </div>
 </section>
 
-<section class="block" id="faq">
+<section class="block" id="faq" data-tone="end">
   <div class="wrap">
-    <h2>Questions</h2>
+    <div class="head"><h2>Questions</h2></div>
+    <div class="faq">
     <details><summary>Is it free?</summary><p>Yes. SentriPet is open source under the GPL-3.0 license, with no ads, accounts or tracking in the app.</p></details>
     <details><summary>Does it read my password or sign-in?</summary><p>No. It reads only the usage numbers the AI tools keep on your computer (or hand to their status line) and never reads or sends sign-in credentials. For Claude's plan name it reads two fields of Claude Code's own settings file, which holds no sign-in tokens.</p></details>
     <details><summary>How exact are Claude's numbers?</summary><p>The percentages come from Claude itself: the desktop app's records and, if you connect it, Claude Code's status line after every reply. Between two records SentriPet estimates from Claude Code's token counts and marks those numbers with ≈.</p></details>
@@ -221,6 +221,7 @@
     <details><summary>Which AI tools does it know?</summary><p>Claude (desktop app and Claude Code), Codex, GitHub Copilot CLI, agy (Antigravity CLI), Grok Build and Ollama show their quota. Others such as Cursor, Windsurf or the Gemini app are recognised, and a JSON plugin can add any service. The list of tools updates from GitHub without a new version.</p></details>
     <details><summary>Does this website track me?</summary><p>It counts page views without cookies and without collecting anything that identifies you, only to see how many people visit. The app itself sends nothing.</p></details>
     <details><summary>Where can I get more help?</summary><p>Read the <a href="__SITE__guide/">guide to checking your AI usage limits</a> or the <a href="https://github.com/daven55663/SentriPet-AI#readme">README</a>, or <a href="https://github.com/daven55663/SentriPet-AI/issues/new">open an issue</a>.</p></details>
+    </div>
   </div>
 </section>
 </main>
