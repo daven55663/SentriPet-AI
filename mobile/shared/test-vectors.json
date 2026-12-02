@@ -1,0 +1,198 @@
+{
+  "about": "Test vectors for SentriPet phone sync (docs/phone-sync.md). The desktop app (C#), the phone apps (Swift, Kotlin) and the relay must all get these results. Binary values are lowercase hex (key, channel, nonce) or base64url without padding (secret, token, envelope).",
+  "version": 1,
+  "secret": "AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8",
+  "key": "49726ab82b9460f73461e06b242d433d04986a41aecff897326cf76acf5fc4a1",
+  "channel": "8188a73b7a7f67628b327c2c061c6b2c",
+  "token": "XupyaMYMe2IVILc95NfiQs0KQlT4-hyBw1m8-ktOYv4",
+  "sealed": [
+    {
+      "nonce": "101112131415161718191a1b",
+      "plaintext": "",
+      "envelope": "ARAREhMUFRYXGBkaGwTsPWUWItp8XZ92VIs9drI"
+    },
+    {
+      "nonce": "202122232425262728292a2b",
+      "plaintext": "{\"hello\":\"phone\"}",
+      "envelope": "ASAhIiMkJSYnKCkqKy3nxYJ9_OD0WiRAGanposQ6o5-zJ_T0iby8T9FZ_Vuhkw"
+    },
+    {
+      "nonce": "303132333435363738393a3b",
+      "plaintext": "中文與 emoji ✦",
+      "envelope": "ATAxMjM0NTY3ODk6O72DBwNNs-NvlfeKEJZXTIXYSPk19j1XogmrErULmfy9JHuj"
+    },
+    {
+      "nonce": "404142434445464748494a4b",
+      "plaintext": "{\"format\":\"sentripet-phone\",\"version\":1,\"appVersion\":\"3.0.0\",\"language\":\"en\",\"updatedAt\":\"2026-12-02T08:00:00Z\",\"lan\":[\"192.168.1.20:47292\"],\"providers\":[{\"id\":\"claude\",\"name\":\"Claude\",\"color\":\"#D97757\",\"plan\":\"Max 5x\",\"hasData\":true,\"active\":true,\"stale\":false,\"unlimited\":false,\"remaining\":58.3,\"mood\":\"good\",\"observedAt\":\"2026-12-02T07:57:00Z\",\"meters\":[{\"key\":\"five_hour\",\"label\":\"5 小時\",\"shortLabel\":\"5h\",\"windowMinutes\":300,\"unlimited\":false,\"remaining\":58.3,\"estimated\":true,\"resetsAt\":\"2026-12-02T10:13:00Z\",\"resetEstimated\":false,\"runsOutAt\":null,\"value\":null},{\"key\":\"seven_day\",\"label\":\"每週\",\"shortLabel\":\"週\",\"windowMinutes\":10080,\"unlimited\":false,\"remaining\":62,\"estimated\":false,\"resetsAt\":\"2026-12-05T08:00:00Z\",\"resetEstimated\":true,\"runsOutAt\":null,\"value\":null}],\"resetCredits\":{\"available\":2,\"nextExpiry\":\"2026-12-12T08:00:00Z\"}},{\"id\":\"copilot\",\"name\":\"Copilot\",\"color\":\"#8B5CF6\",\"plan\":null,\"hasData\":false,\"active\":false,\"stale\":false,\"unlimited\":false,\"remaining\":null,\"mood\":\"unknown\",\"observedAt\":null,\"meters\":[],\"resetCredits\":null}],\"events\":[{\"provider\":\"claude\",\"kind\":\"waiting\",\"at\":\"2026-12-02T08:00:00Z\",\"seconds\":null},{\"provider\":\"codex\",\"kind\":\"done\",\"at\":\"2026-12-02T07:59:00Z\",\"seconds\":61},{\"provider\":\"claude\",\"kind\":\"done\",\"at\":\"2026-12-02T07:58:00Z\",\"seconds\":123},{\"provider\":\"codex\",\"kind\":\"done\",\"at\":\"2026-12-02T07:57:00Z\",\"seconds\":184},{\"provider\":\"claude\",\"kind\":\"done\",\"at\":\"2026-12-02T07:56:00Z\",\"seconds\":246},{\"provider\":\"codex\",\"kind\":\"done\",\"at\":\"2026-12-02T07:55:00Z\",\"seconds\":307},{\"provider\":\"claude\",\"kind\":\"done\",\"at\":\"2026-12-02T07:54:00Z\",\"seconds\":368},{\"provider\":\"codex\",\"kind\":\"done\",\"at\":\"2026-12-02T07:53:00Z\",\"seconds\":430},{\"provider\":\"claude\",\"kind\":\"done\",\"at\":\"2026-12-02T07:52:00Z\",\"seconds\":491},{\"provider\":\"codex\",\"kind\":\"done\",\"at\":\"2026-12-02T07:51:00Z\",\"seconds\":553}]}",
+      "envelope": "AUBBQkNERUZHSElKS0wwoZNkQmbdImDr3XpZqP7tA8zyUe3olcviRqbu8TkFP8KehVgih_XmxERk5q4JUxvT2ilojd8E_EDqJhZ72aN2H3-PxiVatyreaH-l0q5_veM837YzRh9so_uw3rXGF70CVjHxpNvyPDI3eVkUTChJhyqrdOANRAET72wqrBBsoOMsq2VAQbB47ChY62xRM3OmKIe2GxGucNg7IeOf_Rp40_T2qOjKJqld8rokb-GMuBj5hewNMG4ZWcdtGNilr_cDbyjhaP048yhsZnpjTB4By-EuH2mT7vmUjrCCAz1ym2EMuuU6Cw8rxr-AgYYkTz1ivRxcWmiyFR0vSbAs3GG7-IqcqZ-zP0_2hCr23vZSDWQkYSj6d8KKridO3eFaT0AQCxZheFPbV4Zi5lsikSKclMUClPP89tZF8-lhVi3SnsNqtamYNELAyOnGHi3kjoPJnl7PSXxpTE5100l_grm8pl0ZgTAa9XpCi6G8wI173h2CQ4meOzyd54AhuaUxiQiOp5if-gjRvuYp9GTDJtJRI3l881gS5MXi_ZLiG-YNLlkL_RGq734rR97WkEqyp55OwhEfVVdNWh43xIPNHI7DAM9ClPYXwnog3vT_bVX-TrLkErMzvZrl1kXfHCkv-SHyWU2DJfFtMlDkmBphOUhYa6pLSrjvGmIF-_nB2PHO-bnD5dcObkTLXup1-kYRdKuHgGtxsQvzsG9d1pHRLa2KE3fKEoZKMHPUSx4FaEpICQYt4keg3mbk6ZsBwD-nl52M4VbDuJKx-SX0ksyBOcVic19-6fv1ZZuhtAHs32W_f6ahHhmXQieOsgxkhDPdcNcxhQt0XGiGi-8VXwp_747XP4ct_zwrRu6Xsvh2iPI893GMbGT16WwwhqnWsNzeouKsSyB5EJRwdzleuekRXcC3F7D8toFBwdrwuq0T5owTjkOd-9HgVN_vqlFjIfW3Wg2lmvhOeQ3cnFCNNzJR7lbHBH0C64koobr5omvUYdB_Fsud3HQOWMmh5QDBM-WH4kGLKWeRobuKV29Y9pwNcqOco3SsSZV21aC24v_2qFTZNMWLGrkKeYsab9PEvN-EHyUCBy7q8tskB1dsXuXvrP7EzOJtgwDcgky78ApVtN4BGnD6Zten2t02f2yzKPl-ktuj8ObquSDHrF4B4DYNeSWw77iul2acn-CYlspdoWPvcg6ieajq_8zFwLbnerzEM_qXxtLxZ2yMuSvw_iYwarb36xNBZbaTqCeiq9ty-sVCMnJZ1KHssEXuSv8lUgPquXNcVMCdePhsKeb2E9DhIirpVESdUMtBIZGZ_RbbRqwVhkKhX1t-Q4lFmQHjK-oQuQZdVpgDXop7auv5haPxzkdaNxmrKfeoiGwFgv2AqP4fk1_IdWESW3cnYcHY8W1B8UJRkk_RoF6Xza1eJQ5HH7xu1WxVJTw9vm5IyeKvwKWuye1LAPfQTFoBYy10kyVFTBOt8dx688pLDsdRMkowixOqxlyqnUEHdEZTbudSutg-mSs6GwtNa-EYpg37RvmZlZpqbMcC31OzsiU21r5jzE6gxzUKtxQoe77rNzBXYuPjv9WzYSs3Gk4qBGQjtJXCfGJMDfi4BAU05G7nJCKX20bBy4lm4xKQ973RtWNPVqXMwURzZn_qbmdj5Qdxhuv9oC7LVEGgGNnm_FBp1fO9rFeYiwuxJK-tPwqU1HU36KYK8hbH1VPcmzX-pIYtR-7cFo8Uu69HHEvM50-uPsdu5PGn5DtG-ThhGTah19h4gcAB7z5UrZtrTwNplydOgHXmhOvXrVSLdJwTrQW-WjfbF9i7mC1S0yYaLxZle05S5mRE3H8Mz2gog4ZSCNP1jPBnJFXAoulLeQvps2iRT-gC4yjw0WFbnugv-46H0Pfso4f3hlaNY_w4kTRixlFVafvgMWYAV1GFQP4Nfx5n60l_JZiLXyGknCOVsq28V5VvFnzaWi9J5CJvDQBmyYnqaorzTTIRbrnqRrYLOlQWVg1XU4rW8JSzgXeQ5i7Kub0mpDI8KmCoOa5eJhr8LUnKSMw6GSk96CLgRkSXOlWeswg65XTgRpnrjYgx5Mfvv2Q3RYF1-82BBhMiweat3z8lGE4nxj_nrK1g2casUxFogXGkPF3qjPp6svyeC-JhfiXHy2plzE30T-oM6xBBo_1s-hhEq834RdYSJ6mc9MS3uDNILq4Im132NH__xZq7rJtIZkpqxAdsIoQeJc7L2jbg2vR-bbxcIwHypR8DZvFnNf1c-aXcWOY6nTf9tY6s8tAqTgxVv3ILueFdExYmaI9I16ONJ5GItNX4ktd4PAG86iHeJwgIvoThu6oGPl1URNZEOeNrc__cljGCs_1dknB2WBNJ5LvK8oahozG1rarp8MGYAsS6_vMe1oy6BdgaVOSZxkboiV7S4HUXdZYHGeV6SpX7rJ-PWS_70kMoYLWddr7oFEXc0r9-FbHrLwNYnqgfRsD2KNRVqsGAQR9YRv414ed8L51C"
+    }
+  ],
+  "rejected": [
+    {
+      "why": "a ciphertext byte changed",
+      "envelope": "AZCRkpOUlZaXmJmam2LmD14pHneVPGWRvwjmlrwXlt9vwbX8ykRTwt6vQdqdIA"
+    },
+    {
+      "why": "the tag changed",
+      "envelope": "AZCRkpOUlZaXmJmam2PmD14pHneVPGWRvwjmlrwXlt9vwbX8ykRTwt6vQdqdoA"
+    },
+    {
+      "why": "the nonce changed",
+      "envelope": "AZGRkpOUlZaXmJmam2PmD14pHneVPGWRvwjmlrwXlt9vwbX8ykRTwt6vQdqdIA"
+    },
+    {
+      "why": "unknown version byte 2",
+      "envelope": "ApCRkpOUlZaXmJmam2PmD14pHneVPGWRvwjmlrwXlt9vwbX8ykRTwt6vQdqdIA"
+    },
+    {
+      "why": "sealed with another key",
+      "envelope": "AZCRkpOUlZaXmJmam4OeAuCTrIACDdA4x3NRb4y_xPBEwyHLhj2Uv7-42CJEGQ"
+    },
+    {
+      "why": "too short",
+      "envelope": "AZCRkpOUlZaXmJmam2PmD14pHnc"
+    }
+  ],
+  "pairing": {
+    "name": "Desk PC 書房",
+    "lan": [
+      "192.168.1.20:47292",
+      "10.0.0.7:47292"
+    ],
+    "link": "sentripet://pair?v=1&s=AAECAwQFBgcICQoLDA0ODxAREhMUFRYXGBkaGxwdHh8&n=Desk%20PC%20%E6%9B%B8%E6%88%BF&l=192.168.1.20%3A47292,10.0.0.7%3A47292"
+  },
+  "snapshotExample": {
+    "format": "sentripet-phone",
+    "version": 1,
+    "appVersion": "3.0.0",
+    "language": "en",
+    "updatedAt": "2026-12-02T08:00:00Z",
+    "lan": [
+      "192.168.1.20:47292"
+    ],
+    "providers": [
+      {
+        "id": "claude",
+        "name": "Claude",
+        "color": "#D97757",
+        "plan": "Max 5x",
+        "hasData": true,
+        "active": true,
+        "stale": false,
+        "unlimited": false,
+        "remaining": 58.3,
+        "mood": "good",
+        "observedAt": "2026-12-02T07:57:00Z",
+        "meters": [
+          {
+            "key": "five_hour",
+            "label": "5 小時",
+            "shortLabel": "5h",
+            "windowMinutes": 300,
+            "unlimited": false,
+            "remaining": 58.3,
+            "estimated": true,
+            "resetsAt": "2026-12-02T10:13:00Z",
+            "resetEstimated": false,
+            "runsOutAt": null,
+            "value": null
+          },
+          {
+            "key": "seven_day",
+            "label": "每週",
+            "shortLabel": "週",
+            "windowMinutes": 10080,
+            "unlimited": false,
+            "remaining": 62,
+            "estimated": false,
+            "resetsAt": "2026-12-05T08:00:00Z",
+            "resetEstimated": true,
+            "runsOutAt": null,
+            "value": null
+          }
+        ],
+        "resetCredits": {
+          "available": 2,
+          "nextExpiry": "2026-12-12T08:00:00Z"
+        }
+      },
+      {
+        "id": "copilot",
+        "name": "Copilot",
+        "color": "#8B5CF6",
+        "plan": null,
+        "hasData": false,
+        "active": false,
+        "stale": false,
+        "unlimited": false,
+        "remaining": null,
+        "mood": "unknown",
+        "observedAt": null,
+        "meters": [],
+        "resetCredits": null
+      }
+    ],
+    "events": [
+      {
+        "provider": "claude",
+        "kind": "waiting",
+        "at": "2026-12-02T08:00:00Z",
+        "seconds": null
+      },
+      {
+        "provider": "codex",
+        "kind": "done",
+        "at": "2026-12-02T07:59:00Z",
+        "seconds": 61
+      },
+      {
+        "provider": "claude",
+        "kind": "done",
+        "at": "2026-12-02T07:58:00Z",
+        "seconds": 123
+      },
+      {
+        "provider": "codex",
+        "kind": "done",
+        "at": "2026-12-02T07:57:00Z",
+        "seconds": 184
+      },
+      {
+        "provider": "claude",
+        "kind": "done",
+        "at": "2026-12-02T07:56:00Z",
+        "seconds": 246
+      },
+      {
+        "provider": "codex",
+        "kind": "done",
+        "at": "2026-12-02T07:55:00Z",
+        "seconds": 307
+      },
+      {
+        "provider": "claude",
+        "kind": "done",
+        "at": "2026-12-02T07:54:00Z",
+        "seconds": 368
+      },
+      {
+        "provider": "codex",
+        "kind": "done",
+        "at": "2026-12-02T07:53:00Z",
+        "seconds": 430
+      },
+      {
+        "provider": "claude",
+        "kind": "done",
+        "at": "2026-12-02T07:52:00Z",
+        "seconds": 491
+      },
+      {
+        "provider": "codex",
+        "kind": "done",
+        "at": "2026-12-02T07:51:00Z",
+        "seconds": 553
+      }
+    ]
+  }
+}

@@ -38,6 +38,25 @@ namespace SentriPet
                 Accounts = { new Account { Id = "claude-2", Kind = "claude", Folder = "~/.claude-work", Name = "Claude (work)", Color = AccountSetup.Colors[0] } },
             };
             UsageService service;
+            readonly PhoneSync phone;
+
+            /// <param name="phoneOn">with phone sync on (#48): a throwaway pairing and the LAN server on this computer only</param>
+            internal SnapshotSettingsHost(bool phoneOn = false)
+            {
+                if (!phoneOn) return;
+                settings.PhoneSync = true;
+                phone = new PhoneSync(Path.Combine(Path.GetTempPath(), "SentriPet-phone-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".json"), System.Net.IPAddress.Loopback);
+                phone.Apply(true, true, 0, DateTime.UtcNow);
+            }
+
+            public PhoneSync Phone { get { return phone; } }
+            public void ApplyPhoneSettings() { }
+            public void RenewPhonePairing() { if (phone != null) phone.Renew(DateTime.UtcNow); }
+            public List<string> PhoneAddresses(DateTime now) { return phone != null ? new List<string> { "192.168.1.20:" + PhoneServer.DefaultPort } : new List<string>(); }
+
+            /// <summary>Stops the LAN server and removes the throwaway pairing.</summary>
+            public void Done() { if (phone != null) { phone.Dispose(); phone.Pairing.Forget(); } }
+
             public AppSettings Settings { get { return settings; } }
             public UsageService Service { get { return service ?? (service = new UsageService(settings)); } }
             public List<ProviderView> Views { get { return MockData.A(); } }
@@ -230,6 +249,30 @@ namespace SentriPet
                     failures++;
                     File.WriteAllText(Path.Combine(outDir, "settings_error.txt"), ex.ToString());
                 }
+                // phone sync (#48): the section with the pairing QR code shown
+                var phoneHost = new SnapshotSettingsHost(true);
+                try
+                {
+                    var win = new SettingsWindow(phoneHost) { Width = 700, Height = 900 };
+                    win.Show();
+                    for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                    win.ShowPhoneQr();
+                    for (int i = 0; i < 3; i++) Dispatcher.UIThread.RunJobs();
+                    var part = win.PhoneSection;
+                    var size = part.Bounds.Size;
+                    using (var rtb = new RenderTargetBitmap(new PixelSize((int)Math.Ceiling(size.Width), (int)Math.Ceiling(size.Height)), new Vector(96, 96)))
+                    {
+                        rtb.Render(part);
+                        rtb.Save(Path.Combine(outDir, "settings-phone.png"));
+                    }
+                    win.Close();
+                }
+                catch (Exception ex)
+                {
+                    failures++;
+                    File.WriteAllText(Path.Combine(outDir, "settings-phone_error.txt"), ex.ToString());
+                }
+                finally { phoneHost.Done(); }
                 // the state editor (#34) on the example theme, with a picture picked for "done"
                 string editorDir = Path.Combine(Path.GetTempPath(), "SentriPet-editor-" + Guid.NewGuid().ToString("N").Substring(0, 8));
                 try

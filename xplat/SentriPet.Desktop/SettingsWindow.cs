@@ -48,6 +48,11 @@ namespace SentriPet
         string SetAccountStatusLine(Account a, bool on);
         /// <summary>Another tool's status line (#42): on or off; null, or what went wrong.</summary>
         string SetToolStatusLine(CatalogEntry e, bool on);
+        /// <summary>Phone sync (3.0, #48): the pairing and the LAN server (null in the snapshots), apply the switches, unpair every phone.</summary>
+        PhoneSync Phone { get; }
+        void ApplyPhoneSettings();
+        void RenewPhonePairing();
+        List<string> PhoneAddresses(DateTime now);
     }
 
     /// <summary>
@@ -104,6 +109,7 @@ namespace SentriPet
             BuildAlerts(root);
             BuildReport(root);
             BuildGrowth(root);
+            BuildPhone(root);
             BuildExport(root);
             BuildGeneral(root);
             Page = root;
@@ -114,7 +120,7 @@ namespace SentriPet
             refresh = new DispatcherTimer { Interval = TimeSpan.FromSeconds(2) };
             refresh.Tick += (s, e) => { RefreshProviders(); ShowLinesStatus(); };
             refresh.Start();
-            Closed += (s, e) => { refresh.Stop(); if (saveTimer.IsEnabled) { saveTimer.Stop(); S.Save(); } };
+            Closed += (s, e) => { refresh.Stop(); HideQr(); if (saveTimer.IsEnabled) { saveTimer.Stop(); S.Save(); } };
             Opened += (s, e) => Dispatcher.UIThread.Post(RenderPreviews, DispatcherPriority.Background);
         }
 
@@ -995,6 +1001,114 @@ namespace SentriPet
             linesStatus.Foreground = G.B(CustomLines.Problems.Count > 0 ? Palette.Hex("#FCA5A5") : SubC);
         }
         StackPanel serverInfo;
+        StackPanel phoneInfo, qrHost;
+        Button qrButton;
+        DispatcherTimer qrTimer;
+
+        /// <summary>Phone sync (3.0, #48): on/off, directly on the same Wi-Fi, the pairing QR code, unpairing every phone.</summary>
+        void BuildPhone(StackPanel root)
+        {
+            var body = Section(root, L.T("手機"), L.T("在 iPhone 與 Android 的主畫面、鎖定畫面小工具看用量。手機 App 正在開發中（3.0）。"));
+            PhoneSection = body.Parent as Control;
+            Row(body, L.T("手機同步"), L.T("把用量加密後交給配對的手機：各 AI 的名稱、方案、剩餘 %、重置時間，以及做完或等你回覆的時間；不含電子郵件、資料夾路徑與對話內容。只有掃過這台電腦 QR code 的手機解得開。"),
+                Toggle(S.PhoneSync, v => { S.PhoneSync = v; ctl.ApplyPhoneSettings(); SaveSoon(); ShowPhone(); }));
+            phoneInfo = new StackPanel();
+            body.Children.Add(phoneInfo);
+            ShowPhone();
+            body.Children.Add(new Border { Height = 1, Background = G.B(LineC) });
+            var buttons = new WrapPanel { Margin = new Thickness(0, 12, 0, 4) };
+            buttons.Children.Add(Btn(L.T("運作方式與隱私"), () => Integration.OpenPath(Docs("phone-sync"))));
+            buttons.Children.Add(Btn(L.T("手機 App 開發進度"), () => Integration.OpenPath(AppInfo.Repository + "/issues/47")));
+            body.Children.Add(buttons);
+        }
+
+        /// <summary>The phone section's panel (the snapshot renders it with the QR code shown).</summary>
+        internal Control PhoneSection { get; private set; }
+
+        /// <summary>Shows the pairing QR code as the button would (the snapshot and the self-test).</summary>
+        internal void ShowPhoneQr() { if (qrHost != null && !qrHost.IsVisible) ToggleQr(); }
+
+        /// <summary>The rows under the switch while phone sync is on.</summary>
+        void ShowPhone()
+        {
+            HideQr();
+            phoneInfo.Children.Clear();
+            phoneInfo.IsVisible = S.PhoneSync;
+            if (!S.PhoneSync) return;
+            var phone = ctl.Phone;
+            var rows = new StackPanel();
+            phoneInfo.Children.Add(new Border { Height = 1, Background = G.B(LineC) });
+            phoneInfo.Children.Add(rows);
+            Row(rows, L.T("同一個 Wi-Fi 時直接傳"),
+                Os.Windows ? L.T("手機和這台電腦在同一個網路時，直接向電腦拿資料，不經過任何伺服器。第一次開啟時 Windows 會詢問是否允許 SentriPet 使用網路，請允許「私人網路」。")
+                           : L.T("手機和這台電腦在同一個網路時，直接向電腦拿資料，不經過任何伺服器。"),
+                Toggle(S.PhoneLan, v => { S.PhoneLan = v; ctl.ApplyPhoneSettings(); SaveSoon(); ShowPhone(); }));
+            if (S.PhoneLan && phone != null && !phone.ServerRunning)
+            {
+                var busy = Txt(L.F("連接埠 {0} 被別的程式用了：請把設定資料夾裡 settings.json 的 phonePort 改成別的數字，再重新打開這個開關", S.PhonePort), 12, Palette.Hex("#FCA5A5"), FontWeight.Normal);
+                busy.Margin = new Thickness(0, -4, 0, 10);
+                rows.Children.Add(busy);
+            }
+            qrButton = Btn(L.T("顯示 QR code"), ToggleQr);
+            Row(rows, L.T("配對手機"), L.T("用 SentriPet 手機 App 掃描 QR code。QR code 裡有解開資料的金鑰，不要讓別人拍到，直播或分享螢幕時也別打開。"), qrButton);
+            qrHost = new StackPanel { IsVisible = false, Margin = new Thickness(0, 0, 0, 12) };
+            rows.Children.Add(qrHost);
+            Row(rows, L.T("解除所有手機的配對"), L.T("換一把新的金鑰，之前配對的手機就收不到資料，要重新掃描"),
+                Btn(L.T("換新金鑰"), () => { ctl.RenewPhonePairing(); ShowPhone(); }));
+        }
+
+        /// <summary>Shows the pairing QR code for three minutes (or hides it).</summary>
+        void ToggleQr()
+        {
+            if (qrHost == null) return;
+            if (qrHost.IsVisible) { HideQr(); return; }
+            var phone = ctl.Phone;
+            var now = DateTime.UtcNow;
+            var lan = ctl.PhoneAddresses(now);
+            string link = phone != null ? phone.Link(Environment.MachineName, lan) : null;
+            if (link == null) return;
+            var qr = QrCode.Encode(link);
+            int quiet = 4, n = qr.Size + quiet * 2;
+            var argb = new int[n * n];
+            for (int y = 0; y < n; y++)
+                for (int x = 0; x < n; x++)
+                {
+                    int mx = x - quiet, my = y - quiet;
+                    bool dark = mx >= 0 && my >= 0 && mx < qr.Size && my < qr.Size && qr[mx, my];
+                    argb[y * n + x] = dark ? unchecked((int)0xFF101418) : unchecked((int)0xFFFFFFFF);
+                }
+            var image = new Image { Source = G.Pixels(n, n, argb), Width = 220, Height = 220, Stretch = Stretch.Uniform };
+            RenderOptions.SetBitmapInterpolationMode(image, Avalonia.Media.Imaging.BitmapInterpolationMode.None);
+            qrHost.Children.Clear();
+            qrHost.Children.Add(new Border
+            {
+                Child = image, CornerRadius = new CornerRadius(10), ClipToBounds = true, HorizontalAlignment = HorizontalAlignment.Left,
+                Background = Brushes.White, Tag = "phone-qr",
+            });
+            string where = lan.Count > 0 ? L.F("手機會到這些位址拿資料：{0}", string.Join(", ", lan))
+                         : L.T("「同一個 Wi-Fi 時直接傳」沒有開啟，或找不到這台電腦的區網位址：手機目前收不到資料（在外面也能更新的加密中繼還在開發中）。");
+            var info = Txt(where, 11.5, lan.Count > 0 ? SubC : Palette.Hex("#FCA5A5"), FontWeight.Normal);
+            info.Margin = new Thickness(0, 8, 0, 0);
+            qrHost.Children.Add(info);
+            qrHost.IsVisible = true;
+            qrButton.Content = L.T("隱藏 QR code");
+            if (qrTimer == null)
+            {
+                qrTimer = new DispatcherTimer { Interval = TimeSpan.FromMinutes(3) };
+                qrTimer.Tick += (s, e) => HideQr();
+            }
+            qrTimer.Stop();
+            qrTimer.Start();
+        }
+
+        void HideQr()
+        {
+            if (qrTimer != null) qrTimer.Stop();
+            if (qrHost == null) return;
+            qrHost.Children.Clear();
+            qrHost.IsVisible = false;
+            if (qrButton != null) qrButton.Content = L.T("顯示 QR code");
+        }
 
         /// <summary>The numbers for other programs (#22): usage.json, and the local web page for OBS.</summary>
         void BuildExport(StackPanel root)

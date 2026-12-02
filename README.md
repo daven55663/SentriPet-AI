@@ -192,6 +192,7 @@ SentriPet looks for AI tools on your computer and every one it finds becomes a p
 | Reminders | Quota notifications, "nudge me to use up weekly quota", quiet hours, warning and critical thresholds |
 | Quota use | The last 8 weekly/monthly windows per quota and their average; a notification with the summary at each reset; the usage report |
 | Growth and achievements | Growing pets on or off, the level and its experience, the ten achievements and how far you are |
+| Phone | Phone sync for the coming phone app (3.0): off by default, encrypted, paired by QR code, directly on the same Wi-Fi ([how it works and privacy](docs/phone-sync.md)) |
 | For other programs | `usage.json` for your scripts, the local page for OBS ([format and options](docs/usage-json.md)) |
 | General | Language, start at sign-in, open the settings / log / program folder |
 
@@ -418,7 +419,9 @@ Click the tray icon, or start SentriPet again (a second start brings the running
 
 Everything stays on your computer. SentriPet never reads or sends sign-in credentials. Its only requests of its own
 are the daily look for a new version and the download of its list of AI tools, both from GitHub, without any usage data
-(they can be turned off).
+(they can be turned off). Only if you turn on phone sync (off by default) does SentriPet hand out usage numbers: an
+encrypted snapshot, without e-mail addresses, paths or chat contents, that only your paired phone can read
+([details](docs/phone-sync.md)).
 
 | AI | Source | How often |
 |---|---|---|

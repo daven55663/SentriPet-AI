@@ -35,6 +35,8 @@ namespace SentriPet
         List<ProviderView> views = new List<ProviderView>();
         readonly UsageExporter exporter = new UsageExporter(UsageExport.File);
         UsageServer server;
+        PhoneSync phone;
+        readonly List<AgentEvent> recentEvents = new List<AgentEvent>();   // done / waiting for the phone's snapshot (#48)
         readonly object petGate = new object();
         byte[] petPicture;
         DateTime petPictureAt;
@@ -151,6 +153,7 @@ namespace SentriPet
             CreateTray();
             ApplyTrayMode();
             ApplyExportSettings();
+            ApplyPhoneSettings();
             ApplyGrowth();
             if (Array.IndexOf(args, "--autostart") >= 0)
             {
@@ -326,6 +329,7 @@ namespace SentriPet
             }
             UpdateTray();
             Export(now);
+            UpdatePhone(now);
             alerts.Check(Settings, views, Alert, CelebrateReset);
             if (!greeted && views.Count > 0 && Service.Providers.All(p => Service.SnapshotFor(p.Id) != null || !IsInstalled(p.Id)))
             {
@@ -354,6 +358,7 @@ namespace SentriPet
             {
                 if (e.Kind == AgentEvent.Done && e.Seconds >= 0 && e.Seconds < AgentHooks.LongTurnSeconds) continue;   // a quick reply
                 if ((DateTime.UtcNow - e.At).TotalMinutes > 5) continue;   // written while the widget was busy or stopped
+                recentEvents.Add(e);   // (for the phone, #48)
                 Log.Info("agent " + e.Source + " " + e.Kind + (e.Seconds >= 0 ? " after " + Math.Round(e.Seconds) + " s" : ""));
                 string pet = e.PetId(Settings);   // (#36: the terminal's own account has its own pet)
                 var v = views.FirstOrDefault(x => x.Id == pet) ?? views.FirstOrDefault(x => x.Id == e.Source);
@@ -960,6 +965,40 @@ namespace SentriPet
             if (!Settings.ExportUsage && !serving) return;
             try { exporter.Update(views, now, Settings.ExportUsage); }
             catch (Exception ex) { Log.Error("usage export", ex); }
+        }
+
+        /// <summary>Phone sync (3.0, #48): the pairing and the LAN server.</summary>
+        public PhoneSync Phone { get { return phone; } }
+
+        /// <summary>Phone sync after start-up or a change on the settings page: pair the first time, start or stop the LAN server.</summary>
+        public void ApplyPhoneSettings()
+        {
+            if (phone == null) phone = new PhoneSync(PhonePairing.DefaultFile);
+            phone.Apply(Settings.PhoneSync, Settings.PhoneLan, Settings.PhonePort, DateTime.UtcNow);
+            UpdatePhone(DateTime.UtcNow);
+        }
+
+        /// <summary>Unpair every phone: a new secret, so the phones paired before get nothing more.</summary>
+        public void RenewPhonePairing()
+        {
+            if (phone == null) return;
+            phone.Renew(DateTime.UtcNow);
+            Log.Info("phone sync: new pairing secret");
+            UpdatePhone(DateTime.UtcNow);
+        }
+
+        /// <summary>The LAN addresses the phone can use right now (none while "directly on the same Wi-Fi" is off or its port is taken).</summary>
+        public List<string> PhoneAddresses(DateTime now)
+        {
+            return phone != null && Settings.PhoneLan && phone.ServerRunning ? phone.Addresses(phone.ServerPort, now) : new List<string>();
+        }
+
+        void UpdatePhone(DateTime now)
+        {
+            if (phone == null || !Settings.PhoneSync) return;
+            recentEvents.RemoveAll(e => (now - e.At).TotalMinutes > 60);
+            try { phone.Update(views, recentEvents, PhoneAddresses(now), now); }
+            catch (Exception ex) { Log.Error("phone sync", ex); }
         }
 
         /// <summary>The widget as a PNG for the OBS page (asked from the server's threads; shared for 90 ms between viewers).</summary>

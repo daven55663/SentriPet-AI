@@ -46,6 +46,10 @@ jobs:
           grep '^FAIL ' core-report.txt | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
           exit $code
 
+      - name: Phone sync test vectors, checked again with WebCrypto (Node)
+        if: runner.os == 'Linux'
+        run: node mobile/shared/check-vectors.mjs
+
       - name: Chinese fonts for the screenshots (Linux)
         if: runner.os == 'Linux'
         run: sudo apt-get install -y --no-install-recommends fonts-noto-cjk > /dev/null

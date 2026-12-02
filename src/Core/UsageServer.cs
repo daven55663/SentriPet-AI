@@ -115,7 +115,7 @@ namespace SentriPet
         }
 
         /// <summary>The request line and headers, up to the empty line (null when the client sent nothing sensible).</summary>
-        static string ReadHead(Stream stream)
+        internal static string ReadHead(Stream stream)
         {
             var buf = new byte[MaxHeader];
             int n = 0;
@@ -204,12 +204,13 @@ namespace SentriPet
 
         static byte[] Text(string s) { return Encoding.UTF8.GetBytes(s + "\n"); }
 
-        static string Reason(int status)
+        internal static string Reason(int status)
         {
             switch (status)
             {
                 case 200: return "OK";
                 case 400: return "Bad Request";
+                case 401: return "Unauthorized";
                 case 403: return "Forbidden";
                 case 404: return "Not Found";
                 case 405: return "Method Not Allowed";

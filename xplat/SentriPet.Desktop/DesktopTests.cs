@@ -721,6 +721,30 @@ namespace SentriPet
                 obs.IsChecked = true;
                 for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
                 t.Check("設定頁：連接埠被占用 → 說明要改哪裡", win.GetVisualDescendants().OfType<TextBlock>().Any(tb => tb.Text != null && tb.Text.Contains("usagePort")));
+                // phone sync (#48): the switch pairs and starts the LAN server, the QR code holds the pairing, a new key unpairs
+                var phoneLabel = win.GetVisualDescendants().OfType<TextBlock>().First(tb => tb.Text == L.T("手機同步"));
+                var phoneSwitch = phoneLabel.FindAncestorOfType<Grid>().GetVisualDescendants().OfType<ToggleSwitch>().First();
+                Func<string, bool> shown = text => win.GetVisualDescendants().OfType<TextBlock>().Any(tb => tb.Text != null && tb.Text.Contains(text) && tb.IsEffectivelyVisible);
+                t.Check("設定頁：手機同步預設關閉、沒有配對列", !host.Settings.PhoneSync && !shown(L.T("配對手機")));
+                phoneSwitch.IsChecked = true;
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                var phone = host.Phone;
+                t.Check("設定頁：打開手機同步 → 產生配對金鑰、開始區網服務、出現配對列",
+                        host.Settings.PhoneSync && phone != null && phone.Pairing.Paired && phone.ServerRunning && shown(L.T("配對手機")) && shown(L.T("同一個 Wi-Fi 時直接傳")));
+                win.ShowPhoneQr();
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                Func<bool> qrShown = () => win.GetVisualDescendants().OfType<Border>().Any(b => (b.Tag as string) == "phone-qr" && b.IsEffectivelyVisible && b.Bounds.Width > 100);
+                t.Check("設定頁：顯示 QR code 與手機會去的位址", qrShown() && shown("127.0.0.1:" + phone.ServerPort));
+                var secret = phone.Pairing.Secret;
+                var renew = win.GetVisualDescendants().OfType<Button>().First(b => (b.Content as string) == L.T("換新金鑰"));
+                renew.RaiseEvent(new Avalonia.Interactivity.RoutedEventArgs(Button.ClickEvent));
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                t.Check("設定頁：換新金鑰 → 金鑰改變、QR code 收起來", !phone.Pairing.Secret.SequenceEqual(secret) && !qrShown());
+                phoneSwitch.IsChecked = false;
+                for (int i = 0; i < 2; i++) Dispatcher.UIThread.RunJobs();
+                t.Check("設定頁：關掉手機同步 → 區網服務停止、配對列收起", !phone.ServerRunning && !shown(L.T("配對手機")));
+                phone.Dispose();
+                phone.Pairing.Forget();
                 win.Close();
             });
             Progress = "pet picture";
@@ -767,6 +791,16 @@ namespace SentriPet
             public string SetAccountStatusLine(Account a, bool on) { Changed++; return null; }
             public string SetToolStatusLine(CatalogEntry e, bool on) { Changed++; return null; }
             public string UsageServerUrl { get; set; }
+            PhoneSync phone;
+            public PhoneSync Phone { get { return phone; } }
+            public void ApplyPhoneSettings()
+            {
+                Changed++;
+                if (phone == null) phone = new PhoneSync(Path.Combine(Path.GetTempPath(), "SentriPet-selftest-phone-" + Guid.NewGuid().ToString("N").Substring(0, 8) + ".json"), System.Net.IPAddress.Loopback);
+                phone.Apply(settings.PhoneSync, settings.PhoneLan, 0, DateTime.UtcNow);
+            }
+            public void RenewPhonePairing() { Changed++; phone.Renew(DateTime.UtcNow); }
+            public List<string> PhoneAddresses(DateTime now) { return phone != null && phone.ServerRunning ? new List<string> { "127.0.0.1:" + phone.ServerPort } : new List<string>(); }
         }
 
         // ------------------------------------------------------------------ languages

@@ -22,6 +22,9 @@ namespace SentriPet
         public bool ExportUsage;              // keep usage.json in the settings folder up to date (#22, see UsageExport)
         public bool UsageServer;              // the local web page for OBS / scripts on 127.0.0.1 (#22)
         public int UsagePort = SentriPet.UsageServer.DefaultPort;
+        public bool PhoneSync;                // send the sealed usage snapshot to paired phones (3.0, #48, see PhoneSync)
+        public bool PhoneLan = true;          // …directly on the same Wi-Fi (the LAN server)
+        public int PhonePort = PhoneServer.DefaultPort;
         public bool HideOnFullscreen = true;  // step aside for full-screen videos / games
         public bool ClaudeEstimate = true;    // fill the gaps between desktop samples from Claude Code transcripts
         public bool Chatty = true;            // idle speech bubbles
@@ -110,6 +113,9 @@ namespace SentriPet
                 s.ExportUsage = Json.Bool(Json.Get(o, "exportUsage")) ?? false;
                 s.UsageServer = Json.Bool(Json.Get(o, "usageServer")) ?? false;
                 s.UsagePort = (int)Clamp(Json.Num(Json.Get(o, "usagePort")) ?? SentriPet.UsageServer.DefaultPort, 1024, 65535);
+                s.PhoneSync = Json.Bool(Json.Get(o, "phoneSync")) ?? false;
+                s.PhoneLan = Json.Bool(Json.Get(o, "phoneLan")) ?? true;
+                s.PhonePort = (int)Clamp(Json.Num(Json.Get(o, "phonePort")) ?? PhoneServer.DefaultPort, 1024, 65535);
                 s.HideOnFullscreen = Json.Bool(Json.Get(o, "hideOnFullscreen")) ?? true;
                 s.ClaudeEstimate = Json.Bool(Json.Get(o, "claudeEstimate")) ?? true;
                 s.Chatty = Json.Bool(Json.Get(o, "chatty")) ?? true;
@@ -201,6 +207,9 @@ namespace SentriPet
                 o["exportUsage"] = ExportUsage;
                 o["usageServer"] = UsageServer;
                 o["usagePort"] = UsagePort;
+                o["phoneSync"] = PhoneSync;
+                o["phoneLan"] = PhoneLan;
+                o["phonePort"] = PhonePort;
                 o["hideOnFullscreen"] = HideOnFullscreen;
                 o["claudeEstimate"] = ClaudeEstimate;
                 o["chatty"] = Chatty;
