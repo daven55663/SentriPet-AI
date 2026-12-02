@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:xhtml="http://www.w3.org/1999/xhtml">
+  <url>
+    <loc>__SITE__</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/"/>
+  </url>
+  <url>
+    <loc>__SITE__zh-TW/</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/"/>
+  </url>
+  <url>
+    <loc>__SITE__guide/</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__guide/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/guide/"/>
+  </url>
+  <url>
+    <loc>__SITE__zh-TW/guide/</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__guide/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/guide/"/>
+  </url>
+</urlset>

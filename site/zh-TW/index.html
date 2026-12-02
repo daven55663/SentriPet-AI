@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentriPet｜一眼看懂 Claude、Codex、Copilot 還剩多少額度的桌寵</title>
+<meta name="description" content="SentriPet 是免費的 AI 用量桌寵：即時顯示 Claude、Claude Code、Codex、Copilot、agy（Gemini）與 Grok Build 還剩多少額度、什麼時候重置，週額度快浪費時還會提醒你用掉。支援 Windows、macOS、Linux。">
+<link rel="canonical" href="__SITE__zh-TW/">
+<link rel="alternate" hreflang="en" href="__SITE__">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/">
+<link rel="alternate" hreflang="x-default" href="__SITE__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="SentriPet｜AI 額度，一眼看懂">
+<meta property="og:description" content="放在桌面上的 AI 用量桌寵：Claude、Codex、Copilot、Gemini、Grok 還剩多少額度、多久後重置，一看就知道。">
+<meta property="og:url" content="__SITE__zh-TW/">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta property="og:locale" content="zh_TW">
+<meta property="og:locale:alternate" content="en_US">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="apple-touch-icon" href="__SITE__img/app.png">
+<link rel="stylesheet" href="__SITE__assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SentriPet",
+  "description": "AI 用量桌寵：即時顯示 Claude、Claude Code、Codex、Copilot、agy、Grok Build 還剩多少額度與重置時間，並在週額度快浪費時提醒你用掉。",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux",
+  "softwareVersion": "__VERSION__",
+  "url": "__SITE__zh-TW/",
+  "downloadUrl": "https://github.com/daven55663/SentriPet-AI/releases/latest",
+  "image": "__SITE__img/social-preview.png",
+  "screenshot": "__SITE__img/themes.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "inLanguage": "zh-Hant",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "TWD" },
+  "author": { "@type": "Person", "name": "歐育典", "url": "https://github.com/daven55663" },
+  "codeRepository": "https://github.com/daven55663/SentriPet-AI"
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__zh-TW/"><img src="__SITE__img/app.png" alt="" width="30" height="30">SentriPet</a>
+    <nav class="nav">
+      <a class="hide-m" href="#features">功能</a>
+      <a href="#download">下載</a>
+      <a class="hide-m" href="__SITE__zh-TW/guide/">額度查詢教學</a>
+      <a class="hide-m" href="#faq">常見問題</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>AI 額度，<em>一眼看懂</em>。</h1>
+      <p class="lead">SentriPet 是放在桌面上的小桌寵，即時告訴你每個 AI 方案還剩多少額度、什麼時候重置；週額度快重置卻還剩很多時，牠會提醒你趁早用掉。</p>
+      <div class="buttons">
+        <a id="dl-main" class="btn primary" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip"
+           data-win="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip"
+           data-mac="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-arm64.zip"
+           data-linux="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-linux-x64.tar.gz"
+           data-mobile="#download"
+           data-label-win="下載 Windows 版" data-label-mac="下載 Mac 版（Apple 晶片）" data-label-linux="下載 Linux 版" data-label-mobile="下載（僅限電腦）"><span>下載 Windows 版</span></a>
+        <a class="btn" href="#download">所有版本</a>
+      </div>
+      <p class="small">版本 __VERSION__．免費開源（GPL-3.0）．Windows、macOS、Linux</p>
+      <ul class="ais" aria-label="支援的 AI 工具">
+        <li><i style="background:#D97757"></i>Claude</li>
+        <li><i style="background:#D97757"></i>Claude Code</li>
+        <li><i style="background:#6C7BFF"></i>Codex</li>
+        <li><i style="background:#A371F7"></i>Copilot</li>
+        <li><i style="background:#4C8DF6"></i>agy（Gemini）</li>
+        <li><i style="background:#8E9AAF"></i>Grok Build</li>
+        <li><i style="background:#C9B79C"></i>Ollama</li>
+        <li><i style="background:#22C55E"></i>自訂（JSON 外掛）</li>
+      </ul>
+    </div>
+    <div class="demo"><img src="__SITE__img/demo.zh-TW.gif" alt="SentriPet 在桌面上的樣子：會動的桌寵顯示 Claude、Codex、Copilot 剩下的額度" width="720" height="460" fetchpriority="high"></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>能做什麼</h2>
+    <p class="intro">現在的 AI 方案幾乎都有 5 小時與每週兩種額度。SentriPet 讀取各個 AI 工具留在你電腦上的官方數字，變成一隻會開心、會緊張、用完會睡著的桌寵。</p>
+    <div class="grid">
+      <div class="card"><div class="ico">📊</div><h3>官方數字</h3><p>來自 Claude 桌面版與 Claude Code 狀態列、Codex 官方 app-server、Copilot CLI、agy 狀態列與 Grok Build 記錄檔，和各工具自己顯示的一致。</p></div>
+      <div class="card"><div class="ico">⏰</div><h3>重置倒數</h3><p>每種額度都顯示重置時間；照目前的速度會在重置前用完時，也會先告訴你大約幾點用完。</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>快浪費前提醒</h3><p>週額度快重置卻還剩很多時，桌寵會催你用掉，最後一天、最後幾小時會催得更勤。</p></div>
+      <div class="card"><div class="ico">🎟️</div><h3>重置券</h3><p>Codex 發的免費「立即重置」券會連同到期日一起顯示，其他 AI 發的可以自己登記；到期前會提醒你。</p></div>
+      <div class="card"><div class="ico">✅</div><h3>做完或在等你</h3><p>Claude Code 或 Codex 跑完長任務、需要你同意，或在等你回覆時，桌寵會跳起來告訴你。</p></div>
+      <div class="card"><div class="ico">📈</div><h3>額度利用率報告</h3><p>每週額度用掉多少，一週一週記下來，可以存成圖分享；有計畫地用完額度，桌寵還會升級。</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>八種造型，也能自己做</h3><p>果凍桌寵、極簡玻璃、像素勇者、駭客終端、賽車儀表、魔法藥水、霓虹夜城、手寫便利貼，也能用圖片或 GIF 動畫做自己的桌寵，拖曳就能換圖。</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>重視隱私</h3><p>所有資料只在你的電腦上讀取，不讀取、也不傳送任何登入憑證；只會向 GitHub 查詢新版本與 AI 工具清單。</p></div>
+      <div class="card"><div class="ico">🌏</div><h3>五種語言</h3><p>繁體中文、简体中文、English、日本語、한국어，支援 Windows、macOS、Linux，並會自動更新。</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <h2>實際畫面</h2>
+    <div class="shots">
+      <figure class="wide"><img src="__SITE__img/themes.png" alt="SentriPet 的八種內建造型" width="1400" height="588" loading="lazy"><figcaption>八種內建造型，也可以自己做</figcaption></figure>
+      <figure><img src="__SITE__img/detail.png" alt="懸停卡片顯示 5 小時與每週額度和重置時間" width="600" height="543" loading="lazy"><figcaption>滑鼠移到桌寵上看詳細資料</figcaption></figure>
+      <figure><img src="__SITE__img/use-it.png" alt="桌寵提醒你在週額度重置前用掉" width="630" height="352" loading="lazy"><figcaption>週額度快浪費時的提醒</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>下載</h2>
+    <p class="intro">目前版本 __VERSION__。每個安裝檔都包含執行所需的一切，不必另外安裝 .NET。之後有新版本時，SentriPet 會自己詢問你要不要更新。</p>
+    <table>
+      <thead><tr><th>系統</th><th>下載</th><th class="dl-cmd">或用套件管理器安裝</th></tr></thead>
+      <tbody>
+        <tr><td><b>Windows</b> 10／11</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip">win-x64.zip</a></td>
+            <td class="dl-cmd"><code>scoop bucket add sentripet https://github.com/daven55663/SentriPet-AI</code><br><code>scoop install sentripet</code></td></tr>
+        <tr><td><b>macOS</b> 12 以上，Apple 晶片</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-arm64.zip">osx-arm64.zip</a></td>
+            <td class="dl-cmd" rowspan="2"><code>brew tap daven55663/sentripet https://github.com/daven55663/SentriPet-AI</code><br><code>brew trust daven55663/sentripet</code><br><code>brew install --cask sentripet</code></td></tr>
+        <tr><td><b>macOS</b> 12 以上，Intel</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-x64.zip">osx-x64.zip</a></td></tr>
+        <tr><td><b>Linux</b> x64</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-linux-x64.tar.gz">linux-x64.tar.gz</a></td>
+            <td class="dl-cmd">解壓縮後執行 <code>./install.sh</code>（不需要 root）</td></tr>
+      </tbody>
+    </table>
+    <div class="note">SentriPet 目前還沒有程式碼簽章。Windows 出現「Windows 已保護您的電腦」時，按「其他資訊」再按「仍要執行」；Mac 建議用 Homebrew 安裝，或依照<a href="https://github.com/daven55663/SentriPet-AI/blob/main/README.zh-TW.md#下載安裝檔">安裝說明</a>完成第一次開啟。每個安裝檔的 SHA-256 都列在<a href="https://github.com/daven55663/SentriPet-AI/releases/latest">發佈頁</a>。</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>常見問題</h2>
+    <details><summary>要錢嗎？</summary><p>不用。SentriPet 以 GPL-3.0 授權開源，沒有廣告、不用註冊帳號，也不追蹤你的使用情形。</p></details>
+    <details><summary>會讀取我的密碼或登入資料嗎？</summary><p>不會。SentriPet 只讀取 AI 工具留在電腦上（或交給狀態列）的用量數字，不讀取、也不傳送任何登入憑證。顯示 Claude 方案名稱時，只讀 Claude Code 自己設定檔裡的兩個欄位，那個檔案沒有登入權杖。</p></details>
+    <details><summary>Claude 的數字準嗎？</summary><p>百分比來自 Claude 本身：桌面版的用量紀錄，以及開啟連接後 Claude Code 每次回覆時交給狀態列的官方數字。兩筆官方紀錄之間，SentriPet 用 Claude Code 的 token 數推算，並在數字前加上 ≈。</p></details>
+    <details><summary>用 Linux 也看得到 Claude 的用量嗎？</summary><p>可以。Linux 沒有 Claude 桌面版，在設定頁打開「連接 Claude Code 狀態列」，數字就會來自 Claude Code。</p></details>
+    <details><summary>支援哪些 AI 工具？</summary><p>Claude（桌面版與 Claude Code）、Codex、GitHub Copilot CLI、agy（Antigravity CLI）、Grok Build 與 Ollama 會顯示額度；Cursor、Windsurf、Gemini 桌面版等會被偵測到，也可以用 JSON 外掛接上任何服務。認得的 AI 工具清單會從 GitHub 更新，不必等新版本。</p></details>
+    <details><summary>還有其他問題</summary><p>可以看<a href="__SITE__zh-TW/guide/">各家 AI 額度查詢教學</a>、<a href="https://github.com/daven55663/SentriPet-AI/blob/main/README.zh-TW.md">完整說明</a>，或到 GitHub <a href="https://github.com/daven55663/SentriPet-AI/issues/new">回報問題</a>。</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典．<a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a></span>
+    <span><a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>．<a href="https://github.com/daven55663/SentriPet-AI/releases">所有版本</a>．<a href="__SITE__zh-TW/guide/">額度查詢教學</a>．<a href="__SITE__" hreflang="en">English</a></span>
+  </div>
+</footer>
+<script src="__SITE__assets/site.js" defer></script>
+</body>
+</html>

@@ -1,10 +1,10 @@
 # SentriPet
 
-**English** | [繁體中文](README.zh-TW.md)
+**English** | [繁體中文](README.zh-TW.md) · Website: **[daven55663.github.io/SentriPet-AI](https://daven55663.github.io/SentriPet-AI/)**
 
 [![CI](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/daven55663/SentriPet-AI)](https://github.com/daven55663/SentriPet-AI/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![Development environment](https://img.shields.io/badge/dev%20environment-Windows%2011%20%C2%B7%20Core%20Ultra%207%20265KF-0078D4)](docs/environment.md)
 
 **A desktop pet that shows how much of your AI plan is left — and nudges you to use it before it resets.**
@@ -510,4 +510,8 @@ go to `Pictures/SentriPet`.
 
 ## License
 
-[MIT](LICENSE) © 2026 歐育典
+[GPL-3.0-or-later](LICENSE) © 2026 歐育典
+
+You may use, change and share SentriPet, also commercially, as long as what you share (changed or not) stays under the
+same license and comes with its complete source code. Versions up to 2.8.0 were released under the MIT license and
+stay under it.

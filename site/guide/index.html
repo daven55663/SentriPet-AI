@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How to check how much of your Claude, Codex, Copilot, Gemini and Grok plan is left — SentriPet</title>
+<meta name="description" content="Where Claude, Claude Code, Codex, GitHub Copilot, agy (Gemini) and Grok Build show their usage limits, how the 5-hour and weekly windows reset, and how to keep an eye on all of them at once.">
+<link rel="canonical" href="__SITE__guide/">
+<link rel="alternate" hreflang="en" href="__SITE__guide/">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/guide/">
+<link rel="alternate" hreflang="x-default" href="__SITE__guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="How to check how much of your AI plan is left">
+<meta property="og:description" content="Claude, Codex, Copilot, Gemini (agy) and Grok Build: where each shows its limits and when they reset.">
+<meta property="og:url" content="__SITE__guide/">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="stylesheet" href="__SITE__assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "How to check how much of your Claude, Codex, Copilot, Gemini and Grok plan is left",
+  "inLanguage": "en",
+  "dateModified": "__DATE__",
+  "author": { "@type": "Person", "name": "歐育典", "url": "https://github.com/daven55663" },
+  "mainEntityOfPage": "__SITE__guide/",
+  "about": { "@type": "SoftwareApplication", "name": "SentriPet", "url": "__SITE__" }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__"><img src="__SITE__img/app.png" alt="" width="30" height="30">SentriPet</a>
+    <nav class="nav">
+      <a href="__SITE__#download">Download</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__zh-TW/guide/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article">
+  <h1>How to check how much of your AI plan is left</h1>
+  <p class="lead">Claude, Codex, Copilot, Gemini and Grok each limit how much you can use, and each shows it somewhere else. Here is where every one of them keeps its numbers, how the limits reset, and how to see them all at a glance.</p>
+
+  <h2>The two limits most plans have</h2>
+  <p>Most coding-assistant plans have a short window and a long one. The short one is usually <b>5 hours</b>: it starts with your first request after the previous window ended, so a busy day chains one window after another. The long one is <b>weekly</b> (Copilot counts by month), and it resets at a fixed time each week. When the 5-hour window runs out you wait a few hours; when the weekly one runs out you may wait days — and whatever is left at the weekly reset is gone.</p>
+
+  <h2>Claude and Claude Code</h2>
+  <p>The Claude desktop app shows the 5-hour and weekly limits on its <i>Settings &gt; Usage</i> page. Claude Code hands the same official numbers, with their reset times, to its status line after every reply. Higher plans (Max 5x, Max 20x) have larger limits, but the windows work the same way.</p>
+  <p class="with"><b>With SentriPet:</b> it reads the usage records the desktop app keeps on your computer, and — if you turn on <i>Connect the Claude Code status line</i> — the official numbers and reset times from Claude Code. Between two records it estimates from Claude Code's token counts and marks those numbers with ≈. It also shows your plan (for example <i>Max 5x</i>). On Linux, where there is no desktop app, the status line is the source.</p>
+
+  <h2>Codex</h2>
+  <p>Codex (the app and the CLI) has a 5-hour and a weekly limit, which its official <code>codex app-server</code> reports, and it records them in its session logs while you work. Now and then OpenAI grants <b>reset credits</b> ("Full reset (Weekly + 5 hr)") that reset both limits on the spot; each expires after a while.</p>
+  <p class="with"><b>With SentriPet:</b> both limits, your plan, and your reset credits with their expiry dates. It reminds you when a credit has 3 days left and in its last day, so it doesn't expire unused.</p>
+
+  <h2>GitHub Copilot</h2>
+  <p>Copilot counts <b>premium requests per month</b>. The Copilot CLI keeps the numbers in a local cache, which is refreshed whenever you use it.</p>
+  <p class="with"><b>With SentriPet:</b> the monthly premium requests and your plan, marked as old when the CLI hasn't been used for a while.</p>
+
+  <h2>Gemini: agy (Antigravity CLI) and the Gemini app</h2>
+  <p>agy has Gemini limits per 5 hours and per week, and separate ones for third-party models. It hands them to its status line. The Gemini desktop app keeps no quota on your computer — it lives only on Google's servers.</p>
+  <p class="with"><b>With SentriPet:</b> turn on <i>Connect the agy status line</i>, and the Gemini and third-party limits appear with their resets and your plan (for example <i>Google AI Pro</i>).</p>
+
+  <h2>Grok Build</h2>
+  <p>xAI's terminal coding agent uses a shared <b>weekly or monthly usage pool</b>. Every time it looks up your credits, it writes the answer into its own log on your computer.</p>
+  <p class="with"><b>With SentriPet:</b> the share of the pool you have used, when the period ends, and your plan — read from that log, without signing in.</p>
+
+  <h2>All of them at a glance</h2>
+  <p>SentriPet puts every AI you use on your desktop as a small pet: the big number is the limit you'll hit first, the face shows how much is left, and hovering it shows every limit with its reset time. It is free and open source, and it never reads or sends your sign-in credentials.</p>
+  <p><a class="btn primary" href="__SITE__#download">Download SentriPet</a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典 · <a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a> · Updated __DATE__</span>
+    <span><a href="__SITE__">SentriPet</a> · <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a> · <a href="__SITE__zh-TW/guide/" hreflang="zh-Hant">繁體中文</a></span>
+  </div>
+</footer>
+</body>
+</html>

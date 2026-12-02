@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentriPet — see how much of your Claude, Codex and Copilot plan is left</title>
+<meta name="description" content="SentriPet is a free desktop pet that shows how much of your AI plan is left — Claude, Claude Code, Codex, Copilot, agy (Gemini) and Grok Build — when it resets, and reminds you to use it before it does. Windows, macOS, Linux.">
+<link rel="canonical" href="__SITE__">
+<link rel="alternate" hreflang="en" href="__SITE__">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/">
+<link rel="alternate" hreflang="x-default" href="__SITE__">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="SentriPet — your AI quota, at a glance">
+<meta property="og:description" content="A desktop pet that shows how much of your Claude, Codex, Copilot, Gemini and Grok plan is left and when it resets.">
+<meta property="og:url" content="__SITE__">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta property="og:locale" content="en_US">
+<meta property="og:locale:alternate" content="zh_TW">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="apple-touch-icon" href="__SITE__img/app.png">
+<link rel="stylesheet" href="__SITE__assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "SentriPet",
+  "description": "A desktop pet that shows how much of your AI plan is left (Claude, Claude Code, Codex, Copilot, agy, Grok Build), when it resets, and reminds you to use it before it does.",
+  "applicationCategory": "DeveloperApplication",
+  "operatingSystem": "Windows 10, Windows 11, macOS 12+, Linux",
+  "softwareVersion": "__VERSION__",
+  "url": "__SITE__",
+  "downloadUrl": "https://github.com/daven55663/SentriPet-AI/releases/latest",
+  "image": "__SITE__img/social-preview.png",
+  "screenshot": "__SITE__img/en/themes.png",
+  "license": "https://www.gnu.org/licenses/gpl-3.0.html",
+  "isAccessibleForFree": true,
+  "inLanguage": ["en", "zh-Hant", "zh-Hans", "ja", "ko"],
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "USD" },
+  "author": { "@type": "Person", "name": "歐育典", "url": "https://github.com/daven55663" },
+  "codeRepository": "https://github.com/daven55663/SentriPet-AI"
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__"><img src="__SITE__img/app.png" alt="" width="30" height="30">SentriPet</a>
+    <nav class="nav">
+      <a class="hide-m" href="#features">Features</a>
+      <a href="#download">Download</a>
+      <a class="hide-m" href="__SITE__guide/">Guide</a>
+      <a class="hide-m" href="#faq">FAQ</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__zh-TW/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main>
+<div class="wrap">
+  <div class="hero">
+    <div>
+      <h1>Your AI quota, <em>at a glance</em>.</h1>
+      <p class="lead">SentriPet is a little pet on your desktop that shows how much of your AI plan is left, when each limit resets, and reminds you to use a weekly quota before it goes to waste.</p>
+      <div class="buttons">
+        <a id="dl-main" class="btn primary" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip"
+           data-win="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip"
+           data-mac="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-arm64.zip"
+           data-linux="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-linux-x64.tar.gz"
+           data-mobile="#download"
+           data-label-win="Download for Windows" data-label-mac="Download for Mac (Apple silicon)" data-label-linux="Download for Linux" data-label-mobile="Downloads (desktop only)"><span>Download for Windows</span></a>
+        <a class="btn" href="#download">All downloads</a>
+      </div>
+      <p class="small">Version __VERSION__ · free and open source (GPL-3.0) · Windows, macOS, Linux</p>
+      <ul class="ais" aria-label="Supported AI tools">
+        <li><i style="background:#D97757"></i>Claude</li>
+        <li><i style="background:#D97757"></i>Claude Code</li>
+        <li><i style="background:#6C7BFF"></i>Codex</li>
+        <li><i style="background:#A371F7"></i>Copilot</li>
+        <li><i style="background:#4C8DF6"></i>agy (Gemini)</li>
+        <li><i style="background:#8E9AAF"></i>Grok Build</li>
+        <li><i style="background:#C9B79C"></i>Ollama</li>
+        <li><i style="background:#22C55E"></i>your own (JSON plugins)</li>
+      </ul>
+    </div>
+    <div class="demo"><img src="__SITE__img/demo.gif" alt="SentriPet on the desktop: animated pets showing the quota left for Claude, Codex and Copilot" width="720" height="460" fetchpriority="high"></div>
+  </div>
+</div>
+
+<section id="features">
+  <div class="wrap">
+    <h2>What it does</h2>
+    <p class="intro">Every AI plan now has a 5-hour limit, a weekly limit, or both. SentriPet reads the official numbers the tools keep on your computer and turns them into a pet that is happy, worried or asleep.</p>
+    <div class="grid">
+      <div class="card"><div class="ico">📊</div><h3>Official numbers</h3><p>Claude's desktop app and Claude Code's status line, Codex's own app-server, Copilot CLI, agy's status line and Grok Build's log — the same numbers the tools show you.</p></div>
+      <div class="card"><div class="ico">⏰</div><h3>Reset countdown</h3><p>Each limit shows when it resets. At the recent pace, SentriPet tells you when a quota will run out before then.</p></div>
+      <div class="card"><div class="ico">🔔</div><h3>Use it before it resets</h3><p>A weekly quota about to reset with plenty left? The pet nudges you, more urgently in the last day and hours.</p></div>
+      <div class="card"><div class="ico">🎟️</div><h3>Reset credits</h3><p>Codex's free "full reset" credits appear with their expiry dates; for other AIs you can add the ones you got. A reminder comes before they expire.</p></div>
+      <div class="card"><div class="ico">✅</div><h3>Done or waiting</h3><p>Claude Code or Codex finished a long task, needs your OK, or waits for you: the pet hops up and tells you.</p></div>
+      <div class="card"><div class="ico">📈</div><h3>Usage report</h3><p>How much of each weekly quota you used, week by week, with a shareable picture — and pets that grow when you plan your use well.</p></div>
+      <div class="card"><div class="ico">🎨</div><h3>Eight themes, or your own</h3><p>Jelly pets, minimal glass, a pixel hero, a hacker terminal, race gauges, potions, neon and sticky notes — or your own pet from pictures and GIF animations.</p></div>
+      <div class="card"><div class="ico">🔒</div><h3>Private by design</h3><p>Everything stays on your computer. SentriPet never reads or sends sign-in credentials; it only asks GitHub for new versions and its list of AI tools.</p></div>
+      <div class="card"><div class="ico">🌏</div><h3>Five languages</h3><p>English, 繁體中文, 简体中文, 日本語 and 한국어, on Windows, macOS and Linux, with automatic updates.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="screens">
+  <div class="wrap">
+    <h2>See it</h2>
+    <div class="shots">
+      <figure class="wide"><img src="__SITE__img/en/themes.png" alt="Eight built-in themes of SentriPet" width="1400" height="588" loading="lazy"><figcaption>Eight built-in themes — or make your own</figcaption></figure>
+      <figure><img src="__SITE__img/en/detail.png" alt="Hover card with the 5-hour and weekly quota and their reset times" width="600" height="543" loading="lazy"><figcaption>Hover a pet for the details</figcaption></figure>
+      <figure><img src="__SITE__img/en/use-it.png" alt="The pet reminds you to use a weekly quota before it resets" width="630" height="352" loading="lazy"><figcaption>"Use it before it resets"</figcaption></figure>
+    </div>
+  </div>
+</section>
+
+<section id="download">
+  <div class="wrap">
+    <h2>Download</h2>
+    <p class="intro">Version __VERSION__. Each package has everything it needs; you don't have to install .NET. Updates come by themselves: SentriPet asks you when there is a new version.</p>
+    <table>
+      <thead><tr><th>System</th><th>Download</th><th class="dl-cmd">Or with a package manager</th></tr></thead>
+      <tbody>
+        <tr><td><b>Windows</b> 10 / 11</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-win-x64.zip">win-x64.zip</a></td>
+            <td class="dl-cmd"><code>scoop bucket add sentripet https://github.com/daven55663/SentriPet-AI</code><br><code>scoop install sentripet</code></td></tr>
+        <tr><td><b>macOS</b> 12+, Apple silicon</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-arm64.zip">osx-arm64.zip</a></td>
+            <td class="dl-cmd" rowspan="2"><code>brew tap daven55663/sentripet https://github.com/daven55663/SentriPet-AI</code><br><code>brew trust daven55663/sentripet</code><br><code>brew install --cask sentripet</code></td></tr>
+        <tr><td><b>macOS</b> 12+, Intel</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-osx-x64.zip">osx-x64.zip</a></td></tr>
+        <tr><td><b>Linux</b> x64</td><td><a class="btn" href="https://github.com/daven55663/SentriPet-AI/releases/download/v__VERSION__/SentriPet-__VERSION__-linux-x64.tar.gz">linux-x64.tar.gz</a></td>
+            <td class="dl-cmd">Unpack, then run <code>./install.sh</code> (no root needed)</td></tr>
+      </tbody>
+    </table>
+    <div class="note">SentriPet is not code-signed yet. On Windows, if SmartScreen says <i>Windows protected your PC</i>, choose <i>More info</i> and <i>Run anyway</i>. On a Mac, install with Homebrew, or see the <a href="https://github.com/daven55663/SentriPet-AI#install">install steps</a> for the first start. Every package's SHA-256 is listed on the <a href="https://github.com/daven55663/SentriPet-AI/releases/latest">release page</a>.</div>
+  </div>
+</section>
+
+<section id="faq">
+  <div class="wrap">
+    <h2>Questions</h2>
+    <details><summary>Is it free?</summary><p>Yes. SentriPet is open source under the GPL-3.0 license, with no ads, accounts or tracking.</p></details>
+    <details><summary>Does it read my password or sign-in?</summary><p>No. It reads only the usage numbers the AI tools keep on your computer (or hand to their status line) and never reads or sends sign-in credentials. For Claude's plan name it reads two fields of Claude Code's own settings file, which holds no sign-in tokens.</p></details>
+    <details><summary>How exact are Claude's numbers?</summary><p>The percentages come from Claude itself: the desktop app's records and, if you connect it, Claude Code's status line after every reply. Between two records SentriPet estimates from Claude Code's token counts and marks those numbers with ≈.</p></details>
+    <details><summary>I use Linux — can I see Claude's usage?</summary><p>Yes: turn on <i>Connect the Claude Code status line</i> in the settings. There is no Claude desktop app for Linux, so the numbers come from Claude Code.</p></details>
+    <details><summary>Which AI tools does it know?</summary><p>Claude (desktop app and Claude Code), Codex, GitHub Copilot CLI, agy (Antigravity CLI), Grok Build and Ollama show their quota. Others such as Cursor, Windsurf or the Gemini app are recognised, and a JSON plugin can add any service. The list of tools updates from GitHub without a new version.</p></details>
+    <details><summary>More help</summary><p>Read the <a href="__SITE__guide/">guide to checking your AI usage limits</a>, the <a href="https://github.com/daven55663/SentriPet-AI#readme">README</a>, or <a href="https://github.com/daven55663/SentriPet-AI/issues/new">open an issue</a>.</p></details>
+  </div>
+</section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典 · <a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a></span>
+    <span><a href="https://github.com/daven55663/SentriPet-AI">GitHub</a> · <a href="https://github.com/daven55663/SentriPet-AI/releases">Releases</a> · <a href="__SITE__guide/">Guide</a> · <a href="__SITE__zh-TW/" hreflang="zh-Hant">繁體中文</a></span>
+  </div>
+</footer>
+<script src="__SITE__assets/site.js" defer></script>
+</body>
+</html>

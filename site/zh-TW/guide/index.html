@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Claude、Codex、Copilot、Gemini、Grok 額度怎麼查？剩餘額度與重置時間一次看懂｜SentriPet</title>
+<meta name="description" content="整理 Claude、Claude Code、Codex、GitHub Copilot、agy（Gemini）與 Grok Build 的剩餘額度在哪裡看、5 小時與每週額度怎麼重置，以及如何一次看到所有 AI 還剩多少額度。">
+<link rel="canonical" href="__SITE__zh-TW/guide/">
+<link rel="alternate" hreflang="en" href="__SITE__guide/">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/guide/">
+<link rel="alternate" hreflang="x-default" href="__SITE__guide/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="AI 額度怎麼查？Claude、Codex、Copilot、Gemini、Grok 一次看懂">
+<meta property="og:description" content="各家 AI 的剩餘額度在哪裡看、什麼時候重置，以及如何一次掌握。">
+<meta property="og:url" content="__SITE__zh-TW/guide/">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="stylesheet" href="__SITE__assets/style.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "TechArticle",
+  "headline": "Claude、Codex、Copilot、Gemini、Grok 額度怎麼查？剩餘額度與重置時間一次看懂",
+  "inLanguage": "zh-Hant",
+  "dateModified": "__DATE__",
+  "author": { "@type": "Person", "name": "歐育典", "url": "https://github.com/daven55663" },
+  "mainEntityOfPage": "__SITE__zh-TW/guide/",
+  "about": { "@type": "SoftwareApplication", "name": "SentriPet", "url": "__SITE__zh-TW/" }
+}
+</script>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__zh-TW/"><img src="__SITE__img/app.png" alt="" width="30" height="30">SentriPet</a>
+    <nav class="nav">
+      <a href="__SITE__zh-TW/#download">下載</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__guide/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main class="article">
+  <h1>Claude、Codex、Copilot、Gemini、Grok 額度怎麼查？</h1>
+  <p class="lead">各家 AI 都限制了一段時間內能用多少，但剩餘額度放在不同的地方，重置方式也不一樣。這篇整理每一家把數字放在哪裡、什麼時候重置，最後介紹如何一次看到全部。</p>
+
+  <h2>多數方案都有兩種額度</h2>
+  <p>程式助理類的 AI 方案，通常同時有短週期與長週期兩種額度。短週期多半是 <b>5 小時</b>，從上一輪結束後的第一個請求開始計算，所以忙碌的一天會一輪接著一輪；長週期多半是<b>每週</b>（Copilot 以每月計算），每週在固定的時間重置。5 小時額度用完只要等幾個小時，每週額度用完卻可能要等好幾天，而每週重置時沒用完的部分也就浪費了，因此兩種都值得留意。</p>
+
+  <h2>Claude 與 Claude Code</h2>
+  <p>Claude 桌面版在「設定」的「用量」頁顯示 5 小時與每週額度；Claude Code 則在每次回覆後，把同一份官方數字與重置時間交給它的狀態列。Max 5x、Max 20x 等較高的方案額度比較大，但計算方式相同。</p>
+  <p class="with"><b>用 SentriPet：</b>讀取桌面版留在電腦上的用量紀錄；打開「連接 Claude Code 狀態列」後，還會使用 Claude Code 交出的官方數字與重置時間。兩筆紀錄之間以 Claude Code 的 token 數推算，並在數字前加上 ≈。桌寵也會顯示你的方案，例如 Max 5x。Linux 沒有 Claude 桌面版，數字就來自狀態列。</p>
+
+  <h2>Codex</h2>
+  <p>Codex（桌面版與 CLI）有 5 小時與每週兩種額度，官方的 <code>codex app-server</code> 會回報這些數字，使用時也會記錄在對話紀錄裡。OpenAI 有時會發放<b>重置券</b>（「Full reset (Weekly + 5 hr)」），可以立刻把兩種額度一起重置，每張都有到期日。</p>
+  <p class="with"><b>用 SentriPet：</b>同時顯示兩種額度、你的方案，以及重置券的張數與到期日；重置券剩 3 天和最後一天各提醒一次，避免放到過期。</p>
+
+  <h2>GitHub Copilot</h2>
+  <p>Copilot 以<b>每月的進階請求數</b>計算額度，Copilot CLI 會把數字存在電腦上的快取裡，每次使用時更新。</p>
+  <p class="with"><b>用 SentriPet：</b>顯示每月進階請求的剩餘比例與方案；CLI 一段時間沒用時，會標示數字已經是舊的。</p>
+
+  <h2>Gemini：agy（Antigravity CLI）與 Gemini 桌面版</h2>
+  <p>agy 的 Gemini 模型有 5 小時與每週額度，第三方模型另有一組額度，agy 會把這些數字交給它的狀態列。Gemini 桌面版則沒有在電腦上留下任何額度紀錄，數字只存在 Google 的伺服器上。</p>
+  <p class="with"><b>用 SentriPet：</b>在設定頁打開「連接 agy 狀態列」，就會顯示 Gemini 與第三方模型的額度、重置時間和方案，例如 Google AI Pro。</p>
+
+  <h2>Grok Build</h2>
+  <p>xAI 的終端機程式助理使用<b>每週或每月的共用額度池</b>。它每次查詢額度後，都會把結果寫進電腦上自己的記錄檔。</p>
+  <p class="with"><b>用 SentriPet：</b>從這份記錄檔讀出額度池用掉的比例、這一期的結束時間與方案，不需要登入。</p>
+
+  <h2>一次看到全部</h2>
+  <p>SentriPet 把你用到的每個 AI 變成桌面上的小桌寵：大數字是最先會用完的那一種額度，表情代表還剩多少，滑鼠移上去就能看到每一種額度與重置時間。它免費、開源，而且不讀取、也不傳送任何登入憑證。</p>
+  <p><a class="btn primary" href="__SITE__zh-TW/#download">下載 SentriPet</a></p>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典．<a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a>．更新於 __DATE__</span>
+    <span><a href="__SITE__zh-TW/">SentriPet</a>．<a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>．<a href="__SITE__guide/" hreflang="en">English</a></span>
+  </div>
+</footer>
+</body>
+</html>

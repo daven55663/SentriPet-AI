@@ -2,7 +2,7 @@
     "version": "2.8.0",
     "description": "A desktop pet that shows how much of your AI plan is left (Claude, Codex, Copilot…) and nudges you to use it before it resets.",
     "homepage": "https://github.com/daven55663/SentriPet-AI",
-    "license": "MIT",
+    "license": "GPL-3.0-or-later",
     "architecture": {
         "64bit": {
             "url": "https://github.com/daven55663/SentriPet-AI/releases/download/v2.8.0/SentriPet-2.8.0-win-x64.zip",

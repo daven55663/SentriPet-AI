@@ -10,7 +10,7 @@
     <NoWarn>$(NoWarn);SYSLIB0014;CS0618</NoWarn>
     <Version>2.8.0</Version>
     <Authors>歐育典</Authors>
-    <Copyright>Copyright © 2026 歐育典 · MIT License</Copyright>
+    <Copyright>Copyright © 2026 歐育典 · GPL-3.0-or-later</Copyright>
     <InvariantGlobalization>false</InvariantGlobalization>
   </PropertyGroup>
 </Project>

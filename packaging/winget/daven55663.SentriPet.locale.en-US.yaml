@@ -8,7 +8,7 @@ PublisherUrl: https://github.com/daven55663
 PublisherSupportUrl: https://github.com/daven55663/SentriPet-AI/issues
 PackageName: SentriPet
 PackageUrl: https://github.com/daven55663/SentriPet-AI
-License: MIT
+License: GPL-3.0-or-later
 LicenseUrl: https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE
 ShortDescription: A desktop pet that shows how much of your AI plan is left (Claude, Codex, Copilot…) and nudges you to use it before it resets.
 Description: |-

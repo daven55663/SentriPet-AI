@@ -1,0 +1,60 @@
+# The website (site/) on GitHub Pages: the latest release's version and download links are filled in, and the pictures
+# come from docs/images and assets, so nothing is kept twice. Runs when the site changes and when a release is published.
+name: Website
+
+on:
+  push:
+    branches: [main]
+    paths: ['site/**', 'docs/images/**', 'assets/**', '.github/workflows/pages.yml']
+  release:
+    types: [published]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: false
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - name: Fill in the version, the date and the address
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SITE: ${{ vars.SITE_URL || 'https://daven55663.github.io/SentriPet-AI/' }}
+        run: |
+          version=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
+          version=${version#v}
+          date=$(date -u +%Y-%m-%d)
+          echo "version $version, $date, $SITE"
+          mkdir -p site/img/en
+          cp docs/images/*.png docs/images/*.gif site/img/
+          cp docs/images/en/*.png site/img/en/
+          cp assets/app.png site/img/app.png
+          cp assets/app.ico site/favicon.ico
+          touch site/.nojekyll
+          find site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -print0 |
+            xargs -0 sed -i "s#__SITE__#${SITE}#g; s#__VERSION__#${version}#g; s#__DATE__#${date}#g"
+          if grep -rl --include='*.html' --include='*.xml' --include='*.txt' -E '__(SITE|VERSION|DATE)__' site; then
+            echo "placeholders left"; exit 1
+          fi
+      - uses: actions/configure-pages@v6
+      - uses: actions/upload-pages-artifact@v5
+        with:
+          path: site
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v5

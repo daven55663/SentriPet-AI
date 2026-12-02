@@ -57,4 +57,6 @@ Processes started from the Claude desktop app's tools inherit its package file v
 
 The desktop app's own data (incl. `plan-usage-history.json`) lived in that LocalCache folder (`...\LocalCache\Roaming\Claude`) until version 5.1231 moved it to `%LOCALAPPDATA%\Claude-Data\claude_pzs8sxrjxfjjc\` (only a `.user-data-left` marker stays behind). `ClaudeProvider.HistoryCandidates()` looks in both and reads the newest file.
 
+Website: `site/` (static HTML/CSS in English and `zh-TW/`, with a guide page each) is published by `.github/workflows/pages.yml` to https://daven55663.github.io/SentriPet-AI/ — on changes to site/ and on every published release, which fills in `__SITE__`, `__VERSION__` (the latest release) and `__DATE__` and copies the pictures from docs/images and assets. Keep the two languages in step; preview locally by building into `.site-preview/` (git-ignored). License: GPL-3.0-or-later since 2.8.0 (versions up to 2.8.0 were released under MIT).
+
 Record progress in `docs/DEVLOG.md`. The development/test machine and tool versions are in `docs/environment.md` and `docs/environment.zh-TW.md` (linked from both READMEs) — update both when they change, and copy the table into each release's notes (the user asked for it).

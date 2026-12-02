@@ -1,10 +1,10 @@
 # SentriPet
 
-[English](README.md) | **繁體中文**
+[English](README.md) | **繁體中文**．官方網站：**[daven55663.github.io/SentriPet-AI](https://daven55663.github.io/SentriPet-AI/zh-TW/)**
 
 [![CI](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/daven55663/SentriPet-AI)](https://github.com/daven55663/SentriPet-AI/releases/latest)
-[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+[![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
 [![開發環境](https://img.shields.io/badge/%E9%96%8B%E7%99%BC%E7%92%B0%E5%A2%83-Windows%2011%20%C2%B7%20Core%20Ultra%207%20265KF-0078D4)](docs/environment.zh-TW.md)
 
 **SentriPet** 是放在桌面上的 AI 用量監控桌寵。它會自動偵測電腦上的 AI 工具（Claude、Codex、Copilot…），
@@ -498,4 +498,7 @@ xplat/package.sh win-x64                                           打包（osx-
 
 ## 授權
 
-[MIT](LICENSE) © 2026 歐育典
+[GPL-3.0-or-later](LICENSE) © 2026 歐育典
+
+可以自由使用、修改與散布，也可以用於商業用途，但散布出去的程式（不論有沒有修改）必須維持相同授權，並附上完整的原始碼。
+2.8.0 以前的版本以 MIT 授權發佈，仍適用 MIT。

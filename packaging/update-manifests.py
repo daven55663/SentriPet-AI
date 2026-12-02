@@ -56,7 +56,7 @@ def scoop(version, sha):
         'version': version,
         'description': SUMMARY,
         'homepage': HOME,
-        'license': 'MIT',
+        'license': 'GPL-3.0-or-later',
         'architecture': {'64bit': {'url': url(version, 'win-x64', 'zip'), 'hash': sha['SentriPet-%s-win-x64.zip' % version]}},
         # no shim: a GUI program started through a shim closes with the terminal; SentriPet adds its own
         # Start menu shortcut (needed for its notifications) the first time it runs
@@ -135,7 +135,7 @@ PublisherUrl: https://github.com/daven55663
 PublisherSupportUrl: %(home)s/issues
 PackageName: SentriPet
 PackageUrl: %(home)s
-License: MIT
+License: GPL-3.0-or-later
 LicenseUrl: %(home)s/blob/main/LICENSE
 ShortDescription: %(summary)s
 Description: |-
