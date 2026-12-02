@@ -28,6 +28,7 @@ targets:
     dependencies:
       - package: SentriPetKit
       - target: SentriPetWidget
+      - target: SentriPetNotify
     info:
       path: App/Info.plist
       properties:
@@ -52,6 +53,9 @@ targets:
       path: App/SentriPet.entitlements
       properties:
         com.apple.security.application-groups: [group.io.github.daven55663.sentripet]
+        # Notifications away from home need the push entitlement, which only a paid Apple Developer account can sign;
+        # with one, add this line (or Signing & Capabilities, + Push Notifications) and put the APNs key on the relay:
+        # aps-environment: development
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.daven55663.sentripet
@@ -84,12 +88,41 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: io.github.daven55663.sentripet.widget
+  SentriPetNotify:
+    type: app-extension
+    platform: iOS
+    sources:
+      - path: NotifyExtension
+      - path: Shared/Store.swift
+      - path: Shared/Fmt.swift
+      - path: Shared/Localizable.xcstrings
+    dependencies:
+      - package: SentriPetKit
+    info:
+      path: NotifyExtension/Info.plist
+      properties:
+        CFBundleDisplayName: SentriPet
+        CFBundleShortVersionString: $(MARKETING_VERSION)
+        CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        CFBundleDevelopmentRegion: en
+        CFBundleLocalizations: [en, zh-Hant, zh-Hans, ja, ko]
+        NSExtension:
+          NSExtensionPointIdentifier: com.apple.usernotifications.service
+          NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).NotificationService
+    entitlements:
+      path: NotifyExtension/SentriPetNotify.entitlements
+      properties:
+        com.apple.security.application-groups: [group.io.github.daven55663.sentripet]
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: io.github.daven55663.sentripet.notify
 schemes:
   SentriPet:
     build:
       targets:
         SentriPet: all
         SentriPetWidget: all
+        SentriPetNotify: all
     run:
       config: Debug
     archive:

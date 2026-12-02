@@ -62,8 +62,14 @@ enum Fmt {
         case .unreachable: return L("problem_unreachable")
         case .unauthorized, .unreadable: return L("problem_unauthorized")
         case .notReady: return L("problem_not_ready")
+        case .remoteExpired: return L("problem_remote_expired")
+        case .relayEmpty: return L("problem_relay_empty")
+        case .relayUnreachable: return L("problem_relay_unreachable")
         }
     }
+
+    /// "Wed, Dec 16": the day away from home ends.
+    static func date(_ d: Date) -> String { d.formatted(.dateTime.weekday(.abbreviated).month(.abbreviated).day()) }
 
     static func event(_ e: AgentEvent, name: String) -> String {
         switch e.kind {

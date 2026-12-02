@@ -50,6 +50,9 @@ public enum PhoneCrypto {
         }
     }
 
+    /// What the relay keeps of a token: the SHA-256 of its ASCII text, lowercase hex.
+    public static func tokenHash(_ token: String) -> String { Data(SHA256.hash(data: Data(token.utf8))).hex }
+
     public static func b64url(_ d: Data) -> String {
         d.base64EncodedString()
             .replacingOccurrences(of: "+", with: "-")
@@ -72,6 +75,25 @@ public enum PhoneCrypto {
         var g = SystemRandomNumberGenerator()
         return Data((0..<n).map { _ in UInt8.random(in: 0...255, using: &g) })
     }
+}
+
+/// The four values the relay uses, derived from the remote pass the computer hands over on the same Wi-Fi
+/// (docs/phone-sync.md, "Away from home"). The phone uses the key, the channel and the read token; the write token is
+/// the computer's (here for the test vectors).
+public struct RemoteKeys {
+    public let key: Data
+    public let channel: String
+    public let read: String
+    public let write: String
+
+    public init(pass: Data) {
+        key = PhoneCrypto.hkdf(pass, info: "SentriPet relay v1 key", length: 32)
+        channel = PhoneCrypto.hkdf(pass, info: "SentriPet relay v1 channel", length: 16).hex
+        read = PhoneCrypto.b64url(PhoneCrypto.hkdf(pass, info: "SentriPet relay v1 read", length: 32))
+        write = PhoneCrypto.b64url(PhoneCrypto.hkdf(pass, info: "SentriPet relay v1 write", length: 32))
+    }
+
+    public var readHash: String { PhoneCrypto.tokenHash(read) }
 }
 
 extension Data {

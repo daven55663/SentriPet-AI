@@ -53,6 +53,9 @@ struct UsageView: View {
                         }
                         RecentSection(snapshot: snapshot, now: now)
                     }
+                    if let remote = model.view.remote {
+                        AwaySection(remote: remote, now: now).id("away")
+                    }
                     Section {
                         Button {
                             Task { await model.refresh() }
@@ -74,6 +77,9 @@ struct UsageView: View {
                 .refreshable { await model.refresh() }
                 .onChange(of: model.scrollToDetails) { _, go in
                     if go { withAnimation { proxy.scrollTo("details", anchor: .top) } }
+                }
+                .onChange(of: model.scrollToAway) { _, go in
+                    if go { withAnimation { proxy.scrollTo("away", anchor: .top) } }
                 }
             }
         }
@@ -101,7 +107,8 @@ private struct StatusLine: View {
     var body: some View {
         let computer = L("paired_with", model.view.computer ?? L("your_computer"))
         let updated = model.view.snapshot.map { L("updated", Fmt.ago($0.updatedAt, now: model.now)) } ?? L("no_data_yet")
-        Text(verbatim: computer + " · " + updated)
+        let via = model.view.snapshot != nil && model.view.from == RelayClient.from ? " · " + L("via_relay") : ""
+        Text(verbatim: computer + " · " + updated + via)
             .font(.subheadline)
             .foregroundStyle(.secondary)
     }
@@ -225,6 +232,52 @@ private struct MeterRow: View {
             }
         }
         .padding(.vertical, 2)
+    }
+}
+
+/// Away from home: until when the remote pass works (or that it ended) and the switch for notifications.
+private struct AwaySection: View {
+    @EnvironmentObject private var model: AppModel
+    let remote: RemoteState
+    let now: Date
+
+    var body: some View {
+        let valid = remote.valid(now)
+        Section {
+            VStack(alignment: .leading, spacing: 3) {
+                Text(verbatim: valid ? L("away_until", Fmt.date(remote.expiresAt)) : L("away_expired"))
+                    .foregroundStyle(!valid ? Color.red : remote.endingSoon(now) ? Color.orange : Color.primary)
+                Text(verbatim: L(valid ? "away_renew" : "away_expired_hint"))
+                    .font(.footnote)
+                    .foregroundStyle(.secondary)
+            }
+            .padding(.vertical, 2)
+            Toggle(isOn: Binding(get: { model.notify }, set: { on in Task { await model.setNotify(on) } })) {
+                VStack(alignment: .leading, spacing: 3) {
+                    Text(verbatim: L("notify_title"))
+                    Text(verbatim: L(hint))
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                }
+            }
+            .tint(.green)
+            .padding(.vertical, 2)
+        } header: {
+            Text(verbatim: L("away_title"))
+                .font(.title2.bold())
+                .foregroundStyle(Color.primary)
+                .textCase(nil)
+                .padding(.top, 8)
+                .padding(.bottom, 4)
+        }
+    }
+
+    private var hint: String {
+        let store = RemoteStore()
+        if model.notify && !model.notifyAllowed { return "notify_denied" }
+        if store.pushUnavailable { return "notify_hint_reminder" }
+        if store.pushRefused == remote.relay { return "notify_hint_refused" }
+        return "notify_hint"
     }
 }
 

@@ -11,9 +11,11 @@ public struct Snapshot {
     public let lan: [String]
     public let providers: [Provider]
     public let events: [AgentEvent]
+    /// Only in the snapshot from the same Wi-Fi while "away from home" is on: the remote pass and the relay.
+    public let remote: RemoteInfo?
 
     public init(version: Int = 1, appVersion: String?, language: String?, updatedAt: Date, lan: [String],
-                providers: [Provider], events: [AgentEvent]) {
+                providers: [Provider], events: [AgentEvent], remote: RemoteInfo? = nil) {
         self.version = version
         self.appVersion = appVersion
         self.language = language
@@ -21,6 +23,7 @@ public struct Snapshot {
         self.lan = lan
         self.providers = providers
         self.events = events
+        self.remote = remote
     }
 
     /// Nil when it is not a snapshot this app understands (another format, a newer major version, not JSON).
@@ -34,7 +37,8 @@ public struct Snapshot {
             updatedAt: Json.time(o["updatedAt"]) ?? Date(timeIntervalSince1970: 0),
             lan: Json.strings(o["lan"]),
             providers: Json.objects(o["providers"]).map(Provider.parse),
-            events: Json.objects(o["events"]).compactMap(AgentEvent.parse))
+            events: Json.objects(o["events"]).compactMap(AgentEvent.parse),
+            remote: (o["remote"] as? [String: Any]).flatMap(RemoteInfo.parse))
     }
 
     public static func parse(_ text: String) -> Snapshot? { parse(Data(text.utf8)) }

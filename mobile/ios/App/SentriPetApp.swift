@@ -5,6 +5,7 @@ import WidgetKit
 
 @main
 struct SentriPetApp: App {
+    @UIApplicationDelegateAdaptor(AppDelegate.self) private var delegate
     @StateObject private var model = AppModel()
 
     var body: some Scene {
@@ -17,6 +18,7 @@ struct SentriPetApp: App {
         .backgroundTask(.appRefresh(AppRefresh.id)) {
             AppRefresh.schedule()
             await Sync.refresh(budget: 20)
+            await Notices.update()
         }
     }
 }
@@ -41,6 +43,10 @@ final class AppModel: ObservableObject {
     @Published var now = Date()
     @Published var picking = false
     @Published var scrollToDetails = false
+    @Published var scrollToAway = false
+    /// Away from home: the user wants notifications, and iOS lets the app show them.
+    @Published var notify = RemoteStore().notify
+    @Published var notifyAllowed = true
 
     private var loop: Task<Void, Never>?
 
@@ -56,6 +62,18 @@ final class AppModel: ObservableObject {
         view = SyncState().view()
         now = Date()
         busy = false
+        await Notices.update()
+        notifyAllowed = await Notices.allowed()
+    }
+
+    /// The notifications switch (away from home): asks iOS when it is turned on.
+    func setNotify(_ on: Bool) async {
+        let store = RemoteStore()
+        store.notify = on
+        notify = on
+        if on { _ = await Notices.ask() }
+        notifyAllowed = await Notices.allowed()
+        await Notices.update()
     }
 
     func pair(_ link: String) {
@@ -76,6 +94,9 @@ final class AppModel: ObservableObject {
         if !same {
             SyncState().clear()
             MainChoice.forget()
+            RemoteStore().forgetAll()
+            Notices.forget()
+            notify = false
             chosen = nil
         }
         view = SyncState().view()
@@ -84,6 +105,15 @@ final class AppModel: ObservableObject {
     }
 
     func unpair() {
+        // off the relay's push list first (best effort: the relay forgets it anyway when the pass runs out)
+        let remotes = RemoteStore()
+        if remotes.registered != nil, let remote = remotes.load(), remote.valid(Date()) {
+            let device = remotes.deviceId
+            Task.detached { _ = await RelayClient.unregister(remote, device: device) }
+        }
+        remotes.forgetAll()
+        Notices.forget()
+        notify = false
         PairingStore().clear()
         SyncState().clear()
         MainChoice.forget()

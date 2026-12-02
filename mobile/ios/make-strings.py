@@ -8,7 +8,7 @@ LANGS = {"en": "values", "zh-Hant": "values-b+zh+Hant", "zh-Hans": "values-b+zh+
 RES = "mobile/android/app/src/main/res/{}/strings.xml"
 
 # Android-only texts the iOS app does not use
-SKIP = {"app_name", "add_widget", "scanner_unavailable", "resets_short"}
+SKIP = {"app_name", "add_widget", "scanner_unavailable", "resets_short", "channel_agents", "channel_reminders"}
 
 IOS = {
     "pair_network_note": {
@@ -31,6 +31,22 @@ IOS = {
         "zh-Hans": "无法在这台 iPhone 上保存配对，请再试一次。",
         "ja": "この iPhone にペアリングを保存できませんでした。もう一度お試しください。",
         "ko": "이 iPhone에 페어링을 저장하지 못했어요. 다시 시도해 주세요.",
+    },
+    # the relay's push carries these keys (aps.alert title-loc-key / loc-key): shown as they are when the notification
+    # service extension cannot open the sealed text (the pass ended)
+    "push_title": {
+        "en": "SentriPet",
+        "zh-Hant": "SentriPet",
+        "zh-Hans": "SentriPet",
+        "ja": "SentriPet",
+        "ko": "SentriPet",
+    },
+    "push_fallback": {
+        "en": "An AI on your computer finished or is waiting for you.",
+        "zh-Hant": "電腦上的 AI 做完了，或正在等你回應。",
+        "zh-Hans": "电脑上的 AI 做完了，或正在等你回应。",
+        "ja": "パソコンの AI の作業が終わったか、返事を待っています。",
+        "ko": "컴퓨터의 AI가 작업을 마쳤거나 응답을 기다리고 있어요.",
     },
     "add_widget_hint": {
         "en": "To add the widget, touch and hold the Home Screen, tap Edit, then Add Widget, and choose SentriPet.",

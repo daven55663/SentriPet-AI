@@ -36,6 +36,181 @@
         }
       }
     },
+    "away_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Ended"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限切れ"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료됨"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到期"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "已到期"
+          }
+        }
+      }
+    },
+    "away_expired_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Open SentriPet once while the phone is on the computer's Wi-Fi to turn it back on."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマホをパソコンと同じ Wi-Fi につないで SentriPet を一度開くと、また使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰을 컴퓨터와 같은 Wi-Fi에 연결하고 SentriPet을 한 번 열면 다시 켜져요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会重新启用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手機連上電腦的 Wi-Fi 時打開 SentriPet 一次，就會重新啟用。"
+          }
+        }
+      }
+    },
+    "away_renew": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Renewed for 14 days each time the phone gets the numbers on the computer's Wi-Fi."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンの Wi-Fi で使用量を受け取るたびに 14 日延長されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터의 Wi-Fi에서 사용량을 받을 때마다 14일 연장돼요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机每次在电脑的 Wi-Fi 上取得用量，就会延长 14 天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手機每次在電腦的 Wi-Fi 上取得用量，就會延長 14 天。"
+          }
+        }
+      }
+    },
+    "away_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "外出先でも見る"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "밖에서도 보기"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在外面也能看"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在外面也能看"
+          }
+        }
+      }
+    },
+    "away_until": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Works until %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ まで有効"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@까지 사용 가능"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用到 %1$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "可用到 %1$@"
+          }
+        }
+      }
+    },
     "bad_link": {
       "extractionState": "manual",
       "localizations": {
@@ -701,6 +876,181 @@
         }
       }
     },
+    "notify_denied": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications for SentriPet are off in the phone's settings."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "スマホの設定で SentriPet の通知がオフになっています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "휴대폰 설정에서 SentriPet 알림이 꺼져 있어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手机设置里关闭了 SentriPet 的通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "手機設定裡關掉了 SentriPet 的通知。"
+          }
+        }
+      }
+    },
+    "notify_hint": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "When Claude Code or Codex finishes or waits for you, and two days before away from home ends."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code や Codex の作業が終わったとき、返事を待っているとき、そして期限の 2 日前にお知らせします。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code나 Codex가 작업을 마치거나 응답을 기다릴 때, 그리고 만료 이틀 전에 알려 드려요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code 或 Codex 做完、等你回应时通知，到期前两天也会提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Claude Code 或 Codex 做完、等你回應時通知，到期前兩天也會提醒。"
+          }
+        }
+      }
+    },
+    "notify_hint_refused": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "This relay cannot send notifications to phones; you still get the reminder before away from home ends."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "この中継サーバーはスマホに通知を送れません。期限前のお知らせは届きます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "이 중계 서버는 휴대폰에 알림을 보낼 수 없어요. 만료 전 알림은 받을 수 있어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "这个中继不能发通知到手机；到期前仍会提醒。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "這個中繼不能發通知到手機；到期前仍會提醒。"
+          }
+        }
+      }
+    },
+    "notify_hint_reminder": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Two days before away from home ends. This version cannot receive notifications from the computer."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "期限の 2 日前にお知らせします。このバージョンはパソコンからの通知を受け取れません。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "만료 이틀 전에 알려 드려요. 이 버전은 컴퓨터의 알림을 받을 수 없어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期前两天提醒。这个版本收不到电脑传来的通知。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "到期前兩天提醒。這個版本收不到電腦傳來的通知。"
+          }
+        }
+      }
+    },
+    "notify_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Notifications"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "알림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "通知"
+          }
+        }
+      }
+    },
     "pair_button": {
       "extractionState": "manual",
       "localizations": {
@@ -1156,6 +1506,111 @@
         }
       }
     },
+    "problem_relay_empty": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "The relay has no numbers from the computer yet. Is the computer on, with Away from home turned on?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中継サーバーにパソコンからの使用量がまだありません。パソコンは起動していて、「外出先でも見る」はオンですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중계 서버에 아직 컴퓨터의 사용량이 없어요. 컴퓨터가 켜져 있고 '밖에서도 보기'가 켜져 있나요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中继还没有电脑传来的用量。电脑是否开着，而且打开了“在外面也能看”？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中繼還沒有電腦傳來的用量。電腦是否開著，而且打開了「在外面也能看」？"
+          }
+        }
+      }
+    },
+    "problem_relay_unreachable": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Can't reach the relay. Is the phone online?"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中継サーバーにつながりません。スマホはオンラインですか？"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중계 서버에 연결할 수 없어요. 휴대폰이 인터넷에 연결돼 있나요?"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "连不到中继。手机有网络吗？"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "連不到中繼。手機有網路嗎？"
+          }
+        }
+      }
+    },
+    "problem_remote_expired": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home has ended: open SentriPet once while the phone is on the computer's Wi-Fi to turn it back on."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「外出先でも見る」の期限が切れました。スマホをパソコンと同じ Wi-Fi につないで SentriPet を一度開くと、また使えます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'밖에서도 보기'가 만료됐어요. 휴대폰을 컴퓨터와 같은 Wi-Fi에 연결하고 SentriPet을 한 번 열면 다시 켜져요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“在外面也能看”已到期：手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会重新启用。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「在外面也能看」已到期：手機連上電腦的 Wi-Fi 時打開 SentriPet 一次，就會重新啟用。"
+          }
+        }
+      }
+    },
     "problem_unauthorized": {
       "extractionState": "manual",
       "localizations": {
@@ -1222,6 +1677,146 @@
           "stringUnit": {
             "state": "translated",
             "value": "連不到電腦。手機和電腦是否連同一個 Wi-Fi？電腦上的 SentriPet 是否開著，而且打開了手機同步？"
+          }
+        }
+      }
+    },
+    "push_after": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · after %2$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ かかりました"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · %2$@ 걸림"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 用时 %2$@"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ · 花了 %2$@"
+          }
+        }
+      }
+    },
+    "push_fallback": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "An AI on your computer finished or is waiting for you."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "パソコンの AI の作業が終わったか、返事を待っています。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "컴퓨터의 AI가 작업을 마쳤거나 응답을 기다리고 있어요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "电脑上的 AI 做完了，或正在等你回应。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "電腦上的 AI 做完了，或正在等你回應。"
+          }
+        }
+      }
+    },
+    "push_on": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "On %1$@"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ で"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에서"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %1$@ 上"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "在 %1$@ 上"
+          }
+        }
+      }
+    },
+    "push_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "SentriPet"
           }
         }
       }
@@ -1327,6 +1922,76 @@
           "stringUnit": {
             "state": "translated",
             "value": "更新中…"
+          }
+        }
+      }
+    },
+    "reminder_body": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "It ends %1$@. Open SentriPet once on the computer's Wi-Fi to renew it for 14 days."
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@ に期限が切れます。パソコンの Wi-Fi で SentriPet を一度開くと、14 日延長されます。"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "%1$@에 만료돼요. 컴퓨터의 Wi-Fi에서 SentriPet을 한 번 열면 14일 연장돼요."
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "将于 %1$@ 到期。手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会再延长 14 天。"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "將於 %1$@ 到期。手機連上電腦的 Wi-Fi 時打開 SentriPet 一次，就會再延長 14 天。"
+          }
+        }
+      }
+    },
+    "reminder_title": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "Away from home ends soon"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「外出先でも見る」の期限が近づいています"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "'밖에서도 보기'가 곧 만료돼요"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "“在外面也能看”快到期了"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "「在外面也能看」快到期了"
           }
         }
       }
@@ -1607,6 +2272,41 @@
           "stringUnit": {
             "state": "translated",
             "value": "%1$@ 更新"
+          }
+        }
+      }
+    },
+    "via_relay": {
+      "extractionState": "manual",
+      "localizations": {
+        "en": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "via the relay"
+          }
+        },
+        "ja": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "中継経由"
+          }
+        },
+        "ko": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "중계 경유"
+          }
+        },
+        "zh-Hans": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "经由中继"
+          }
+        },
+        "zh-Hant": {
+          "stringUnit": {
+            "state": "translated",
+            "value": "經由中繼"
           }
         }
       }

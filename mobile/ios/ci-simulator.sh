@@ -2,6 +2,8 @@
 # Runs the debug build on an iPhone simulator against the desktop's real phone server (PhoneSync and PhoneServer with
 # five sample AIs, on 127.0.0.1 — the simulator shares the Mac's network): pairs with the link, checks that the app
 # fetched and saved the snapshot, and takes screenshots in four languages, light and dark, plus every widget size.
+# Then away from home: the desktop also leaves its sealed copy on a relay on this Mac (relay/dev.mjs); once the phone has
+# the remote pass from the "same Wi-Fi", the desktop stops and the app must read the relay's copy instead.
 # CI runs it after the simulator build; on a Mac: build first (see README.md), then `bash mobile/ios/ci-simulator.sh`.
 set -euo pipefail
 cd "$(dirname "$0")/../.."
@@ -12,11 +14,15 @@ GROUP=group.io.github.daven55663.sentripet
 rm -rf "$OUT"
 mkdir -p "$OUT"
 DEMO_OUT=$(mktemp)
+RELAY_OUT=$(mktemp)
 
 dotnet build xplat/SentriPet.Tests/SentriPet.Tests.csproj -c Release -nologo -v q
-dotnet xplat/SentriPet.Tests/bin/Release/net10.0/SentriPet.Tests.dll --phone-demo 47292 1200 127.0.0.1 mix > "$DEMO_OUT" &
+node relay/dev.mjs 8787 > "$RELAY_OUT" 2>&1 &
+RELAY=$!
+dotnet xplat/SentriPet.Tests/bin/Release/net10.0/SentriPet.Tests.dll --phone-demo 47292 1200 127.0.0.1 mix \
+  --relay http://127.0.0.1:8787 > "$DEMO_OUT" &
 DEMO=$!
-trap 'kill $DEMO 2>/dev/null || true; rm -f "$DEMO_OUT"' EXIT
+trap 'kill $DEMO $RELAY 2>/dev/null || true; echo "--- relay"; cat "$RELAY_OUT"; rm -f "$DEMO_OUT" "$RELAY_OUT"' EXIT
 LINK=""
 for _ in $(seq 1 60); do
   LINK=$(head -1 "$DEMO_OUT" 2>/dev/null || true)
@@ -103,5 +109,39 @@ for _ in $(seq 1 40); do
 done
 [ -f "$DATA_DIR/Documents/widgets/done.txt" ] || { echo "The widgets were not drawn"; exit 1; }
 for f in "$DATA_DIR"/Documents/widgets/*.png; do cp "$f" "$OUT/widget-$(basename "$f")"; done
+
+# away from home: the phone has the remote pass (renewed for 14 days); with the desktop gone, the relay's copy
+PLISTS=("$GROUP_DIR/Library/Preferences/$GROUP.plist" "$DATA_DIR/Library/Preferences/$BUNDLE.plist")
+python3 - "${PLISTS[@]}" << 'EOF'
+import datetime, os, plistlib, sys
+for path in sys.argv[1:]:
+    if os.path.isfile(path):
+        p = plistlib.load(open(path, "rb"))
+        if p.get("remote.relay"):
+            left = p["remote.expiresAt"].replace(tzinfo=datetime.timezone.utc) - datetime.datetime.now(datetime.timezone.utc)
+            assert p["remote.relay"] == "http://127.0.0.1:8787", p["remote.relay"]
+            assert 13.9 < left.total_seconds() / 86400 <= 14.01, left
+            print("Remote pass on the phone, %.2f days left" % (left.total_seconds() / 86400))
+            sys.exit(0)
+sys.exit("The phone got no remote pass from the same-Wi-Fi snapshot")
+EOF
+kill $DEMO
+wait $DEMO 2> /dev/null || true
+launch "${ZH[@]}" -scroll-away; sleep 14; shot zh-Hant-6-away
+xcrun simctl ui "$UDID" appearance dark
+launch -AppleLanguages "(en)" -AppleLocale en_US -scroll-away; sleep 12; shot en-away-dark
+xcrun simctl ui "$UDID" appearance light
+python3 - "${PLISTS[@]}" << 'EOF'
+import os, plistlib, sys
+for path in sys.argv[1:]:
+    if os.path.isfile(path):
+        p = plistlib.load(open(path, "rb"))
+        if "sync.from" in p:
+            assert p["sync.from"] == "relay", "the last numbers came from %s, not the relay" % p["sync.from"]
+            assert not p.get("sync.problem"), "the app recorded a problem: %s" % p.get("sync.problem")
+            print("Away from home: the numbers came through the relay")
+            sys.exit(0)
+sys.exit("No sync state found")
+EOF
 
 ls -la "$OUT"

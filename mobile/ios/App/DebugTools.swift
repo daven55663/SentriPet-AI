@@ -3,7 +3,8 @@ import SentriPetKit
 import SwiftUI
 
 /// Launch arguments for trying a debug build on a simulator without touching it (CI takes its screenshots this way):
-/// `-unpair`, `-pair <link>` (and wait for the first numbers), `-show-picker`, `-scroll-details`, `-render-widgets`.
+/// `-unpair`, `-pair <link>` (and wait for the first numbers), `-show-picker`, `-scroll-details`, `-scroll-away`,
+/// `-render-widgets`.
 @MainActor
 enum DebugTools {
     static func run(_ model: AppModel) async {
@@ -20,6 +21,10 @@ enum DebugTools {
         if args.contains("-scroll-details") {
             try? await Task.sleep(nanoseconds: 800_000_000)
             model.scrollToDetails = true
+        }
+        if args.contains("-scroll-away") {
+            try? await Task.sleep(nanoseconds: 3_000_000_000)
+            model.scrollToAway = true
         }
         if args.contains("-render-widgets") { WidgetRender.run() }
     }

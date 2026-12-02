@@ -4,6 +4,8 @@ App/Info.plist
 App/SentriPet.entitlements
 Widget/Info.plist
 Widget/SentriPetWidget.entitlements
+NotifyExtension/Info.plist
+NotifyExtension/SentriPetNotify.entitlements
 # build output
 build/
 SentriPetKit/.build/
