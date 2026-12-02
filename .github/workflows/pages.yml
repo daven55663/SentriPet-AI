@@ -28,6 +28,8 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           SITE: ${{ vars.SITE_URL || 'https://daven55663.github.io/SentriPet-AI/' }}
+          # page views (no cookies, nothing that identifies a visitor): the GoatCounter site code, set as a repository variable
+          GOATCOUNTER: ${{ vars.GOATCOUNTER }}
         run: |
           version=$(gh release view --repo "$GITHUB_REPOSITORY" --json tagName --jq .tagName)
           version=${version#v}
@@ -39,6 +41,10 @@ jobs:
           cp assets/app.png site/img/app.png
           cp assets/app.ico site/favicon.ico
           touch site/.nojekyll
+          if [ -n "$GOATCOUNTER" ]; then
+            snippet="<script data-goatcounter=\"https://${GOATCOUNTER}.goatcounter.com/count\" async src=\"//gc.zgo.at/count.js\"></script>"
+            find site -name '*.html' -print0 | xargs -0 sed -i "s|<!--analytics-->|${snippet}|"
+          fi
           find site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -print0 |
             xargs -0 sed -i "s#__SITE__#${SITE}#g; s#__VERSION__#${version}#g; s#__DATE__#${date}#g"
           if grep -rl --include='*.html' --include='*.xml' --include='*.txt' -E '__(SITE|VERSION|DATE)__' site; then
