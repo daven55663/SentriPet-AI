@@ -705,5 +705,10 @@
   "看不懂這個日期（或已經過了），例如 12/31 或 2026-12-31": "Can't read that date (or it has passed), e.g. 12/31 or 2026-12-31",
   "已登記 {0} 的重置券": "Added a reset credit for {0}",
   "登記一張重置券": "Add a reset credit",
-  "AI 發了重置券、它的資料裡卻看不到時（例如活動或補償），選 AI、填到期日": "When an AI gave you a reset credit its own data doesn't show (a promotion, a make-good), pick the AI and the expiry date"
+  "AI 發了重置券、它的資料裡卻看不到時（例如活動或補償），選 AI、填到期日": "When an AI gave you a reset credit its own data doesn't show (a promotion, a make-good), pick the AI and the expiry date",
+  "用 PayPal 斗內": "Donate with PayPal",
+  "官方網站": "Website",
+  "到 GitHub 按星星": "Star on GitHub",
+  "支持 SentriPet": "Support SentriPet",
+  "SentriPet 免費開源。覺得好用的話，可以到 GitHub 按星星、分享給朋友，或用 PayPal 斗內支持開發（自願贊助，不提供商品或服務）。": "SentriPet is free and open source. If you like it, star it on GitHub, tell a friend, or support its development with a PayPal donation (voluntary; nothing is sold in return)."
 }

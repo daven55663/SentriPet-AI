@@ -7,6 +7,9 @@ namespace SentriPet
     {
         public const string Name = "SentriPet";
         public const string Version = "2.8.0";
+        public const string Website = "https://daven55663.github.io/SentriPet-AI/";
+        public const string Repository = "https://github.com/daven55663/SentriPet-AI";
+        public const string Donate = "https://www.paypal.com/paypalme/OUTIEN";   // a voluntary donation through PayPal
     }
 
     /// <summary>Which operating system we run on.</summary>

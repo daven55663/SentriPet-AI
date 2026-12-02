@@ -5,6 +5,7 @@
 [![CI](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/daven55663/SentriPet-AI)](https://github.com/daven55663/SentriPet-AI/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Donate with PayPal](https://img.shields.io/badge/donate-PayPal-00457C?logo=paypal)](https://www.paypal.com/paypalme/OUTIEN)
 [![Development environment](https://img.shields.io/badge/dev%20environment-Windows%2011%20%C2%B7%20Core%20Ultra%207%20265KF-0078D4)](docs/environment.md)
 
 **A desktop pet that shows how much of your AI plan is left — and nudges you to use it before it resets.**
@@ -507,6 +508,12 @@ The development log (in Chinese) is [docs/DEVLOG.md](docs/DEVLOG.md); the machin
 
 The settings file is `settings.json`, the log `logs/app.log`; `usage.json` when *Write usage.json* is on, `lines.json` for your own lines, `report.json` and `progress.json` for the quota-use report and the growing pets. Weekly pictures
 go to `Pictures/SentriPet`.
+
+## Support SentriPet
+
+SentriPet is free and open source, made by one developer. If it saves you time, you can support its development
+with a donation through [PayPal](https://www.paypal.com/paypalme/OUTIEN) — voluntary, nothing is sold in return. A star on GitHub or telling
+someone who could use it helps too.
 
 ## License
 

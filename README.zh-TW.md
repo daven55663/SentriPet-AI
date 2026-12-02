@@ -5,6 +5,7 @@
 [![CI](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml/badge.svg)](https://github.com/daven55663/SentriPet-AI/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/daven55663/SentriPet-AI)](https://github.com/daven55663/SentriPet-AI/releases/latest)
 [![License: GPL-3.0](https://img.shields.io/badge/license-GPL--3.0-blue.svg)](LICENSE)
+[![Donate with PayPal](https://img.shields.io/badge/donate-PayPal-00457C?logo=paypal)](https://www.paypal.com/paypalme/OUTIEN)
 [![開發環境](https://img.shields.io/badge/%E9%96%8B%E7%99%BC%E7%92%B0%E5%A2%83-Windows%2011%20%C2%B7%20Core%20Ultra%207%20265KF-0078D4)](docs/environment.zh-TW.md)
 
 **SentriPet** 是放在桌面上的 AI 用量監控桌寵。它會自動偵測電腦上的 AI 工具（Claude、Codex、Copilot…），
@@ -495,6 +496,12 @@ xplat/package.sh win-x64                                           打包（osx-
 | 選單捷徑 | 開始選單的 `SentriPet` | — | `~/.local/share/applications/sentripet.desktop` |
 
 設定檔是 `settings.json`，記錄檔是 `logs/app.log`；開啟「輸出 usage.json」時還有 `usage.json`，自訂台詞是 `lines.json`，額度利用率與養成紀錄是 `report.json`、`progress.json`。週報圖存在「圖片／SentriPet」。1.0 版叫「AI 用量桌寵」，資料在 `%APPDATA%\AIUsagePet`；升級時會自動把設定搬過來。
+
+## 支持開發
+
+SentriPet 免費開源，由一個人開發與維護。覺得好用的話，可以透過 [PayPal](https://www.paypal.com/paypalme/OUTIEN) 斗內支持開發；這是自願贊助，
+不提供任何商品或服務。台灣的 PayPal 帳號之間無法互相付款，台灣的朋友也可以在 GitHub 按星星，或把 SentriPet 分享給用得到的人，
+一樣是很大的支持。
 
 ## 授權
 

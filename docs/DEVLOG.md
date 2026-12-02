@@ -517,6 +517,9 @@ xplat/                新的跨平台版（.NET 10）
   - 網站：`site/` 為不需建置工具的靜態網頁，英文首頁、繁中首頁與兩篇額度查詢教學，含標題與描述、canonical、hreflang、Open Graph、
     schema.org（SoftwareApplication、TechArticle）與 sitemap；下載按鈕依瀏覽者的系統指向最新版本的安裝檔。`pages.yml` 在網站變更與每次發佈後部署，
     版本號取自最新的發佈，圖片從 docs/images 與 assets 複製。以本機伺服器預覽，桌面與手機寬度都沒有水平捲動，圖片全部載入。
-  - GitHub：倉庫首頁連結指向網站，主題標籤補到 20 個。斗內按鈕等使用者提供 PayPal 連結後再加。
+  - GitHub：倉庫首頁連結指向網站，主題標籤補到 20 個。
+  - 斗內：使用者提供 PayPal.me 連結後，加入 GitHub 的 Sponsor 按鈕（`.github/FUNDING.yml`）、兩份 README 的徽章與「支持開發」一節、網站首頁的支持區塊與頁尾，
+    以及設定頁「一般」的「支持 SentriPet」（PayPal、官方網站、GitHub）。各處都寫明是自願贊助、不提供商品或服務；台灣的 PayPal 帳號之間無法互相付款，
+    繁中版另外說明台灣使用者可以用按星星與分享支持。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

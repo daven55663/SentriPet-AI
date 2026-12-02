@@ -1120,6 +1120,11 @@ namespace SentriPet
             buttons.Children.Add(Btn(L.T("程式資料夾"), () => Integration.OpenPath(AppPaths.ExeDir)));
             body.Children.Add(new Border { Height = 1, Background = G.B(LineC) });
             body.Children.Add(buttons);
+            var support = new WrapPanel { MaxWidth = 300 };
+            support.Children.Add(Btn(L.T("用 PayPal 斗內"), () => Integration.OpenPath(AppInfo.Donate)));
+            support.Children.Add(Btn(L.T("官方網站"), () => Integration.OpenPath(L.Current == "zh-TW" || L.Current == "zh-CN" ? AppInfo.Website + "zh-TW/" : AppInfo.Website)));
+            support.Children.Add(Btn(L.T("到 GitHub 按星星"), () => Integration.OpenPath(AppInfo.Repository)));
+            Row(body, L.T("支持 SentriPet"), L.T("SentriPet 免費開源。覺得好用的話，可以到 GitHub 按星星、分享給朋友，或用 PayPal 斗內支持開發（自願贊助，不提供商品或服務）。"), support);
             var about = Txt(L.T("資料來源：Claude 讀取桌面版自己記錄的用量，加上 Claude Code 的 token 數推算（重置時間為推算）；Codex 透過官方 codex app-server 即時查詢，並讀取本機對話紀錄；Copilot 讀取 CLI 的額度快取。本程式不讀取、也不傳送任何登入憑證；檢查新版本時只向 GitHub 查詢最新的版本號，不帶任何用量資料。"),
                 11.5, SubC, FontWeight.Normal);
             about.Margin = new Thickness(0, 4, 0, 12);
