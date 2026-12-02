@@ -161,3 +161,41 @@ jobs:
             dist/SentriPet-*.zip
             dist/SentriPet-*.tar.gz
           if-no-files-found: error
+
+  android:
+    name: Android app (unit tests, debug build)
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: mobile/android
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+
+      # caches Gradle and checks the wrapper jar against Gradle's published checksums
+      - uses: gradle/actions/setup-gradle@v6
+
+      - name: Unit tests (the shared phone sync test vectors) and the debug build
+        run: |
+          set +e
+          ./gradlew --no-daemon --console=plain :app:testDebugUnitTest :app:assembleDebug
+          code=$?
+          tests=$(ls app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | wc -l)
+          failed=$(grep -ho 'failures="[0-9]*"' app/build/test-results/testDebugUnitTest/*.xml 2>/dev/null | grep -v '"0"' | wc -l)
+          echo "### Android: Gradle exit $code, $tests test classes, $failed with failures" >> "$GITHUB_STEP_SUMMARY"
+          exit $code
+
+      - name: Upload the debug APK and the test reports
+        if: always()
+        uses: actions/upload-artifact@v7
+        with:
+          name: SentriPet-android-debug
+          path: |
+            mobile/android/app/build/outputs/apk/debug/*.apk
+            mobile/android/app/build/reports/tests/
+          retention-days: 14

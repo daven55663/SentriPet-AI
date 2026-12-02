@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  The computer on the LAN answers plain HTTP (it has no certificate a phone would trust). What it sends is already
+  encrypted end to end with the pairing key (AES-256-GCM, docs/phone-sync.md), so plain HTTP reveals nothing.
+-->
+<network-security-config>
+    <base-config cleartextTrafficPermitted="true" />
+</network-security-config>

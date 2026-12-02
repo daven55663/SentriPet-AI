@@ -559,5 +559,24 @@ xplat/                新的跨平台版（.NET 10）
     `node mobile/shared/check-vectors.mjs`（WebCrypto，與 .NET 無關的另一套實作）結果完全相同，CI 在 Linux 上也跑這個程式。
   - 文件：`docs/phone-sync.md` 與繁中版說明隱私、配對連結、金鑰、訊息格式、區網介面與快照欄位；兩份 README 的設定頁表格與資料來源一節補上手機同步。
   - 驗證：核心測試由 1027 項增加為 1097 項，自我測試由 158 項增加為 163 項，全部通過。mDNS（Bonjour）廣播改到階段二與 Android 的服務探索一起做、一起實測。
+- 2026-12-02：**#49 3.0 階段二：Android App 第一版**（使用者：已安裝 Android Studio，先不連手機，直接用 Android 的建構工具製作）。
+  - 專案在 `mobile/android`，以 Kotlin 與 Jetpack Compose 撰寫，支援 Android 8.0（API 26）以上。建構工具為 Gradle 9.6.0（wrapper 附 SHA-256 校驗）、
+    Android Gradle Plugin 9.5.3、Kotlin 2.4.21 與 Compose BOM 2026.09.00；compileSdk 為 37（本機的 SDK 平台是 Android 17），targetSdk 先維持 36，
+    因為以 37 為目標時連區網需要另外取得「區域網路」執行階段權限，留待實機測試時一併處理。Compose 1.13 需要 SDK 37.1，因此暫用 1.12，不另外下載 SDK 平台。
+  - 格式與加密：`PhoneCrypto` 只用 Java 內建的 javax.crypto 實作 HKDF-SHA256 與 AES-256-GCM，`Pairing` 解析配對連結，`Snapshot` 以 org.json 解析快照。
+    單元測試讀同一份 `mobile/shared/test-vectors.json`，7 項全部通過，C#、Node 與 Kotlin 三套實作的推導值、密文、必須拒絕的訊息與快照解析結果一致。
+    配對金鑰以 Android Keystore 的 AES-GCM 金鑰加密後才存入 SharedPreferences，並關閉備份，因為還原到新手機時 Keystore 不會有這把金鑰。
+  - 畫面：配對頁使用 Google Play 服務的 QR code 掃描器（不需要相機權限），也可以貼上連結；用量頁列出各 AI 的卡片、每個額度的剩餘 %、進度條、重置時間與倒數，
+    重置時間過了就顯示已重置並視為 100%，另有重置券張數與最近的做完、等待紀錄。App 開著時每分鐘向電腦取一次，背景由 WorkManager 在有網路時每 15 分鐘取一次。
+    常見的額度名稱（5 小時、每日、每週、每月）依手機語言顯示，其餘沿用電腦傳來的名稱。
+  - 主畫面小工具以 Glance 實作：小尺寸只顯示剩最少的 AI 與重置時間，較大時每列一個 AI；資料超過 30 分鐘沒有更新時，頁尾改以紅字提醒。
+    用量頁的「加到主畫面」按鈕直接請桌面放置小工具，小工具挑選畫面也有預覽。介面語言與桌面版相同（英文、繁中、簡中、日文、韓文），Android 13 以上可以在系統設定單獨選 App 的語言。
+  - 模擬器實測（Android 17 映像檔，WHPX 加速）：核心測試程式新增 `--phone-demo`，以範例資料執行真正的 `PhoneSync` 與 `PhoneServer`，模擬器經 10.0.2.2 連到電腦。
+    配對、經區網取得並解密快照、用量頁、小工具、連不到電腦時的提示（保留上次的數據）、解除配對、錯誤連結的提示，以及繁中與日文介面都已確認。
+  - 實測時修正的問題：電腦的時鐘比手機快一點時，「更新於」會顯示成未來的時間，改為一分鐘內顯示「剛剛」；小工具的重置時間較長時百分比被截斷，改為先縮短重置時間；
+    換語言或旋轉畫面時，App 會拿啟動時的配對連結重新配對並清掉已存的數據，改由一個只轉交連結的畫面接收配對連結（不留在最近使用清單），同一台電腦再次配對時也保留數據；
+    連結欄位改用網址鍵盤，不自動修正。
+  - CI 新增 Android 工作（Ubuntu、JDK 21、Gradle wrapper）：執行單元測試並建置除錯版 APK，APK 與測試報告保留 14 天。
+  - 尚待實機確認：QR code 掃描、真實的 Wi-Fi 與 Windows 防火牆、背景更新的頻率與耗電；mDNS（NSD）服務探索也留到實機測試時一起做。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

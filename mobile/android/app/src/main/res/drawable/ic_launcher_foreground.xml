@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The jelly pet (the desktop's PetTheme body and face, as on the website), centred in the adaptive icon's safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <group
+        android:scaleX="0.75"
+        android:scaleY="0.75"
+        android:translateX="24"
+        android:translateY="29.25">
+        <path
+            android:fillColor="#45D1A0"
+            android:strokeColor="#2B211E"
+            android:strokeWidth="2.4"
+            android:strokeLineJoin="round"
+            android:pathData="M 14,66 C 4,66 0,58 0,48 C 0,20 18,0 40,0 C 62,0 80,20 80,48 C 80,58 76,66 66,66 Z" />
+        <path
+            android:fillColor="#2B211E"
+            android:pathData="M 22.7,33 a 4.3,5.3 0 1,0 8.6,0 a 4.3,5.3 0 1,0 -8.6,0 Z" />
+        <path
+            android:fillColor="#2B211E"
+            android:pathData="M 48.7,33 a 4.3,5.3 0 1,0 8.6,0 a 4.3,5.3 0 1,0 -8.6,0 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 23.8,30.6 a 1.6,1.7 0 1,0 3.2,0 a 1.6,1.7 0 1,0 -3.2,0 Z" />
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 49.8,30.6 a 1.6,1.7 0 1,0 3.2,0 a 1.6,1.7 0 1,0 -3.2,0 Z" />
+        <path
+            android:strokeColor="#2B211E"
+            android:strokeWidth="1.8"
+            android:strokeLineCap="round"
+            android:pathData="M 35.5,43 Q 40,47.5 44.5,43" />
+    </group>
+</vector>

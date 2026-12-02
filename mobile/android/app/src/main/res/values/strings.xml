@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name" translatable="false">SentriPet</string>
+    <string name="widget_name">AI quota</string>
+    <string name="widget_description">Each AI\'s quota left and when it resets</string>
+    <string name="widget_not_paired">Open SentriPet to pair it with your computer</string>
+    <string name="no_data_yet">No numbers yet</string>
+    <string name="pair_title">Pair with your computer</string>
+    <string name="pair_steps">On your computer, open SentriPet\'s settings, turn on Phone sync in the Phone section and press Show QR code. Then scan it here. The phone must be on the same Wi-Fi as the computer.</string>
+    <string name="scan_qr">Scan QR code</string>
+    <string name="paste_label">Or paste the pairing link</string>
+    <string name="pair_button">Pair</string>
+    <string name="bad_link">That is not a SentriPet pairing link.</string>
+    <string name="scanner_unavailable">The scanner is not available (it needs Google Play services). Paste the link instead.</string>
+    <string name="paired_with">Paired with %1$s</string>
+    <string name="your_computer">your computer</string>
+    <string name="updated">Updated %1$s</string>
+    <string name="refresh">Refresh</string>
+    <string name="refreshing">Refreshing…</string>
+    <string name="unpair">Unpair</string>
+    <string name="problem_no_address">The pairing has no address on the local network: on the computer, turn on \"Directly on the same Wi-Fi\" and scan its QR code again.</string>
+    <string name="problem_unreachable">Can\'t reach the computer. Is the phone on the same Wi-Fi, and is SentriPet running with phone sync on?</string>
+    <string name="problem_unauthorized">The computer has a new key: scan its QR code again.</string>
+    <string name="problem_not_ready">SentriPet on the computer is still starting. Try again in a moment.</string>
+    <string name="left">%1$s left</string>
+    <string name="resets_at">Resets %1$s · in %2$s</string>
+    <string name="resets_short">↻ %1$s</string>
+    <string name="has_reset">Reset — full again</string>
+    <string name="no_limit">No limit</string>
+    <string name="no_data">No data</string>
+    <string name="duration_m">%1$dm</string>
+    <string name="duration_hm">%1$dh %2$dm</string>
+    <string name="duration_dh">%1$dd %2$dh</string>
+    <string name="recent">Recently</string>
+    <string name="event_done">%1$s finished</string>
+    <string name="event_waiting">%1$s is waiting for you</string>
+    <string name="event_permission">%1$s needs your permission</string>
+    <string name="credits">%1$d reset credits</string>
+    <string name="updated_at">Updated %1$s</string>
+    <string name="data_from">Numbers from %1$s</string>
+    <string name="just_now">just now</string>
+    <string name="window_5h">5 hours</string>
+    <string name="window_day">Daily</string>
+    <string name="window_week">Weekly</string>
+    <string name="window_month">Monthly</string>
+    <string name="add_widget">Add widget</string>
+</resources>

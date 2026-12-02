@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">AI 사용량</string>
+    <string name="widget_description">각 AI의 남은 사용량과 초기화 시간</string>
+    <string name="widget_not_paired">SentriPet을 열어 컴퓨터와 페어링하세요</string>
+    <string name="no_data_yet">아직 데이터가 없어요</string>
+    <string name="pair_title">컴퓨터와 페어링</string>
+    <string name="pair_steps">컴퓨터에서 SentriPet 설정을 열고 \'휴대폰\' 항목의 \'휴대폰 동기화\'를 켠 뒤 \'QR 코드 보기\'를 누르고 여기서 스캔하세요. 휴대폰은 컴퓨터와 같은 Wi-Fi에 연결되어 있어야 해요.</string>
+    <string name="scan_qr">QR 코드 스캔</string>
+    <string name="paste_label">또는 페어링 링크 붙여넣기</string>
+    <string name="pair_button">페어링</string>
+    <string name="bad_link">SentriPet 페어링 링크가 아니에요.</string>
+    <string name="scanner_unavailable">스캐너를 쓸 수 없어요(Google Play 서비스 필요). 링크를 붙여넣어 주세요.</string>
+    <string name="paired_with">%1$s와(과) 페어링됨</string>
+    <string name="your_computer">내 컴퓨터</string>
+    <string name="updated">%1$s 업데이트</string>
+    <string name="refresh">새로고침</string>
+    <string name="refreshing">새로고침 중…</string>
+    <string name="unpair">페어링 해제</string>
+    <string name="problem_no_address">페어링 정보에 로컬 네트워크 주소가 없어요. 컴퓨터에서 \'같은 Wi-Fi에서는 바로 전송\'을 켜고 QR 코드를 다시 스캔하세요.</string>
+    <string name="problem_unreachable">컴퓨터에 연결할 수 없어요. 휴대폰이 같은 Wi-Fi에 있나요? 컴퓨터에서 SentriPet이 실행 중이고 휴대폰 동기화가 켜져 있나요?</string>
+    <string name="problem_unauthorized">컴퓨터의 키가 바뀌었어요. QR 코드를 다시 스캔하세요.</string>
+    <string name="problem_not_ready">컴퓨터의 SentriPet이 아직 시작 중이에요. 잠시 후 다시 시도하세요.</string>
+    <string name="left">%1$s 남음</string>
+    <string name="resets_at">%1$s 초기화 · %2$s 남음</string>
+    <string name="resets_short">↻ %1$s</string>
+    <string name="has_reset">초기화됨</string>
+    <string name="no_limit">제한 없음</string>
+    <string name="no_data">데이터 없음</string>
+    <string name="duration_m">%1$d분</string>
+    <string name="duration_hm">%1$d시간 %2$d분</string>
+    <string name="duration_dh">%1$d일 %2$d시간</string>
+    <string name="recent">최근</string>
+    <string name="event_done">%1$s 작업 완료</string>
+    <string name="event_waiting">%1$s이(가) 답을 기다려요</string>
+    <string name="event_permission">%1$s이(가) 허락을 기다려요</string>
+    <string name="credits">초기화권 %1$d장</string>
+    <string name="updated_at">%1$s 업데이트</string>
+    <string name="data_from">%1$s 데이터</string>
+    <string name="just_now">방금</string>
+    <string name="window_5h">5시간</string>
+    <string name="window_day">매일</string>
+    <string name="window_week">매주</string>
+    <string name="window_month">매월</string>
+    <string name="add_widget">홈 화면에 추가</string>
+</resources>

@@ -5,7 +5,7 @@
 SentriPet 是在這台電腦上開發與測試的。README 與版本說明裡的 CPU 數字（例如 [#8](https://github.com/daven55663/SentriPet-AI/issues/8) 的量測）
 都是在這裡用 `SentriPet --dev --perf-test` 量的；較慢的 CPU 數字會高一些，但版本之間的差異相近。
 
-最後更新：2026-12-02（SentriPet 2.8.0）
+最後更新：2026-12-02（SentriPet 2.8.0；3.0 手機 App 開發中）
 
 ## 硬體
 
@@ -25,14 +25,15 @@ SentriPet 是在這台電腦上開發與測試的。README 與版本說明裡的
 | 介面框架 | Avalonia 12.1.3（Skia、HarfBuzz、Fluent 主題） |
 | 工具 | Git 2.55、GitHub CLI 2.101、Python 3.12（翻譯腳本） |
 | AI 工具（也是 SentriPet 讀取用量的來源） | Claude 桌面版 6.28899.6.0（Claude Code 2.1.333）、Codex 26.1120（執行環境 26.1130、codex CLI 0.167）、agy 1.5.21 |
+| Android App（3.0，開發中） | Android Studio 2026.2.2（JetBrains Runtime 25.0.4）、Gradle 9.6.0、Android Gradle Plugin 9.5.3、Kotlin 2.4.21、Jetpack Compose 1.12、Glance 1.2；在 Android Emulator 37.3 的 Android 17（API 37）映像檔上試用 |
 | 開發方式 | 使用 Claude Code（Claude Opus 5.5）開發 |
 
 ## 自動測試
 
 | | |
 |---|---|
-| 這台電腦 | 核心測試（1026 項）、桌寵自我測試（158 項）、實機煙霧測試——每次推送前都跑 |
-| GitHub Actions | 在 Windows Server 2025、macOS 26（Apple 晶片）、Ubuntu 24.04（虛擬螢幕）上跑同樣的測試並打包四個安裝檔；發佈前每個安裝檔都先跑自我測試，發佈後再用 Scoop、Homebrew、winget 實際安裝測一次 |
+| 這台電腦 | 核心測試（1097 項）、桌寵自我測試（163 項）、實機煙霧測試——每次推送前都跑；Android App 另跑單元測試，並在模擬器上連桌面版的手機服務實測 |
+| GitHub Actions | 在 Windows Server 2025、macOS 26（Apple 晶片）、Ubuntu 24.04（虛擬螢幕）上跑同樣的測試並打包四個安裝檔，也跑 Android App 的單元測試並在 Ubuntu 上建置除錯版；發佈前每個安裝檔都先跑自我測試，發佈後再用 Scoop、Homebrew、winget 實際安裝測一次 |
 
 macOS 與 Linux 版通過了這些自動測試，但還沒有在實體 Mac 或 Linux 電腦上長時間使用；
 遇到問題歡迎[開 issue](https://github.com/daven55663/SentriPet-AI/issues/new)。

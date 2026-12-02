@@ -6,7 +6,7 @@ The machine SentriPet is developed and tested on. The CPU figures in the README 
 the ones in [#8](https://github.com/daven55663/SentriPet-AI/issues/8)) were measured here with `SentriPet --dev --perf-test`;
 on a slower CPU the numbers are higher, the differences between versions similar.
 
-Last updated: 2026-12-02 (SentriPet 2.8.0)
+Last updated: 2026-12-02 (SentriPet 2.8.0; the 3.0 phone app in development)
 
 ## Hardware
 
@@ -26,14 +26,15 @@ Last updated: 2026-12-02 (SentriPet 2.8.0)
 | UI framework | Avalonia 12.1.3 (Skia, HarfBuzz; Fluent theme) |
 | Tools | Git 2.55, GitHub CLI 2.101, Python 3.12 (translation scripts) |
 | AI tools (also the usage sources SentriPet reads) | Claude desktop app 6.28899.6.0 (Claude Code 2.1.333), Codex 26.1120 (runtime 26.1130, codex CLI 0.167), agy 1.5.21 |
+| Android app (3.0, in development) | Android Studio 2026.2.2 (JetBrains Runtime 25.0.4), Gradle 9.6.0, Android Gradle Plugin 9.5.3, Kotlin 2.4.21, Jetpack Compose 1.12, Glance 1.2; tried on the Android Emulator 37.3 with an Android 17 (API 37) image |
 | Development | With Claude Code (Claude Opus 5.5) |
 
 ## Automated tests
 
 | | |
 |---|---|
-| This machine | Core checks (1026), the app's self-test (158), a smoke test of the real app — before every push |
-| GitHub Actions | The same on Windows Server 2025, macOS 26 (Apple silicon) and Ubuntu 24.04 (a virtual display), plus the four packages; each package runs its own self-test before a release is published, and SentriPet is installed through Scoop, Homebrew and winget and tested again |
+| This machine | Core checks (1097), the app's self-test (163), a smoke test of the real app — before every push; for the Android app its unit tests and a run on the emulator against the desktop's phone server |
+| GitHub Actions | The same on Windows Server 2025, macOS 26 (Apple silicon) and Ubuntu 24.04 (a virtual display), plus the four packages and the Android app (its unit tests and a debug build on Ubuntu); each package runs its own self-test before a release is published, and SentriPet is installed through Scoop, Homebrew and winget and tested again |
 
 The macOS and Linux versions pass these automated tests but have not been used for long on real Macs or Linux PCs yet —
 please [open an issue](https://github.com/daven55663/SentriPet-AI/issues/new) if something looks wrong there.

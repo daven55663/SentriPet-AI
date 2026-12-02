@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="widget_name">AI 額度</string>
+    <string name="widget_description">各 AI 剩下的額度與重置時間</string>
+    <string name="widget_not_paired">打開 SentriPet 與電腦配對</string>
+    <string name="no_data_yet">還沒有資料</string>
+    <string name="pair_title">與電腦配對</string>
+    <string name="pair_steps">在電腦上打開 SentriPet 的設定頁，在「手機」區塊打開「手機同步」，再按「顯示 QR code」，然後在這裡掃描。手機要和電腦連同一個 Wi-Fi。</string>
+    <string name="scan_qr">掃描 QR code</string>
+    <string name="paste_label">或貼上配對連結</string>
+    <string name="pair_button">配對</string>
+    <string name="bad_link">這不是 SentriPet 的配對連結。</string>
+    <string name="scanner_unavailable">無法使用掃描器（需要 Google Play 服務），請改貼上連結。</string>
+    <string name="paired_with">已與 %1$s 配對</string>
+    <string name="your_computer">你的電腦</string>
+    <string name="updated">%1$s更新</string>
+    <string name="refresh">重新整理</string>
+    <string name="refreshing">更新中…</string>
+    <string name="unpair">解除配對</string>
+    <string name="problem_no_address">配對資料裡沒有區網位址：請在電腦上打開「同一個 Wi-Fi 時直接傳」，再掃一次 QR code。</string>
+    <string name="problem_unreachable">連不到電腦。手機和電腦是否連同一個 Wi-Fi？電腦上的 SentriPet 是否開著，而且打開了手機同步？</string>
+    <string name="problem_unauthorized">電腦換了新的金鑰：請重新掃描它的 QR code。</string>
+    <string name="problem_not_ready">電腦上的 SentriPet 還在啟動，請稍後再試。</string>
+    <string name="left">剩 %1$s</string>
+    <string name="resets_at">%1$s 重置 · 還有 %2$s</string>
+    <string name="resets_short">↻ %1$s</string>
+    <string name="has_reset">已重置</string>
+    <string name="no_limit">無上限</string>
+    <string name="no_data">沒有資料</string>
+    <string name="duration_m">%1$d 分</string>
+    <string name="duration_hm">%1$d 小時 %2$d 分</string>
+    <string name="duration_dh">%1$d 天 %2$d 小時</string>
+    <string name="recent">最近</string>
+    <string name="event_done">%1$s 做完了</string>
+    <string name="event_waiting">%1$s 在等你回覆</string>
+    <string name="event_permission">%1$s 在等你允許</string>
+    <string name="credits">重置券 %1$d 張</string>
+    <string name="updated_at">%1$s 更新</string>
+    <string name="data_from">%1$s的資料</string>
+    <string name="just_now">剛剛</string>
+    <string name="window_5h">5 小時</string>
+    <string name="window_day">每日</string>
+    <string name="window_week">每週</string>
+    <string name="window_month">每月</string>
+    <string name="add_widget">加到主畫面</string>
+</resources>

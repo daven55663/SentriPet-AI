@@ -17,6 +17,10 @@ namespace SentriPet
             // the Codex tests start this program again as a stand-in for "codex app-server"
             if (args.Length > 0 && args[0] == "--fake-codex-app-server")
                 return FakeCodexServer.Run(args.Length > 1 ? args[1] : null, Array.IndexOf(args, "--unit-params") > 1);
+            // --phone-demo PORT SECONDS [HOST]: the desktop's real phone server, on this computer only, with the sample numbers —
+            // for trying the phone apps in an emulator (Android reaches this computer as 10.0.2.2) without a firewall prompt
+            if (args.Length > 0 && args[0] == "--phone-demo")
+                return PhoneDemo.Run(args);
 
             AppPaths.UseDevProfile();
             var t = new TestKit();
@@ -44,6 +48,37 @@ namespace SentriPet
                         Console.WriteLine(line.TrimEnd('\r'));
             }
             return t.Failed;
+        }
+    }
+
+    static class PhoneDemo
+    {
+        public static int Run(string[] args)
+        {
+            int port = args.Length > 1 ? int.Parse(args[1]) : PhoneServer.DefaultPort;
+            int seconds = args.Length > 2 ? int.Parse(args[2]) : 600;
+            string host = args.Length > 3 ? args[3] : "10.0.2.2";
+            string file = Path.Combine(Path.GetTempPath(), "SentriPet-phone-demo.json");
+            var sync = new PhoneSync(file, System.Net.IPAddress.Loopback);
+            sync.Apply(true, true, port, DateTime.UtcNow);
+            if (!sync.ServerRunning) { Console.Error.WriteLine("port " + port + " is taken"); return 1; }
+            var lan = new System.Collections.Generic.List<string> { host + ":" + port };
+            Console.OutputEncoding = Encoding.UTF8;
+            Console.WriteLine(PhonePairing.Link(sync.Pairing.Secret, "SentriPet demo", lan));
+            Console.Out.Flush();
+            var end = DateTime.UtcNow.AddSeconds(seconds);
+            while (DateTime.UtcNow < end)
+            {
+                // the sample numbers, with reset times moving along with the clock
+                var now = DateTime.UtcNow;
+                var views = MockData.A();
+                var events = new System.Collections.Generic.List<AgentEvent> { new AgentEvent { Source = "claude", Kind = AgentEvent.Done, At = now.AddMinutes(-3), Seconds = 184 } };
+                sync.Update(views, events, lan, now);
+                System.Threading.Thread.Sleep(1000);
+            }
+            Console.WriteLine("served " + sync.Served + " snapshot(s)");
+            sync.Dispose();
+            return 0;
         }
     }
 }
