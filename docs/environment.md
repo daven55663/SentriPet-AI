@@ -6,7 +6,7 @@ The machine SentriPet is developed and tested on. The CPU figures in the README 
 the ones in [#8](https://github.com/daven55663/SentriPet-AI/issues/8)) were measured here with `SentriPet --dev --perf-test`;
 on a slower CPU the numbers are higher, the differences between versions similar.
 
-Last updated: 2026-11-11 (SentriPet 2.7.1)
+Last updated: 2026-12-02 (SentriPet 2.8.0)
 
 ## Hardware
 
@@ -21,18 +21,18 @@ Last updated: 2026-11-11 (SentriPet 2.7.1)
 
 | | |
 |---|---|
-| Operating system | Windows 11 Pro 25H2 (build 26200.9711) |
+| Operating system | Windows 11 Pro 25H2 (build 26300.9974) |
 | .NET | SDK 10.0.401 (runtime 10.0.12) |
 | UI framework | Avalonia 12.1.3 (Skia, HarfBuzz; Fluent theme) |
 | Tools | Git 2.55, GitHub CLI 2.101, Python 3.12 (translation scripts) |
-| AI tools (also the usage sources SentriPet reads) | Claude desktop app 5.1231.2.0 (Claude Code 2.1.322), Codex 26.1106 |
+| AI tools (also the usage sources SentriPet reads) | Claude desktop app 6.28899.6.0 (Claude Code 2.1.333), Codex 26.1120 (runtime 26.1130, codex CLI 0.167), agy 1.5.21 |
 | Development | With Claude Code (Claude Opus 5.5) |
 
 ## Automated tests
 
 | | |
 |---|---|
-| This machine | Core checks (866), the app's self-test (158), a smoke test of the real app — before every push |
+| This machine | Core checks (1026), the app's self-test (158), a smoke test of the real app — before every push |
 | GitHub Actions | The same on Windows Server 2025, macOS 26 (Apple silicon) and Ubuntu 24.04 (a virtual display), plus the four packages; each package runs its own self-test before a release is published, and SentriPet is installed through Scoop, Homebrew and winget and tested again |
 
 The macOS and Linux versions pass these automated tests but have not been used for long on real Macs or Linux PCs yet —
