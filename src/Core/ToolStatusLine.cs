@@ -76,7 +76,7 @@ namespace SentriPet
         internal static string OwnLine(Data d)
         {
             if (d == null || d.Buckets.Count == 0) return AppInfo.Name;
-            return AppInfo.Name + " · " + string.Join(" · ", d.Buckets.Take(2).Select(b => b.Label + " " + Fmt.Pct(b.Remaining)));
+            return AppInfo.Name + " · " + string.Join(" · ", d.Buckets.Take(2).Select(b => Describe(b.Key, b.Label) + " " + Fmt.Pct(b.Remaining)));
         }
 
         /// <summary>The user's own status line, run like the tool runs commands (cmd.exe on Windows, sh elsewhere).</summary>
@@ -113,7 +113,11 @@ namespace SentriPet
         static readonly string[] ResetKeys = { "reset_time", "resetTime", "resets_at", "resetsAt", "reset_at", "resetAt", "quota_reset_time" };
         static readonly string[] ResetInKeys = { "reset_in_seconds", "resetInSeconds", "resets_in_seconds" };
         static readonly string[] LabelKeys = { "label", "display_name", "displayName", "model_display_name", "name", "model_name", "model", "bucket", "bucket_id", "id" };
-        static readonly string[] PlanKeys = { "plan", "plan_name", "tier", "subscription" };
+        static readonly string[] PlanKeys = { "plan_tier", "plan", "plan_name", "tier", "subscription" };
+        static readonly Dictionary<string, int> WindowWords = new Dictionary<string, int>
+        {
+            { "5h", 300 }, { "5hr", 300 }, { "daily", 1440 }, { "day", 1440 }, { "weekly", 10080 }, { "week", 10080 }, { "monthly", 43200 }, { "month", 43200 },
+        };
 
         /// <summary>Quota buckets anywhere in the input: objects with a remaining share (or a used percentage under a quota-like key).</summary>
         internal static Data Extract(object root, DateTime nowUtc)
@@ -122,8 +126,11 @@ namespace SentriPet
             var shape = new SortedSet<string>(StringComparer.Ordinal);
             Walk(root, "", null, d, shape, nowUtc, 0);
             d.Shape = shape.Take(300).ToList();
-            // one per name, the lowest first
-            d.Buckets = d.Buckets.GroupBy(b => b.Key).Select(g => g.OrderBy(b => b.Remaining).First()).OrderBy(b => b.Remaining).Take(6).ToList();
+            // one per name, in a fixed order (tools may send them in any order; the big number must stay on the same quota):
+            // the tool's own models first, third-party ones last, then by name, the shorter window first
+            d.Buckets = d.Buckets.GroupBy(b => b.Key).Select(g => g.OrderBy(b => b.Remaining).First())
+                .OrderBy(b => ThirdParty(b.Key) ? 1 : 0).ThenBy(b => Group(b.Key), StringComparer.Ordinal)
+                .ThenBy(b => b.WindowMinutes > 0 ? b.WindowMinutes : int.MaxValue).ThenBy(b => b.Key, StringComparer.Ordinal).Take(6).ToList();
             var top = Json.Obj(root);
             if (top != null) foreach (var k in PlanKeys) { var p = Json.Str(Json.Get(top, k)); if (!string.IsNullOrEmpty(p) && p.Length <= 30) { d.Plan = p; break; } }
             return d;
@@ -182,13 +189,11 @@ namespace SentriPet
             if (!remaining.HasValue) return null;
             var b = new Bucket { Remaining = Math.Max(0, Math.Min(100, remaining.Value)) };
             b.ResetsAt = Json.Date(First(o, ResetKeys));
+            if (b.ResetsAt.HasValue && b.ResetsAt.Value.Year < 2001) b.ResetsAt = null;   // 1970: the window has not started (unused)
             var resetIn = Json.Num(First(o, ResetInKeys));
-            if (!b.ResetsAt.HasValue && resetIn.HasValue && resetIn.Value >= 0) b.ResetsAt = now.AddSeconds(resetIn.Value);
+            if (!b.ResetsAt.HasValue && resetIn.HasValue && resetIn.Value > 0) b.ResetsAt = now.AddSeconds(resetIn.Value);
             var window = Json.Num(First(o, new[] { "window_minutes", "windowMinutes" }));
             var windowSec = Json.Num(First(o, new[] { "window_seconds", "windowSeconds" }));
-            if (window.HasValue) b.WindowMinutes = (int)window.Value;
-            else if (windowSec.HasValue) b.WindowMinutes = (int)(windowSec.Value / 60);
-            else if (b.ResetsAt.HasValue) b.WindowMinutes = GuessWindow(b.ResetsAt.Value - now);
             string label = null;
             foreach (var k in LabelKeys) { var s = Json.Str(Json.Get(o, k)); if (!string.IsNullOrWhiteSpace(s) && s.Length <= 60) { label = s.Trim(); break; } }
             if (label == null && parentKey != null && !Regex.IsMatch(parentKey, @"^\d+$")) label = parentKey;
@@ -196,7 +201,54 @@ namespace SentriPet
             b.Key = Regex.Replace(label.ToLowerInvariant(), "[^a-z0-9]+", "-").Trim('-');
             if (b.Key.Length == 0) b.Key = "quota";
             b.Label = Pretty(label);
+            if (window.HasValue) b.WindowMinutes = (int)window.Value;
+            else if (windowSec.HasValue) b.WindowMinutes = (int)(windowSec.Value / 60);
+            else if (WindowFromName(b.Key) > 0) b.WindowMinutes = WindowFromName(b.Key);
+            else if (b.ResetsAt.HasValue && b.ResetsAt.Value > now) b.WindowMinutes = GuessWindow(b.ResetsAt.Value - now);
             return b;
+        }
+
+        static bool ThirdParty(string key) { var w = (key ?? "").Split('-'); return w.Contains("3p") || w.Contains("thirdparty") || w.Contains("third"); }
+
+        /// <summary>The name without its window words: "gemini-5h" → "gemini".</summary>
+        static string Group(string key) { return string.Join("-", (key ?? "").Split('-').Where(w => !WindowWords.ContainsKey(w))); }
+
+        /// <summary>"gemini-5h" → 300, "3p-weekly" → 10080; 0 when the name says nothing about the window.</summary>
+        internal static int WindowFromName(string key)
+        {
+            foreach (var w in (key ?? "").ToLowerInvariant().Split('-', '_', ' '))
+            {
+                int m;
+                if (WindowWords.TryGetValue(w, out m)) return m;
+            }
+            return 0;
+        }
+
+        /// <summary>
+        /// A bucket's name in the language in use: "gemini-5h" → "Gemini 5 小時", "3p-weekly" → "第三方模型 每週"; names
+        /// without a window word stay as the tool wrote them.
+        /// </summary>
+        internal static string Describe(string key, string label)
+        {
+            var words = (key ?? "").Split('-');
+            int window = WindowFromName(key);
+            if (window == 0) return label ?? key;
+            var parts = new List<string>();
+            foreach (var w in words)
+            {
+                if (WindowWords.ContainsKey(w)) continue;
+                parts.Add(w == "3p" ? L.T("第三方模型") : w.Length > 0 ? char.ToUpperInvariant(w[0]) + w.Substring(1) : w);
+            }
+            parts.Add(window == 300 ? L.T("5 小時") : window == 1440 ? L.T("每日") : window == 10080 ? L.T("每週") : L.T("每月"));
+            return L.Finish(string.Join(" ", parts.Where(x => x.Length > 0)));
+        }
+
+        /// <summary>A short name for small plates: "G5h", "G週", "3P5h".</summary>
+        internal static string ShortFor(string key, int windowMinutes)
+        {
+            var words = (key ?? "").Split('-').Where(w => w.Length > 0 && !WindowWords.ContainsKey(w)).ToList();
+            string prefix = words.Count == 0 ? "" : words[0] == "3p" ? "3P" : char.ToUpperInvariant(words[0][0]).ToString();
+            return L.Finish(prefix + Fmt.WindowShort(windowMinutes));
         }
 
         /// <summary>The window a reset this far away most likely belongs to: 5 hours, a day, a week or a month.</summary>

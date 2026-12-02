@@ -58,8 +58,8 @@ namespace SentriPet
                 var m = new Meter
                 {
                     Key = x.Key,
-                    Label = x.Label,
-                    ShortLabel = Short(x.Label),
+                    Label = ToolStatusLine.Describe(x.Key, x.Label),
+                    ShortLabel = ToolStatusLine.WindowFromName(x.Key) > 0 ? ToolStatusLine.ShortFor(x.Key, x.WindowMinutes) : Short(x.Label),
                     Used = 100 - x.Remaining,
                     ResetsAt = x.ResetsAt,
                     WindowMinutes = x.WindowMinutes,

@@ -15,6 +15,13 @@ namespace SentriPet
                               "\"quota\":{\"buckets\":[{\"label\":\"Gemini Pro\",\"remaining_fraction\":0.8,\"reset_time\":\"2026-12-02T15:00:00Z\"}," +
                               "{\"model\":\"claude_opus\",\"remaining_fraction\":0.25,\"reset_in_seconds\":3600},{\"label\":\"Weekly\",\"used_percentage\":30,\"reset_in_seconds\":432000}]}}";
 
+        // the shape agy 2026-12 really sends (values made up): quota buckets by name, an unused one with a 1970 reset
+        const string Real = "{\"plan_tier\":\"pro\",\"email\":\"someone@example.com\",\"cwd\":\"D:/x\",\"context_window\":{\"used_percentage\":3,\"remaining_percentage\":97}," +
+                            "\"quota\":{\"gemini-5h\":{\"remaining_fraction\":0.9799,\"reset_in_seconds\":15300,\"reset_time\":\"2026-12-02T08:22:01Z\"}," +
+                            "\"gemini-weekly\":{\"remaining_fraction\":0.98,\"reset_in_seconds\":602100,\"reset_time\":\"2026-12-09T03:22:01Z\"}," +
+                            "\"3p-5h\":{\"remaining_fraction\":1,\"reset_in_seconds\":0,\"reset_time\":\"1970-01-01T00:00:00Z\"}," +
+                            "\"3p-weekly\":{\"remaining_fraction\":1,\"reset_in_seconds\":0,\"reset_time\":\"1970-01-01T00:00:00Z\"}}}";
+
         public static void Run(TestKit t)
         {
             t.Section("認得的 AI 清單（資料、可從 GitHub 更新，#42）");
@@ -95,8 +102,9 @@ namespace SentriPet
                 var now = new DateTime(2026, 12, 2, 12, 0, 0, DateTimeKind.Utc);
                 var d = ToolStatusLine.Extract(Json.Parse(Sample), now);
                 t.Equal("找到三個額度（不含上下文視窗）", 3, d.Buckets.Count);
-                var opus = d.Buckets.First();
-                t.Check("剩最少的排第一：用模型名稱當名字、重置時間 = 現在 + reset_in_seconds", opus.Label == "Claude Opus" && Math.Abs(opus.Remaining - 25) < 0.01 && opus.ResetsAt == now.AddHours(1) && opus.WindowMinutes == 300,
+                t.Equal("固定的順序：依名稱、短的視窗在前（大數字不會跳來跳去）", "weekly,claude-opus,gemini-pro", string.Join(",", d.Buckets.Select(b => b.Key)));
+                var opus = d.Buckets.First(b => b.Key == "claude-opus");
+                t.Check("用模型名稱當名字、重置時間 = 現在 + reset_in_seconds", opus.Label == "Claude Opus" && Math.Abs(opus.Remaining - 25) < 0.01 && opus.ResetsAt == now.AddHours(1) && opus.WindowMinutes == 300,
                         opus.Label + " " + opus.Remaining + " " + opus.ResetsAt);
                 var pro = d.Buckets.First(b => b.Key == "gemini-pro");
                 t.Check("remaining_fraction 0.8 = 剩 80%，reset_time 直接用", Math.Abs(pro.Remaining - 80) < 0.01 && pro.ResetsAt == new DateTime(2026, 12, 2, 15, 0, 0, DateTimeKind.Utc));
@@ -107,6 +115,21 @@ namespace SentriPet
                 t.Equal("沒有額度的狀態資料：沒有額度", 0, ToolStatusLine.Extract(Json.Parse("{\"context_window\":{\"used_percentage\":10},\"model\":{\"id\":\"x\"}}"), now).Buckets.Count);
                 t.Equal("視窗長度：一天內重置猜成每日額度", 1440, ToolStatusLine.GuessWindow(TimeSpan.FromHours(20)));
                 t.Equal("簡稱：Gemini 4 Pro → G4", "G4", StatusLineProvider.Short("Gemini 4 Pro"));
+
+                // agy's real format
+                var real = ToolStatusLine.Extract(Json.Parse(Real), now);
+                t.Equal("agy 實際的格式：四個額度，Gemini 在前、第三方模型在後，短的視窗在前", "gemini-5h,gemini-weekly,3p-5h,3p-weekly", string.Join(",", real.Buckets.Select(b => b.Key)));
+                var again = ToolStatusLine.Extract(Json.Parse("{\"quota\":{\"3p-weekly\":{\"remaining_fraction\":1},\"gemini-weekly\":{\"remaining_fraction\":0.5},\"3p-5h\":{\"remaining_fraction\":1},\"gemini-5h\":{\"remaining_fraction\":0.4}}}"), now);
+                t.Equal("agy 每次送來的順序不同：排出來一樣", "gemini-5h,gemini-weekly,3p-5h,3p-weekly", string.Join(",", again.Buckets.Select(b => b.Key)));
+                t.Check("Gemini 5 小時：剩 98%，重置時間照 agy", Math.Abs(real.Buckets[0].Remaining - 97.99) < 0.01 && real.Buckets[0].ResetsAt == new DateTime(2026, 12, 2, 8, 22, 1, DateTimeKind.Utc) && real.Buckets[0].WindowMinutes == 300);
+                var unused = real.Buckets.First(b => b.Key == "3p-weekly");
+                t.Check("還沒開始的額度（重置時間 1970）：沒有重置時間，視窗長度從名稱看出是每週", unused.ResetsAt == null && unused.WindowMinutes == 10080 && unused.Remaining == 100);
+                t.Equal("方案", "pro", real.Plan);
+                t.Equal("名稱照介面語言：gemini-5h", "Gemini 5 小時", ToolStatusLine.Describe("gemini-5h", "Gemini 5h"));
+                t.Equal("名稱照介面語言：3p-weekly", "第三方模型 每週", ToolStatusLine.Describe("3p-weekly", "3p Weekly"));
+                t.Equal("沒有視窗字樣的名稱照原樣", "Claude Opus", ToolStatusLine.Describe("claude-opus", "Claude Opus"));
+                t.Check("小牌子上的簡稱：G5h、3P週", ToolStatusLine.ShortFor("gemini-5h", 300) == "G5h" && ToolStatusLine.ShortFor("3p-weekly", 10080) == "3P週");
+                t.Check("電子郵件、路徑只留欄位名稱", real.Shape.Contains("email:text") && !real.Shape.Any(x => x.Contains("someone") || x.Contains("D:/x")));
             });
 
             t.Run("ToolStatusLineRun", () =>
@@ -202,6 +225,10 @@ namespace SentriPet
                     var snap = p.Fetch(false, none);
                     var opus = snap.Meters.First(m => m.Key == "claude-opus");
                     t.Check("有資料：每個額度一個數字（用掉 = 100 − 剩下）", snap.Error == null && snap.Meters.Count == 3 && Math.Abs(opus.Used - 75) < 0.01 && snap.Source.Contains("agy"));
+                    ToolStatusLine.Save("agy", ToolStatusLine.Extract(Json.Parse(Real), DateTime.UtcNow));
+                    var realSnap = p.Fetch(false, none);
+                    t.Equal("agy 的桌寵：名稱照介面語言", "Gemini 5 小時,Gemini 每週,第三方模型 5 小時,第三方模型 每週", string.Join(",", realSnap.Meters.Select(m => m.Label)));
+                    t.Check("方案顯示在卡片上、檔案裡沒有電子郵件", realSnap.Plan == "pro" && !File.ReadAllText(ToolStatusLine.DataFile("agy")).Contains("someone@"));
                     var pro = snap.Meters.First(m => m.Key == "gemini-pro");
                     t.Check("過了重置時間：當作重置了", pro.Used == 0 && pro.WasReset);
                     p.Dispose();

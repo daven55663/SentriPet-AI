@@ -473,5 +473,10 @@ xplat/                新的跨平台版（.NET 10）
     對話標題、路徑、費用都不存；Connect／Disconnect／Repair 比照 Claude 狀態列（先備份、保留使用者原本的狀態列）。`StatusLineProvider` 依保存的額度畫桌寵，
     agy 寫入對話資料夾時顯示「工作中」。設定頁「AI 服務」多了「連接 agy 狀態列（官方額度）」。
   - Gemini 改成「Gemini 桌面版」（說明額度只在 Google 伺服器上）與「Gemini CLI」兩項，另加 Antigravity（IDE）偵測。核心測試 863 → 920 項。
+  - 實機驗證（使用者要求自己開來測）：在終端機分頁以沙盒模式開 `agy --sandbox -i`（沒有同意信任專案資料夾、問一句不用工具的話），agy 一啟動就執行狀態列。
+    實際格式是 `quota.{gemini-5h, gemini-weekly, 3p-5h, 3p-weekly}.{remaining_fraction, reset_in_seconds, reset_time}`，另有 `plan_tier`（Google AI Pro）；
+    沒用過的第三方模型額度 `reset_time` 是 1970、`reset_in_seconds` 是 0。據此修正：1970 當作還沒開始（沒有重置時間），視窗長度先看名稱（5h、weekly），
+    名稱依介面語言（「Gemini 5 小時」「第三方模型 每週」），而且 agy 每次送來的順序不同（Go 的 map），改成固定順序：工具自己的模型在前、第三方在後、短的視窗在前，
+    大數字才不會跳。正在執行的桌寵從本機網頁 usage.json 讀到 agy：Google AI Pro，Gemini 5 小時剩 97.5%、每週剩 97.9%，重置時間與 agy 一致。核心測試 920 → 933 項。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

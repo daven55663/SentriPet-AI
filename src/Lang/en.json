@@ -672,5 +672,6 @@
   "數字在 {0} 每次更新狀態列時刷新": "The numbers refresh whenever {0} updates its status line",
   "沒辦法修改 {0} 的設定：{1}": "Couldn't change {0}'s settings: {1}",
   "連接 {0} 狀態列（官方額度）": "Connect the {0} status line (official quota)",
-  "在 {0} 加上狀態列設定：{1} 每次更新狀態列時，都會把官方的剩餘額度與重置時間交給 SentriPet。原本的狀態列照常顯示，關掉時會還原": "Adds a status line to {0}: whenever {1} updates its status line, it hands SentriPet the official quota left and the reset times. The status line you had keeps showing; turning this off restores it"
+  "在 {0} 加上狀態列設定：{1} 每次更新狀態列時，都會把官方的剩餘額度與重置時間交給 SentriPet。原本的狀態列照常顯示，關掉時會還原": "Adds a status line to {0}: whenever {1} updates its status line, it hands SentriPet the official quota left and the reset times. The status line you had keeps showing; turning this off restores it",
+  "第三方模型": "3rd-party models"
 }
