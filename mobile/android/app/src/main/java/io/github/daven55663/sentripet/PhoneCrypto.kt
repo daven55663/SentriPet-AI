@@ -1,6 +1,7 @@
 package io.github.daven55663.sentripet
 
 import java.security.GeneralSecurityException
+import java.security.MessageDigest
 import java.security.SecureRandom
 import java.util.Base64
 import javax.crypto.Cipher
@@ -69,6 +70,9 @@ object PhoneCrypto {
         }
     }
 
+    /** What the relay keeps of a token: the SHA-256 of its ASCII text, lowercase hex. */
+    fun tokenHash(token: String): String = MessageDigest.getInstance("SHA-256").digest(token.toByteArray(Charsets.US_ASCII)).toHex()
+
     fun b64url(b: ByteArray): String = Base64.getUrlEncoder().withoutPadding().encodeToString(b)
 
     fun fromB64url(s: String): ByteArray? = try {
@@ -76,6 +80,19 @@ object PhoneCrypto {
     } catch (e: IllegalArgumentException) {
         null
     }
+}
+
+/**
+ * The four values the relay uses, derived from the remote pass the computer hands over on the same Wi-Fi
+ * (docs/phone-sync.md, "Away from home"). The phone uses the key, the channel and the read token; the write token is
+ * the computer's (here for the test vectors).
+ */
+class RemoteKeys(pass: ByteArray) {
+    val key: ByteArray = PhoneCrypto.hkdf(pass, "SentriPet relay v1 key", 32)
+    val channel: String = PhoneCrypto.hkdf(pass, "SentriPet relay v1 channel", 16).toHex()
+    val read: String = PhoneCrypto.b64url(PhoneCrypto.hkdf(pass, "SentriPet relay v1 read", 32))
+    val write: String = PhoneCrypto.b64url(PhoneCrypto.hkdf(pass, "SentriPet relay v1 write", 32))
+    val readHash: String get() = PhoneCrypto.tokenHash(read)
 }
 
 fun ByteArray.toHex(): String = joinToString("") { "%02x".format(it) }

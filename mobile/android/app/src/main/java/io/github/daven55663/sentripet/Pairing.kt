@@ -67,7 +67,7 @@ class PairingStore(context: Context) {
     }
 }
 
-private object KeystoreBox {
+internal object KeystoreBox {
     private const val ALIAS = "sentripet-pairing"
 
     private fun key(): SecretKey {

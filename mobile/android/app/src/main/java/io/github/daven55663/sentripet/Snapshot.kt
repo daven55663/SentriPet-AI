@@ -15,6 +15,8 @@ class Snapshot(
     val lan: List<String>,
     val providers: List<Provider>,
     val events: List<AgentEvent>,
+    /** Only in the snapshot from the same Wi-Fi while "away from home" is on: the remote pass and the relay. */
+    val remote: RemoteInfo? = null,
 ) {
     companion object {
         const val FORMAT = "sentripet-phone"
@@ -31,6 +33,7 @@ class Snapshot(
                 lan = o.strings("lan"),
                 providers = o.objects("providers").map(Provider::parse),
                 events = o.objects("events").mapNotNull(AgentEvent::parse),
+                remote = o.optJSONObject("remote")?.let(RemoteInfo::parse),
             )
         } catch (e: JSONException) {
             null
@@ -129,6 +132,20 @@ class Meter(
             runsOutAt = o.time("runsOutAt"),
             value = o.str("value"),
         )
+    }
+}
+
+/** The snapshot's `remote`: the pass (32 bytes), the relay's address and how many days the pass lasts from now. */
+class RemoteInfo(val pass: ByteArray, val relay: String, val days: Int) {
+    companion object {
+        /** Null when something is missing or not acceptable (another length, a relay that is not https). */
+        fun parse(o: JSONObject): RemoteInfo? {
+            val pass = PhoneCrypto.fromB64url(o.str("pass") ?: return null) ?: return null
+            if (pass.size != 32) return null
+            val relay = RelayAddress.normalize(o.str("relay") ?: return null) ?: return null
+            val days = o.optInt("days", 14).coerceIn(1, 14)
+            return RemoteInfo(pass, relay, days)
+        }
     }
 }
 

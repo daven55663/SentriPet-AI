@@ -53,4 +53,24 @@
     <string name="unpair_title">要解除与 %1$s 的配对吗？</string>
     <string name="unpair_body">手机会忘记这台电脑和已保存的用量。要再次配对，重新扫描 QR 码即可。</string>
     <string name="cancel">取消</string>
+    <string name="problem_remote_expired">“在外面也能看”已到期：手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会重新启用。</string>
+    <string name="problem_relay_empty">中继还没有电脑传来的用量。电脑是否开着，而且打开了“在外面也能看”？</string>
+    <string name="problem_relay_unreachable">连不到中继。手机有网络吗？</string>
+    <string name="via_relay">经由中继</string>
+    <string name="away_title">在外面也能看</string>
+    <string name="away_until">可用到 %1$s</string>
+    <string name="away_renew">手机每次在电脑的 Wi-Fi 上取得用量，就会延长 14 天。</string>
+    <string name="away_expired">已到期</string>
+    <string name="away_expired_hint">手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会重新启用。</string>
+    <string name="notify_title">通知</string>
+    <string name="notify_hint">Claude Code 或 Codex 做完、等你回应时通知，到期前两天也会提醒。</string>
+    <string name="notify_hint_reminder">到期前两天提醒。这个版本收不到电脑传来的通知。</string>
+    <string name="notify_hint_refused">这个中继不能发通知到手机；到期前仍会提醒。</string>
+    <string name="notify_denied">手机设置里关闭了 SentriPet 的通知。</string>
+    <string name="push_on">在 %1$s 上</string>
+    <string name="push_after">%1$s · 用时 %2$s</string>
+    <string name="reminder_title">“在外面也能看”快到期了</string>
+    <string name="reminder_body">将于 %1$s 到期。手机连上电脑的 Wi-Fi 时打开 SentriPet 一次，就会再延长 14 天。</string>
+    <string name="channel_agents">AI 做完或等你回应</string>
+    <string name="channel_reminders">提醒</string>
 </resources>

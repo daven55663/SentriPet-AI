@@ -1,14 +1,19 @@
 package io.github.daven55663.sentripet
 
+import android.Manifest
 import android.app.Activity
 import android.appwidget.AppWidgetManager
 import android.content.ComponentName
 import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
 import android.os.Bundle
 import androidx.activity.ComponentActivity
 import androidx.activity.SystemBarStyle
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
@@ -66,6 +71,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.shadow
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.platform.LocalContext
@@ -83,10 +89,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.glance.appwidget.updateAll
 import com.google.mlkit.vision.barcode.common.Barcode
 import com.google.mlkit.vision.codescanner.GmsBarcodeScannerOptions
 import com.google.mlkit.vision.codescanner.GmsBarcodeScanning
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import java.time.Instant
@@ -172,6 +180,7 @@ fun App(incoming: String?, onIncomingHandled: () -> Unit) {
         if (!same) {
             state.clear()
             MainAis.forget(context)
+            RemoteStore(context).forgetAll()
         }
         Sync.schedule(context)
         view = state.view()
@@ -180,6 +189,14 @@ fun App(incoming: String?, onIncomingHandled: () -> Unit) {
 
     fun unpair() {
         Sync.cancel(context)
+        // off the relay's push list first (best effort: the relay forgets it anyway when the pass runs out)
+        val remotes = RemoteStore(context)
+        val remote = remotes.load()
+        val device = remotes.deviceId
+        if (remotes.registered != null && remote != null && remote.valid(System.currentTimeMillis())) {
+            scope.launch(Dispatchers.IO) { RelayClient.unregister(remote, device) }
+        }
+        remotes.forgetAll()
         PairingStore(context).clear()
         state.clear()
         MainAis.forget(context)
@@ -348,7 +365,8 @@ private fun UsageScreen(view: SyncView, now: Instant, busy: Boolean, onRefresh: 
                     val computer = stringResource(R.string.paired_with, view.computer ?: stringResource(R.string.your_computer))
                     val time = if (updated != null) stringResource(R.string.updated, Fmt.ago(context, updated, now.toEpochMilli()))
                                else stringResource(R.string.no_data_yet)
-                    Text("$computer · $time", style = Type.subhead, color = p.secondary)
+                    val via = if (snapshot != null && view.from == RelayClient.FROM) " · " + stringResource(R.string.via_relay) else ""
+                    Text("$computer · $time$via", style = Type.subhead, color = p.secondary)
                 }
             }
             val problem = view.problem
@@ -399,6 +417,12 @@ private fun UsageScreen(view: SyncView, now: Instant, busy: Boolean, onRefresh: 
                         }
                     }
                 }
+            }
+            val remote = view.remote
+            if (remote != null) item(key = "away") {
+                Spacer(Modifier.height(28.dp))
+                SectionTitle(stringResource(R.string.away_title))
+                AwayCard(remote, now)
             }
             item(key = "actions") {
                 Spacer(Modifier.height(28.dp))
@@ -620,6 +644,86 @@ private fun PickSheet(providers: List<Provider>, initial: List<String>, onChange
                 modifier = Modifier.padding(start = 16.dp, end = 16.dp, top = 8.dp),
             )
         }
+    }
+}
+
+// ---------------------------------------------------------------- away from home
+
+/** Until when the remote pass works (or that it ended) and the switch for notifications. */
+@Composable
+private fun AwayCard(remote: RemoteState, now: Instant) {
+    val context = LocalContext.current
+    val p = LocalPalette.current
+    val store = remember { RemoteStore(context) }
+    var notify by remember { mutableStateOf(store.notify) }
+    var allowed by remember { mutableStateOf(Notifier.allowed(context)) }
+    fun choose(on: Boolean) {
+        store.notify = on
+        notify = on
+        allowed = Notifier.allowed(context)
+        if (on) Notifier.channels(context)
+        Push.syncLater(context)
+    }
+    val ask = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted -> choose(granted) }
+    val ms = now.toEpochMilli()
+    val valid = remote.valid(ms)
+    Group {
+        Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp)) {
+            Text(
+                if (valid) stringResource(R.string.away_until, Fmt.date(context, remote.expiresAt)) else stringResource(R.string.away_expired),
+                style = Type.body,
+                color = when {
+                    !valid -> p.red
+                    remote.endingSoon(ms) -> p.orange
+                    else -> p.label
+                },
+            )
+            Spacer(Modifier.height(2.dp))
+            Text(
+                stringResource(if (valid) R.string.away_renew else R.string.away_expired_hint),
+                style = Type.footnote, color = p.secondary,
+            )
+        }
+        Separator(start = 16.dp)
+        Row(
+            Modifier.fillMaxWidth().padding(start = 16.dp, end = 12.dp, top = 10.dp, bottom = 10.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(stringResource(R.string.notify_title), style = Type.body, color = p.label)
+                Spacer(Modifier.height(2.dp))
+                val hint = when {
+                    notify && !allowed -> R.string.notify_denied
+                    !Push.configured -> R.string.notify_hint_reminder
+                    store.pushRefused == remote.relay -> R.string.notify_hint_refused
+                    else -> R.string.notify_hint
+                }
+                Text(stringResource(hint), style = Type.footnote, color = p.secondary)
+            }
+            Spacer(Modifier.width(12.dp))
+            Toggle(notify) { on ->
+                val needsPermission = Build.VERSION.SDK_INT >= 33 &&
+                    ContextCompat.checkSelfPermission(context, Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED
+                if (on && needsPermission) ask.launch(Manifest.permission.POST_NOTIFICATIONS) else choose(on)
+            }
+        }
+    }
+}
+
+/** An iOS-style switch: green track when on, a white knob that slides. */
+@Composable
+private fun Toggle(on: Boolean, onChange: (Boolean) -> Unit) {
+    val p = LocalPalette.current
+    val x by animateFloatAsState(if (on) 1f else 0f, label = "toggle")
+    val track = if (on) p.green else p.fill
+    Box(
+        Modifier.size(width = 51.dp, height = 31.dp).clip(CircleShape).background(track)
+            .clickable(remember { MutableInteractionSource() }, indication = null) { onChange(!on) }
+            .padding(2.dp),
+    ) {
+        Box(
+            Modifier.padding(start = 20.dp * x).size(27.dp).shadow(2.dp, CircleShape).background(Color.White, CircleShape),
+        )
     }
 }
 

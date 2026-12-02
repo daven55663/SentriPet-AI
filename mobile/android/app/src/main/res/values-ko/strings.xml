@@ -53,4 +53,24 @@
     <string name="unpair_title">%1$s와(과) 페어링을 해제할까요?</string>
     <string name="unpair_body">휴대폰에서 이 컴퓨터와 저장된 사용량이 지워져요. 다시 페어링하려면 QR 코드를 다시 스캔하세요.</string>
     <string name="cancel">취소</string>
+    <string name="problem_remote_expired">\'밖에서도 보기\'가 만료됐어요. 휴대폰을 컴퓨터와 같은 Wi-Fi에 연결하고 SentriPet을 한 번 열면 다시 켜져요.</string>
+    <string name="problem_relay_empty">중계 서버에 아직 컴퓨터의 사용량이 없어요. 컴퓨터가 켜져 있고 \'밖에서도 보기\'가 켜져 있나요?</string>
+    <string name="problem_relay_unreachable">중계 서버에 연결할 수 없어요. 휴대폰이 인터넷에 연결돼 있나요?</string>
+    <string name="via_relay">중계 경유</string>
+    <string name="away_title">밖에서도 보기</string>
+    <string name="away_until">%1$s까지 사용 가능</string>
+    <string name="away_renew">컴퓨터의 Wi-Fi에서 사용량을 받을 때마다 14일 연장돼요.</string>
+    <string name="away_expired">만료됨</string>
+    <string name="away_expired_hint">휴대폰을 컴퓨터와 같은 Wi-Fi에 연결하고 SentriPet을 한 번 열면 다시 켜져요.</string>
+    <string name="notify_title">알림</string>
+    <string name="notify_hint">Claude Code나 Codex가 작업을 마치거나 응답을 기다릴 때, 그리고 만료 이틀 전에 알려 드려요.</string>
+    <string name="notify_hint_reminder">만료 이틀 전에 알려 드려요. 이 버전은 컴퓨터의 알림을 받을 수 없어요.</string>
+    <string name="notify_hint_refused">이 중계 서버는 휴대폰에 알림을 보낼 수 없어요. 만료 전 알림은 받을 수 있어요.</string>
+    <string name="notify_denied">휴대폰 설정에서 SentriPet 알림이 꺼져 있어요.</string>
+    <string name="push_on">%1$s에서</string>
+    <string name="push_after">%1$s · %2$s 걸림</string>
+    <string name="reminder_title">\'밖에서도 보기\'가 곧 만료돼요</string>
+    <string name="reminder_body">%1$s에 만료돼요. 컴퓨터의 Wi-Fi에서 SentriPet을 한 번 열면 14일 연장돼요.</string>
+    <string name="channel_agents">AI 작업 완료 또는 응답 대기</string>
+    <string name="channel_reminders">알림</string>
 </resources>

@@ -54,4 +54,24 @@
     <string name="unpair_title">Unpair from %1$s?</string>
     <string name="unpair_body">The phone forgets this computer and the numbers it saved. To pair again, scan the QR code once more.</string>
     <string name="cancel">Cancel</string>
+    <string name="problem_remote_expired">Away from home has ended: open SentriPet once while the phone is on the computer\'s Wi-Fi to turn it back on.</string>
+    <string name="problem_relay_empty">The relay has no numbers from the computer yet. Is the computer on, with Away from home turned on?</string>
+    <string name="problem_relay_unreachable">Can\'t reach the relay. Is the phone online?</string>
+    <string name="via_relay">via the relay</string>
+    <string name="away_title">Away from home</string>
+    <string name="away_until">Works until %1$s</string>
+    <string name="away_renew">Renewed for 14 days each time the phone gets the numbers on the computer\'s Wi-Fi.</string>
+    <string name="away_expired">Ended</string>
+    <string name="away_expired_hint">Open SentriPet once while the phone is on the computer\'s Wi-Fi to turn it back on.</string>
+    <string name="notify_title">Notifications</string>
+    <string name="notify_hint">When Claude Code or Codex finishes or waits for you, and two days before away from home ends.</string>
+    <string name="notify_hint_reminder">Two days before away from home ends. This version cannot receive notifications from the computer.</string>
+    <string name="notify_hint_refused">This relay cannot send notifications to phones; you still get the reminder before away from home ends.</string>
+    <string name="notify_denied">Notifications for SentriPet are off in the phone\'s settings.</string>
+    <string name="push_on">On %1$s</string>
+    <string name="push_after">%1$s · after %2$s</string>
+    <string name="reminder_title">Away from home ends soon</string>
+    <string name="reminder_body">It ends %1$s. Open SentriPet once on the computer\'s Wi-Fi to renew it for 14 days.</string>
+    <string name="channel_agents">AI finished or waiting</string>
+    <string name="channel_reminders">Reminders</string>
 </resources>

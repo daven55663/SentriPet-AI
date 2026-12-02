@@ -53,4 +53,24 @@
     <string name="unpair_title">%1$s とのペアリングを解除しますか？</string>
     <string name="unpair_body">このパソコンと保存した使用量をスマホから削除します。もう一度ペアリングするには QR コードを読み取り直してください。</string>
     <string name="cancel">キャンセル</string>
+    <string name="problem_remote_expired">「外出先でも見る」の期限が切れました。スマホをパソコンと同じ Wi-Fi につないで SentriPet を一度開くと、また使えます。</string>
+    <string name="problem_relay_empty">中継サーバーにパソコンからの使用量がまだありません。パソコンは起動していて、「外出先でも見る」はオンですか？</string>
+    <string name="problem_relay_unreachable">中継サーバーにつながりません。スマホはオンラインですか？</string>
+    <string name="via_relay">中継経由</string>
+    <string name="away_title">外出先でも見る</string>
+    <string name="away_until">%1$s まで有効</string>
+    <string name="away_renew">パソコンの Wi-Fi で使用量を受け取るたびに 14 日延長されます。</string>
+    <string name="away_expired">期限切れ</string>
+    <string name="away_expired_hint">スマホをパソコンと同じ Wi-Fi につないで SentriPet を一度開くと、また使えます。</string>
+    <string name="notify_title">通知</string>
+    <string name="notify_hint">Claude Code や Codex の作業が終わったとき、返事を待っているとき、そして期限の 2 日前にお知らせします。</string>
+    <string name="notify_hint_reminder">期限の 2 日前にお知らせします。このバージョンはパソコンからの通知を受け取れません。</string>
+    <string name="notify_hint_refused">この中継サーバーはスマホに通知を送れません。期限前のお知らせは届きます。</string>
+    <string name="notify_denied">スマホの設定で SentriPet の通知がオフになっています。</string>
+    <string name="push_on">%1$s で</string>
+    <string name="push_after">%1$s · %2$s かかりました</string>
+    <string name="reminder_title">「外出先でも見る」の期限が近づいています</string>
+    <string name="reminder_body">%1$s に期限が切れます。パソコンの Wi-Fi で SentriPet を一度開くと、14 日延長されます。</string>
+    <string name="channel_agents">AI の作業完了・応答待ち</string>
+    <string name="channel_reminders">お知らせ</string>
 </resources>

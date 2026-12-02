@@ -66,7 +66,16 @@ object Fmt {
             Problem.Unreachable -> R.string.problem_unreachable
             Problem.Unauthorized, Problem.Unreadable -> R.string.problem_unauthorized
             Problem.NotReady -> R.string.problem_not_ready
+            Problem.RemoteExpired -> R.string.problem_remote_expired
+            Problem.RelayEmpty -> R.string.problem_relay_empty
+            Problem.RelayUnreachable -> R.string.problem_relay_unreachable
         }
+    )
+
+    /** "Wed, Dec 16" — the day away from home ends. */
+    fun date(ctx: Context, millis: Long): String = DateUtils.formatDateTime(
+        ctx, millis,
+        DateUtils.FORMAT_SHOW_DATE or DateUtils.FORMAT_ABBREV_MONTH or DateUtils.FORMAT_SHOW_WEEKDAY or DateUtils.FORMAT_ABBREV_WEEKDAY,
     )
 
     fun event(ctx: Context, e: AgentEvent, name: String): String = ctx.getString(
