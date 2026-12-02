@@ -531,5 +531,14 @@ xplat/                新的跨平台版（.NET 10）
   - 本機預覽桌面與手機寬度：四頁都沒有水平捲動（修正了下載卡片中的指令讓手機版變寬的問題），主控台沒有錯誤。
   - 瀏覽量：網頁預留 `<!--analytics-->`，儲存庫變數 `GOATCOUNTER` 設定後，部署時才放入 GoatCounter（不用 cookie、不收集可辨識個人的資料）；
     常見問題說明網站只統計瀏覽次數。
+- 2026-12-02：**3.0 手機版的規劃與開發路線圖**（使用者：3.0 要結合 iOS 與 Android 手機，像股票小工具一樣不必打開 App 就能看到；
+  小工具、推播、動態島與 App 內桌寵都要，區網與加密中繼都做，採原生 Swift 與 Kotlin）。
+  - 規劃寫在 `docs/plan-3.0-mobile.md`：手機只負責顯示，資料由桌面版產生「用量快照」（`usage.json` 第 1 版的子集合，不含電子郵件、路徑與對話標題），
+    以 QR code 配對的 32 位元組金鑰做 AES-256-GCM 加密，經區網或只看得到密文的中繼（Cloudflare Workers）送到手機；推播內容同樣加密，在手機上才解開。
+    iOS 以 WidgetKit 與 ActivityKit、Android 以 Glance 與 FCM 實作，App 內桌寵以原生畫布繪製 `theme.json`。
+  - 費用：Android 的開發與在 GitHub Releases 發佈都免費；iOS 可用免費帳號在自己的 iPhone 上開發，推播、TestFlight 與 App Store 需要
+    Apple Developer Program（每年 99 美元）。GitHub Sponsors 不支援台灣的收款人，贊助沿用 PayPal。
+  - GitHub：建立里程碑 3.0、置頂的路線圖 #47 與五個階段 #48～#52，兩份 README 加上「下一版預告」；2.2～2.4 的路線圖 #27、
+    已決定保留現狀的 #7，以及 2.2～2.4 三個已完成的里程碑一併關閉。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

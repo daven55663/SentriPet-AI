@@ -509,6 +509,14 @@ The development log (in Chinese) is [docs/DEVLOG.md](docs/DEVLOG.md); the machin
 The settings file is `settings.json`, the log `logs/app.log`; `usage.json` when *Write usage.json* is on, `lines.json` for your own lines, `report.json` and `progress.json` for the quota-use report and the growing pets. Weekly pictures
 go to `Pictures/SentriPet`.
 
+## Coming next: 3.0 on your phone
+
+SentriPet 3.0 brings the quota to iPhone and Android: home-screen and lock-screen widgets that show what is left and
+when it resets without opening an app, the 5-hour countdown in the Dynamic Island, and a notification when Claude Code
+or Codex is done. Your computer stays the source: it sends the phone an encrypted snapshot, straight over your Wi-Fi or
+through a relay that only sees ciphertext, and phone sync stays off until you turn it on. The phases and their progress
+are in the [3.0 roadmap](https://github.com/daven55663/SentriPet-AI/issues/47) — ideas are welcome there.
+
 ## Support SentriPet
 
 SentriPet is free and open source, made by one developer. If it saves you time, you can support its development

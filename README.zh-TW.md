@@ -497,6 +497,13 @@ xplat/package.sh win-x64                                           打包（osx-
 
 設定檔是 `settings.json`，記錄檔是 `logs/app.log`；開啟「輸出 usage.json」時還有 `usage.json`，自訂台詞是 `lines.json`，額度利用率與養成紀錄是 `report.json`、`progress.json`。週報圖存在「圖片／SentriPet」。1.0 版叫「AI 用量桌寵」，資料在 `%APPDATA%\AIUsagePet`；升級時會自動把設定搬過來。
 
+## 下一版預告：3.0 手機版
+
+3.0 會把額度帶到 iPhone 與 Android：主畫面與鎖定畫面的小工具不必打開 App 就能看到剩下的額度與重置倒數，
+iPhone 的動態島會顯示 5 小時額度的倒數，Claude Code 或 Codex 做完時手機也會收到通知。資料仍由電腦上的 SentriPet 產生，
+加密後送到手機：同一個 Wi-Fi 時直接傳，在外面時經過只看得到密文的中繼；手機同步預設關閉，要你自己開啟才會傳送。
+各階段的內容與進度見 [3.0 開發路線圖](https://github.com/daven55663/SentriPet-AI/issues/47)，有想法歡迎到那裡留言。
+
 ## 支持開發
 
 SentriPet 免費開源，由一個人開發與維護。覺得好用的話，可以透過 [PayPal](https://www.paypal.com/paypalme/OUTIEN) 斗內支持開發；這是自願贊助，
