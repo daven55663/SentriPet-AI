@@ -276,6 +276,30 @@
     sp.setLevel(parseFloat(current.getAttribute("data-five")), true);
   }
 
+  // ---------------------------------------------------------------- the star button: stars twinkle around it while hovered
+  document.querySelectorAll(".btn.stars").forEach(function (b) {
+    var spots = [[-8, -10], [18, -16], [52, -14], [86, -12], [104, 30], [78, 108], [40, 112], [6, 104], [-12, 44]];
+    function on() {
+      if (b.querySelector(".twinkle")) return;
+      spots.forEach(function (p, i) {
+        var s = document.createElement("span");
+        s.className = "twinkle";
+        s.setAttribute("aria-hidden", "true");
+        s.textContent = i % 3 === 1 ? "★" : "✦";
+        s.style.left = p[0] + "%";
+        s.style.top = p[1] + "%";
+        s.style.fontSize = (9 + (i * 5) % 9) + "px";
+        s.style.animationDelay = ((i * 0.17) % 1.1).toFixed(2) + "s";
+        b.appendChild(s);
+      });
+    }
+    function off() { b.querySelectorAll(".twinkle").forEach(function (s) { s.remove(); }); }
+    b.addEventListener("pointerenter", on);
+    b.addEventListener("pointerleave", off);
+    b.addEventListener("focus", on);
+    b.addEventListener("blur", off);
+  });
+
   // ---------------------------------------------------------------- commands: a click copies the whole command
   var dl = document.querySelector(".downloads");
   if (dl && navigator.clipboard) {

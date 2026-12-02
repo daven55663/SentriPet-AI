@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="zh-Hant-TW">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SentriPet 更新紀錄與未來規劃｜每一版新增了什麼</title>
+<meta name="description" content="SentriPet 每一版新增的功能與修正，以及接下來的規劃：手機版小工具、winget 上架、接上更多 AI 工具。">
+<link rel="canonical" href="__SITE__zh-TW/changelog/">
+<link rel="alternate" hreflang="en" href="__SITE__changelog/">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/">
+<link rel="alternate" hreflang="x-default" href="__SITE__changelog/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="SentriPet 更新紀錄與未來規劃">
+<meta property="og:description" content="每一版新增了什麼，以及接下來要做的事。">
+<meta property="og:url" content="__SITE__zh-TW/changelog/">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="stylesheet" href="__SITE__assets/style.css?v=__BUILD__">
+<!--analytics-->
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__zh-TW/"><img src="__SITE__img/app.png" alt="" width="28" height="28">SentriPet</a>
+    <nav class="nav" aria-label="主選單">
+      <a href="__SITE__zh-TW/#download">下載</a>
+      <a class="hide-m" href="__SITE__zh-TW/guide/">額度查詢教學</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__changelog/" hreflang="en" lang="en">English</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <h1>更新紀錄與未來規劃</h1>
+  <p class="lead">SentriPet 每一版新增了什麼、修正了什麼，以及接下來要做的事。已經安裝的桌寵會在新版推出時主動詢問你要不要更新。</p>
+
+  <h2>接下來</h2>
+  <ul class="plans">
+    <li>
+      <span class="status planned">規劃中</span>
+      <h3>手機版（SentriPet 3.0）</h3>
+      <p>在 iPhone 與 Android 的主畫面、鎖定畫面小工具上看到各 AI 剩下的額度與重置倒數，桌面版的提醒（AI 做完了、額度快用完）也會推播到手機。資料由電腦上的 SentriPet 加密後傳送，手機不讀取任何帳號資料。</p>
+    </li>
+    <li>
+      <span class="status review">審核中</span>
+      <h3>上架 Windows 官方套件庫 winget</h3>
+      <p>已送審到 winget 套件庫，通過後就能用 <code>winget install daven55663.SentriPet</code> 安裝與更新。</p>
+    </li>
+    <li>
+      <span class="status ongoing">持續進行</span>
+      <h3>接上更多 AI 工具</h3>
+      <p>新的 AI 工具只要在電腦上留下額度資料，就會加進線上的 AI 工具清單，已安裝的桌寵隔天就認得，不必等新版本。</p>
+    </li>
+    <li>
+      <span class="status exploring">評估中</span>
+      <h3>安裝檔加上數位簽章</h3>
+      <p>替 Windows 與 macOS 的安裝檔加上數位簽章，安裝時就不會再出現「無法辨識的開發者」警告。</p>
+    </li>
+  </ul>
+
+  <h2>歷次更新</h2>
+  <ol class="timeline">
+    <li>
+      <h3>2.8.0 <time datetime="2026-12-02">2026 年 12 月 2 日</time></h3>
+      <ul>
+        <li>重置券：顯示 Codex 的重置券張數與到期日，其他 AI 的可以手動登記，到期前提醒你</li>
+        <li>顯示 Claude 的方案，例如 Max 5x</li>
+        <li>支援 xAI 的 Grok Build，讀取它每週或每月的額度</li>
+        <li>Claude 的推算在換模型、換方案之後更準確</li>
+        <li>接上 agy（Gemini）的官方額度；認得的 AI 工具清單改從 GitHub 更新</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.8.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.7.1 <time datetime="2026-11-11">2026 年 11 月 11 日</time></h3>
+      <ul><li>修正：Claude 桌面版更新後讀不到用量</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.7.1">完整說明</a>
+    </li>
+    <li>
+      <h3>2.7.0 <time datetime="2026-11-04">2026 年 11 月 4 日</time></h3>
+      <ul>
+        <li>自動更新：有新版本時會詢問你要不要更新</li>
+        <li>自訂造型可以播放 GIF 動畫</li>
+        <li>桌面版與終端機登入不同的 Claude 帳號時，分成兩隻桌寵各自計算</li>
+        <li>偵測 Gemini 桌面版</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.7.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.6.0 <time datetime="2026-10-16">2026 年 10 月 16 日</time></h3>
+      <ul>
+        <li>狀態圖片編輯器：拖曳圖片就能替造型換圖</li>
+        <li>新的桌寵狀態「AI 做完了」與「催你快用」</li>
+        <li>修正較舊版本 Codex 的即時查詢</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.6.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.5.1 <time datetime="2026-10-08">2026 年 10 月 8 日</time></h3>
+      <ul><li>修正：Codex 更新後，原本的通知程式不再執行</li><li>修正：Claude 5 小時的推算偶爾少算一則回覆</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.5.1">完整說明</a>
+    </li>
+    <li>
+      <h3>2.5.0 <time datetime="2026-10-08">2026 年 10 月 8 日</time></h3>
+      <ul><li>自訂造型可以自帶台詞</li><li>卡片上的文字也能依心情變換</li><li>修正 Claude 5 小時的重置時間停在過去</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.5.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.4.1 <time datetime="2026-10-08">2026 年 10 月 8 日</time></h3>
+      <ul><li>修正：新版 Claude 桌面版較少記錄用量時，數字停在舊的</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.4.1">完整說明</a>
+    </li>
+    <li>
+      <h3>2.4.0 <time datetime="2026-09-30">2026 年 9 月 30 日</time></h3>
+      <ul><li>養成與成就：有計畫地用完額度，桌寵就會成長</li><li>自訂造型與自訂台詞</li><li>多帳號：公司和個人帳號分開顯示</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.4.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.3.1 <time datetime="2026-09-29">2026 年 9 月 29 日</time></h3>
+      <ul><li>修正：切換語言後，懸停卡片沒有跟著換語言</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.3.1">完整說明</a>
+    </li>
+    <li>
+      <h3>2.3.0 <time datetime="2026-09-29">2026 年 9 月 29 日</time></h3>
+      <ul><li>用量報告：每天用了多少 token，以及換算的 API 等值費用</li><li>可以分享的週報圖</li><li>系統匣圖示直接顯示剩餘百分比</li><li>提供 usage.json 與直播用的網頁，給其他程式使用</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.3.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.2.1 <time datetime="2026-09-29">2026 年 9 月 29 日</time></h3>
+      <ul><li>右鍵選單整理，並可直接看額度利用率</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.2.1">完整說明</a>
+    </li>
+    <li>
+      <h3>2.2.0 <time datetime="2026-09-29">2026 年 9 月 29 日</time></h3>
+      <ul><li>AI 做完或在等你回覆時提醒</li><li>用完預測與額度利用率週報</li><li>勿擾時段</li><li>CPU 用量大幅降低</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.2.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.1.0 <time datetime="2026-09-27">2026 年 9 月 27 日</time></h3>
+      <ul><li>連接 Claude Code 狀態列，取得官方用量與重置時間</li><li>右鍵選單整理</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.1.0">完整說明</a>
+    </li>
+    <li>
+      <h3>2.0.0 <time datetime="2026-09-27">2026 年 9 月 27 日</time></h3>
+      <ul><li>Windows 也改用跨平台版，三個系統同一套程式</li><li>系統匣的小果凍圖示</li><li>記憶體約 110 到 130 MB，CPU 不到 1%</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.0.0">完整說明</a>
+    </li>
+    <li>
+      <h3>1.4.0 <time datetime="2026-09-27">2026 年 9 月 27 日</time></h3>
+      <ul><li>推出 macOS 與 Linux 版</li><li>支援繁體中文、简体中文、English、日本語、한국어</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v1.4.0">完整說明</a>
+    </li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典，<a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a></span>
+    <nav aria-label="頁尾"><a href="__SITE__zh-TW/">首頁</a><a href="https://github.com/daven55663/SentriPet-AI/releases">所有版本</a><a href="https://www.paypal.com/paypalme/OUTIEN" rel="noopener">斗內支持</a><a href="__SITE__changelog/" hreflang="en">English</a></nav>
+  </div>
+</footer>
+</body>
+</html>

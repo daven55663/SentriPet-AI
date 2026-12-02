@@ -46,8 +46,8 @@ jobs:
             find site -name '*.html' -print0 | xargs -0 sed -i "s|<!--analytics-->|${snippet}|"
           fi
           find site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -print0 |
-            xargs -0 sed -i "s#__SITE__#${SITE}#g; s#__VERSION__#${version}#g; s#__DATE__#${date}#g"
-          if grep -rl --include='*.html' --include='*.xml' --include='*.txt' -E '__(SITE|VERSION|DATE)__' site; then
+            xargs -0 sed -i "s#__SITE__#${SITE}#g; s#__VERSION__#${version}#g; s#__DATE__#${date}#g; s#__BUILD__#${GITHUB_SHA::7}#g"
+          if grep -rl --include='*.html' --include='*.xml' --include='*.txt' -E '__(SITE|VERSION|DATE|BUILD)__' site; then
             echo "placeholders left"; exit 1
           fi
       - uses: actions/configure-pages@v6

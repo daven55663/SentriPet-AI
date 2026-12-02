@@ -24,4 +24,16 @@
     <xhtml:link rel="alternate" hreflang="en" href="__SITE__guide/"/>
     <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/guide/"/>
   </url>
+  <url>
+    <loc>__SITE__changelog/</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/"/>
+  </url>
+  <url>
+    <loc>__SITE__zh-TW/changelog/</loc>
+    <lastmod>__DATE__</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="__SITE__changelog/"/>
+    <xhtml:link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/"/>
+  </url>
 </urlset>

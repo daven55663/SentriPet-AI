@@ -1,0 +1,167 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What's new in SentriPet — release history and what comes next</title>
+<meta name="description" content="What every SentriPet version added and fixed, and what comes next: phone widgets, winget, more AI tools.">
+<link rel="canonical" href="__SITE__changelog/">
+<link rel="alternate" hreflang="en" href="__SITE__changelog/">
+<link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/">
+<link rel="alternate" hreflang="x-default" href="__SITE__changelog/">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="SentriPet">
+<meta property="og:title" content="What's new in SentriPet">
+<meta property="og:description" content="What every version added, and what comes next.">
+<meta property="og:url" content="__SITE__changelog/">
+<meta property="og:image" content="__SITE__img/social-preview.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="theme-color" content="#0f1420">
+<link rel="icon" href="__SITE__favicon.ico">
+<link rel="stylesheet" href="__SITE__assets/style.css?v=__BUILD__">
+<!--analytics-->
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="__SITE__"><img src="__SITE__img/app.png" alt="" width="28" height="28">SentriPet</a>
+    <nav class="nav" aria-label="Main">
+      <a href="__SITE__#download">Download</a>
+      <a class="hide-m" href="__SITE__guide/">Guide</a>
+      <a href="https://github.com/daven55663/SentriPet-AI">GitHub</a>
+      <a class="lang" href="__SITE__zh-TW/changelog/" hreflang="zh-Hant" lang="zh-Hant">中文</a>
+    </nav>
+  </div>
+</header>
+
+<main class="page">
+  <h1>What's new</h1>
+  <p class="lead">What every version of SentriPet added and fixed, and what comes next. An installed pet asks you whether to update when a new version is out.</p>
+
+  <h2>Coming next</h2>
+  <ul class="plans">
+    <li>
+      <span class="status planned">Planned</span>
+      <h3>A phone app (SentriPet 3.0)</h3>
+      <p>Home-screen and lock-screen widgets on iPhone and Android with each AI's quota and reset countdown, and the desktop reminders (an AI is done, a quota runs low) as push notifications. The data comes encrypted from SentriPet on your computer; the phone reads no account data.</p>
+    </li>
+    <li>
+      <span class="status review">In review</span>
+      <h3>On winget, Windows' package manager</h3>
+      <p>Submitted to the winget repository; once it's accepted, <code>winget install daven55663.SentriPet</code> installs and updates it.</p>
+    </li>
+    <li>
+      <span class="status ongoing">Ongoing</span>
+      <h3>More AI tools</h3>
+      <p>Any new AI tool that keeps its quota on your computer gets added to the online list of AI tools, and installed pets recognise it the next day, without a new version.</p>
+    </li>
+    <li>
+      <span class="status exploring">Exploring</span>
+      <h3>Signed installers</h3>
+      <p>Code-signing the Windows and macOS packages, so installing no longer shows an "unidentified developer" warning.</p>
+    </li>
+  </ul>
+
+  <h2>Release history</h2>
+  <ol class="timeline">
+    <li>
+      <h3>2.8.0 <time datetime="2026-12-02">December 2, 2026</time></h3>
+      <ul>
+        <li>Reset credits: Codex's credits with their expiry dates; credits from other AIs can be added by hand, with a reminder before they expire</li>
+        <li>Claude's plan, such as Max 5x</li>
+        <li>xAI's Grok Build, with its weekly or monthly quota</li>
+        <li>Claude's estimate stays accurate after a change of model or plan</li>
+        <li>agy's (Gemini's) official quota; the list of known AI tools now updates from GitHub</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.8.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.7.1 <time datetime="2026-11-11">November 11, 2026</time></h3>
+      <ul><li>Fix: Claude's usage couldn't be read after a Claude desktop app update</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.7.1">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.7.0 <time datetime="2026-11-04">November 4, 2026</time></h3>
+      <ul>
+        <li>Automatic updates: SentriPet asks you when a new version is out</li>
+        <li>Custom themes can play GIF animations</li>
+        <li>Two pets when the desktop app and the terminal use different Claude accounts</li>
+        <li>The Gemini desktop app is recognised</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.7.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.6.0 <time datetime="2026-10-16">October 16, 2026</time></h3>
+      <ul>
+        <li>State picture editor: change a theme's pictures by dragging</li>
+        <li>New pet states "AI is done" and "use it up"</li>
+        <li>Fix for the live query of older Codex versions</li>
+      </ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.6.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.5.1 <time datetime="2026-10-08">October 8, 2026</time></h3>
+      <ul><li>Fix: Codex's own notify program stopped running after a Codex update</li><li>Fix: Claude's 5-hour estimate sometimes missed a reply</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.5.1">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.5.0 <time datetime="2026-10-08">October 8, 2026</time></h3>
+      <ul><li>Themes can bring their own lines</li><li>Card text can change with the mood</li><li>Fix for Claude's 5-hour reset time stuck in the past</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.5.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.4.1 <time datetime="2026-10-08">October 8, 2026</time></h3>
+      <ul><li>Fix: Claude's numbers stuck when the desktop app records usage less often</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.4.1">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.4.0 <time datetime="2026-09-30">September 30, 2026</time></h3>
+      <ul><li>Growing pets and achievements for planned use of your quota</li><li>Your own themes and lines</li><li>Several accounts, such as work and personal</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.4.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.3.1 <time datetime="2026-09-29">September 29, 2026</time></h3>
+      <ul><li>Fix: the hover card kept its language after a language change</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.3.1">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.3.0 <time datetime="2026-09-29">September 29, 2026</time></h3>
+      <ul><li>Usage report: tokens per day and their API-equivalent cost</li><li>A shareable weekly picture</li><li>The tray icon can show the quota left</li><li>usage.json and a page for streaming software</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.3.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.2.1 <time datetime="2026-09-29">September 29, 2026</time></h3>
+      <ul><li>A tidier right-click menu, with the quota use right in it</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.2.1">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.2.0 <time datetime="2026-09-29">September 29, 2026</time></h3>
+      <ul><li>A heads-up when an AI is done or waits for you</li><li>Run-out forecast and weekly quota use</li><li>Quiet hours</li><li>Much lower CPU use</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.2.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.1.0 <time datetime="2026-09-27">September 27, 2026</time></h3>
+      <ul><li>Claude Code's status line for the official usage and reset times</li><li>A tidier right-click menu</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.1.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>2.0.0 <time datetime="2026-09-27">September 27, 2026</time></h3>
+      <ul><li>Windows moves to the cross-platform version: one program for all three systems</li><li>The little jelly in the tray</li><li>About 110 to 130 MB of memory and under 1% CPU</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v2.0.0">Full release notes</a>
+    </li>
+    <li>
+      <h3>1.4.0 <time datetime="2026-09-27">September 27, 2026</time></h3>
+      <ul><li>The first macOS and Linux versions</li><li>English, 繁體中文, 简体中文, 日本語 and 한국어</li></ul>
+      <a class="full" href="https://github.com/daven55663/SentriPet-AI/releases/tag/v1.4.0">Full release notes</a>
+    </li>
+  </ol>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 歐育典, <a href="https://github.com/daven55663/SentriPet-AI/blob/main/LICENSE">GPL-3.0-or-later</a></span>
+    <nav aria-label="Footer"><a href="__SITE__">Home</a><a href="https://github.com/daven55663/SentriPet-AI/releases">Releases</a><a href="https://www.paypal.com/paypalme/OUTIEN" rel="noopener">Donate</a><a href="__SITE__zh-TW/changelog/" hreflang="zh-Hant">繁體中文</a></nav>
+  </div>
+</footer>
+</body>
+</html>
