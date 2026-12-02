@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">AI の残量</string>
-    <string name="widget_description">各 AI の残りとリセット時刻</string>
+    <string name="widget_description">主な AI の残りをリングで表示</string>
     <string name="widget_not_paired">SentriPet を開いてパソコンとペアリング</string>
     <string name="no_data_yet">まだデータがありません</string>
     <string name="pair_title">パソコンとペアリング</string>
-    <string name="pair_steps">パソコンで SentriPet の設定を開き、「スマホ」の「スマホと同期」をオンにして「QR コードを表示」を押してから、ここで読み取ってください。スマホはパソコンと同じ Wi-Fi に接続してください。</string>
     <string name="scan_qr">QR コードを読み取る</string>
     <string name="paste_label">またはペアリングのリンクを貼り付け</string>
     <string name="pair_button">ペアリング</string>
@@ -21,7 +20,6 @@
     <string name="problem_unreachable">パソコンにつながりません。スマホは同じ Wi-Fi にありますか？パソコンの SentriPet は起動していて、スマホとの同期はオンですか？</string>
     <string name="problem_unauthorized">パソコンの鍵が新しくなりました。QR コードを読み取り直してください。</string>
     <string name="problem_not_ready">パソコンの SentriPet はまだ起動中です。少し待ってからもう一度お試しください。</string>
-    <string name="left">残り %1$s</string>
     <string name="resets_at">%1$s にリセット · あと %2$s</string>
     <string name="resets_short">↻ %1$s</string>
     <string name="has_reset">リセット済み</string>
@@ -43,4 +41,16 @@
     <string name="window_week">毎週</string>
     <string name="window_month">毎月</string>
     <string name="add_widget">ホーム画面に追加</string>
+    <string name="pair_step_1">パソコンで SentriPet の設定を開き、「スマホ」の「スマホと同期」をオンにします。</string>
+    <string name="pair_step_2">「QR コードを表示」を押し、下のボタンで読み取ります。</string>
+    <string name="pair_step_3">スマホはパソコンと同じ Wi-Fi に接続してください。</string>
+    <string name="main_title">概要</string>
+    <string name="edit">編集</string>
+    <string name="done">完了</string>
+    <string name="details_title">AI ごとの残り</string>
+    <string name="pick_title">メインの AI</string>
+    <string name="pick_hint">%1$d 個まで選べます。上部とウィジェットに表示されます。</string>
+    <string name="unpair_title">%1$s とのペアリングを解除しますか？</string>
+    <string name="unpair_body">このパソコンと保存した使用量をスマホから削除します。もう一度ペアリングするには QR コードを読み取り直してください。</string>
+    <string name="cancel">キャンセル</string>
 </resources>

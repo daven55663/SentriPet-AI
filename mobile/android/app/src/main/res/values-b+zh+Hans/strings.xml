@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">AI 额度</string>
-    <string name="widget_description">各 AI 剩余的额度与重置时间</string>
+    <string name="widget_description">用圆环显示主要 AI 剩余的额度</string>
     <string name="widget_not_paired">打开 SentriPet 与电脑配对</string>
     <string name="no_data_yet">还没有数据</string>
     <string name="pair_title">与电脑配对</string>
-    <string name="pair_steps">在电脑上打开 SentriPet 的设置页，在“手机”区块打开“手机同步”，再按“显示 QR 码”，然后在这里扫描。手机要和电脑连同一个 Wi-Fi。</string>
     <string name="scan_qr">扫描 QR 码</string>
     <string name="paste_label">或粘贴配对链接</string>
     <string name="pair_button">配对</string>
@@ -21,7 +20,6 @@
     <string name="problem_unreachable">连不到电脑。手机和电脑是否连同一个 Wi-Fi？电脑上的 SentriPet 是否开着，而且打开了手机同步？</string>
     <string name="problem_unauthorized">电脑换了新的密钥：请重新扫描它的 QR 码。</string>
     <string name="problem_not_ready">电脑上的 SentriPet 还在启动，请稍后再试。</string>
-    <string name="left">剩 %1$s</string>
     <string name="resets_at">%1$s 重置 · 还有 %2$s</string>
     <string name="resets_short">↻ %1$s</string>
     <string name="has_reset">已重置</string>
@@ -43,4 +41,16 @@
     <string name="window_week">每周</string>
     <string name="window_month">每月</string>
     <string name="add_widget">添加到主屏幕</string>
+    <string name="pair_step_1">在电脑上打开 SentriPet 的设置页，在“手机”区块打开“手机同步”。</string>
+    <string name="pair_step_2">按“显示 QR 码”，再用下方的按钮扫描。</string>
+    <string name="pair_step_3">手机要和电脑连同一个 Wi-Fi。</string>
+    <string name="main_title">总览</string>
+    <string name="edit">编辑</string>
+    <string name="done">完成</string>
+    <string name="details_title">各 AI 用量</string>
+    <string name="pick_title">主要的 AI</string>
+    <string name="pick_hint">最多选 %1$d 个，会显示在最上方和主屏幕小组件中。</string>
+    <string name="unpair_title">要解除与 %1$s 的配对吗？</string>
+    <string name="unpair_body">手机会忘记这台电脑和已保存的用量。要再次配对，重新扫描 QR 码即可。</string>
+    <string name="cancel">取消</string>
 </resources>

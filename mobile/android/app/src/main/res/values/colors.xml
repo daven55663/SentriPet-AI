@@ -1,4 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <color name="ic_launcher_background">#1B1E26</color>
+    <!-- iOS-like light colours (values-night has the dark ones) -->
+    <color name="app_background">#F2F2F7</color>
+    <color name="widget_background">#FFFFFF</color>
+    <color name="widget_label">#000000</color>
 </resources>

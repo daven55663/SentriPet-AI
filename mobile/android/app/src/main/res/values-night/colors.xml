@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="app_background">#000000</color>
+    <color name="widget_background">#1C1C1E</color>
+    <color name="widget_label">#FFFFFF</color>
+</resources>

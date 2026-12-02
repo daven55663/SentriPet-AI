@@ -2,38 +2,51 @@
 <!-- What the widget picker shows (Android 12+): the widget with example numbers. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent" android:layout_height="match_parent"
-    android:orientation="vertical" android:background="@drawable/widget_preview_bg"
-    android:paddingStart="12dp" android:paddingEnd="12dp" android:paddingTop="10dp" android:paddingBottom="10dp">
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FFD97757" android:textSize="10sp" />
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Claude" android:textColor="#FFE8EAF0" android:textSize="13sp" android:maxLines="1" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="66%" android:textColor="#FF45D1A0" android:textSize="14sp" android:textStyle="bold" />
+    android:orientation="vertical" android:background="@drawable/widget_background" android:padding="10dp">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="46dp" android:layout_height="46dp">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_preview_ring_66" android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                    android:text="66%" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+            </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:text="Claude" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="46dp" android:layout_height="46dp">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_preview_ring_77" android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                    android:text="77%" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+            </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:text="Codex" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:maxLines="1" />
+        </LinearLayout>
     </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="6dp"
-        android:orientation="horizontal" android:background="@drawable/widget_preview_track">
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="66" android:orientation="horizontal" android:background="@drawable/widget_preview_fill" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="34" android:orientation="horizontal" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FF7B83FF" android:textSize="10sp" />
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Codex" android:textColor="#FFE8EAF0" android:textSize="13sp" android:maxLines="1" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="77%" android:textColor="#FF45D1A0" android:textSize="14sp" android:textStyle="bold" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="6dp"
-        android:orientation="horizontal" android:background="@drawable/widget_preview_track">
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="77" android:orientation="horizontal" android:background="@drawable/widget_preview_fill" />
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="23" android:orientation="horizontal" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
-        android:orientation="horizontal" android:gravity="center_vertical">
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="●" android:textColor="#FFB07CFF" android:textSize="10sp" />
-        <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content" android:layout_marginStart="6dp" android:text="Copilot" android:textColor="#FFE8EAF0" android:textSize="13sp" android:maxLines="1" />
-        <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="100%" android:textColor="#FF45D1A0" android:textSize="14sp" android:textStyle="bold" />
-    </LinearLayout>
-    <LinearLayout android:layout_width="match_parent" android:layout_height="4dp" android:layout_marginBottom="6dp"
-        android:orientation="horizontal" android:background="@drawable/widget_preview_track">
-        <LinearLayout android:layout_width="0dp" android:layout_height="match_parent" android:layout_weight="100" android:orientation="horizontal" android:background="@drawable/widget_preview_fill" />
+    <LinearLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1"
+        android:orientation="horizontal" android:gravity="center_vertical" android:baselineAligned="false">
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="46dp" android:layout_height="46dp">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_preview_ring_100" android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                    android:text="100%" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+            </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:text="Copilot" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:maxLines="1" />
+        </LinearLayout>
+        <LinearLayout android:layout_width="0dp" android:layout_height="wrap_content" android:layout_weight="1"
+            android:orientation="vertical" android:gravity="center_horizontal">
+            <FrameLayout android:layout_width="46dp" android:layout_height="46dp">
+                <ImageView android:layout_width="match_parent" android:layout_height="match_parent" android:src="@drawable/widget_preview_ring_22" android:importantForAccessibility="no" />
+                <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_gravity="center"
+                    android:text="22%" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" />
+            </FrameLayout>
+            <TextView android:layout_width="wrap_content" android:layout_height="wrap_content" android:layout_marginTop="3dp"
+                android:text="Gemini" android:textColor="@color/widget_label" android:textSize="11sp" android:fontFamily="sans-serif-medium" android:maxLines="1" />
+        </LinearLayout>
     </LinearLayout>
 </LinearLayout>

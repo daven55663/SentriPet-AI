@@ -1,11 +1,10 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="widget_name">AI 額度</string>
-    <string name="widget_description">各 AI 剩下的額度與重置時間</string>
+    <string name="widget_description">以圓環顯示主要 AI 剩下的額度</string>
     <string name="widget_not_paired">打開 SentriPet 與電腦配對</string>
     <string name="no_data_yet">還沒有資料</string>
     <string name="pair_title">與電腦配對</string>
-    <string name="pair_steps">在電腦上打開 SentriPet 的設定頁，在「手機」區塊打開「手機同步」，再按「顯示 QR code」，然後在這裡掃描。手機要和電腦連同一個 Wi-Fi。</string>
     <string name="scan_qr">掃描 QR code</string>
     <string name="paste_label">或貼上配對連結</string>
     <string name="pair_button">配對</string>
@@ -21,7 +20,6 @@
     <string name="problem_unreachable">連不到電腦。手機和電腦是否連同一個 Wi-Fi？電腦上的 SentriPet 是否開著，而且打開了手機同步？</string>
     <string name="problem_unauthorized">電腦換了新的金鑰：請重新掃描它的 QR code。</string>
     <string name="problem_not_ready">電腦上的 SentriPet 還在啟動，請稍後再試。</string>
-    <string name="left">剩 %1$s</string>
     <string name="resets_at">%1$s 重置 · 還有 %2$s</string>
     <string name="resets_short">↻ %1$s</string>
     <string name="has_reset">已重置</string>
@@ -43,4 +41,16 @@
     <string name="window_week">每週</string>
     <string name="window_month">每月</string>
     <string name="add_widget">加到主畫面</string>
+    <string name="pair_step_1">在電腦上打開 SentriPet 的設定頁，在「手機」區塊打開「手機同步」。</string>
+    <string name="pair_step_2">按「顯示 QR code」，再用下方的按鈕掃描。</string>
+    <string name="pair_step_3">手機要和電腦連同一個 Wi-Fi。</string>
+    <string name="main_title">總覽</string>
+    <string name="edit">編輯</string>
+    <string name="done">完成</string>
+    <string name="details_title">各 AI 用量</string>
+    <string name="pick_title">主要的 AI</string>
+    <string name="pick_hint">最多選 %1$d 個，會顯示在最上方與桌面小工具。</string>
+    <string name="unpair_title">要解除與 %1$s 的配對嗎？</string>
+    <string name="unpair_body">手機會忘記這台電腦和已存的用量。要再配對，重新掃描 QR code 即可。</string>
+    <string name="cancel">取消</string>
 </resources>

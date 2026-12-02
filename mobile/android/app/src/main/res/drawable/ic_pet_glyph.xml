@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The jelly pet in white (the launcher icon's body and face), drawn on each AI's colour in the app's lists. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="20dp"
+    android:viewportWidth="84"
+    android:viewportHeight="70">
+    <group android:translateX="2" android:translateY="2">
+        <path
+            android:fillColor="#FFFFFF"
+            android:pathData="M 14,66 C 4,66 0,58 0,48 C 0,20 18,0 40,0 C 62,0 80,20 80,48 C 80,58 76,66 66,66 Z" />
+        <path
+            android:fillColor="#2B211E"
+            android:pathData="M 22.2,34 a 5,6 0 1,0 10,0 a 5,6 0 1,0 -10,0 Z" />
+        <path
+            android:fillColor="#2B211E"
+            android:pathData="M 47.8,34 a 5,6 0 1,0 10,0 a 5,6 0 1,0 -10,0 Z" />
+        <path
+            android:strokeColor="#2B211E"
+            android:strokeWidth="3"
+            android:strokeLineCap="round"
+            android:pathData="M 34.5,45 Q 40,50.5 45.5,45" />
+    </group>
+</vector>

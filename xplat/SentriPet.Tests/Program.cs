@@ -17,7 +17,7 @@ namespace SentriPet
             // the Codex tests start this program again as a stand-in for "codex app-server"
             if (args.Length > 0 && args[0] == "--fake-codex-app-server")
                 return FakeCodexServer.Run(args.Length > 1 ? args[1] : null, Array.IndexOf(args, "--unit-params") > 1);
-            // --phone-demo PORT SECONDS [HOST]: the desktop's real phone server, on this computer only, with the sample numbers —
+            // --phone-demo PORT SECONDS [HOST] [a|b|c|mix]: the desktop's real phone server, on this computer only, with the sample numbers —
             // for trying the phone apps in an emulator (Android reaches this computer as 10.0.2.2) without a firewall prompt
             if (args.Length > 0 && args[0] == "--phone-demo")
                 return PhoneDemo.Run(args);
@@ -58,6 +58,8 @@ namespace SentriPet
             int port = args.Length > 1 ? int.Parse(args[1]) : PhoneServer.DefaultPort;
             int seconds = args.Length > 2 ? int.Parse(args[2]) : 600;
             string host = args.Length > 3 ? args[3] : "10.0.2.2";
+            // the sample set: a (default), b (running low), c (about to expire unused), mix (a plus b's Gemini and an AI without numbers)
+            string set = args.Length > 4 ? args[4] : "a";
             string file = Path.Combine(Path.GetTempPath(), "SentriPet-phone-demo.json");
             var sync = new PhoneSync(file, System.Net.IPAddress.Loopback);
             sync.Apply(true, true, port, DateTime.UtcNow);
@@ -71,7 +73,8 @@ namespace SentriPet
             {
                 // the sample numbers, with reset times moving along with the clock
                 var now = DateTime.UtcNow;
-                var views = MockData.A();
+                var views = set == "b" ? MockData.B() : set == "c" ? MockData.C() : MockData.A();
+                if (set == "mix") views.AddRange(MockData.B().GetRange(2, 2));
                 var events = new System.Collections.Generic.List<AgentEvent> { new AgentEvent { Source = "claude", Kind = AgentEvent.Done, At = now.AddMinutes(-3), Seconds = 184 } };
                 sync.Update(views, events, lan, now);
                 System.Threading.Thread.Sleep(1000);
