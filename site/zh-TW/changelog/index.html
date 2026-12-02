@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SentriPet 更新紀錄與未來規劃｜每一版新增了什麼</title>
-<meta name="description" content="SentriPet 每一版新增的功能與修正，以及接下來的規劃：手機版小工具、winget 上架、接上更多 AI 工具。">
+<meta name="description" content="SentriPet 每一版新增的功能與修正、3.0 手機版的進度報告，以及接下來的規劃。">
 <link rel="canonical" href="__SITE__zh-TW/changelog/">
 <link rel="alternate" hreflang="en" href="__SITE__changelog/">
 <link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/">
@@ -38,12 +38,42 @@
   <h1>更新紀錄<wbr>與未來規劃</h1>
   <p class="lead">SentriPet 每一版新增了什麼、修正了什麼，以及接下來要做的事。已經安裝的桌寵會在新版推出時主動詢問你要不要更新。</p>
 
+  <section class="report" id="phone-progress">
+    <h2>進度報告：SentriPet 3.0 手機版</h2>
+    <p class="when"><time datetime="2026-12-03">2026 年 12 月 3 日</time></p>
+    <p>Android 與 iPhone 的手機 App 已經能在 Android 模擬器與 iPhone 模擬器上從頭到尾使用。在電腦上掃一次 QR code 配對後，手機就以用量環顯示各 AI 剩下的額度與每個額度的重置倒數，主畫面也能放小工具，iPhone 另有鎖定畫面小工具。</p>
+    <img class="phones" src="__SITE__img/phone-app.png" alt="iPhone App：主要 AI 的用量環、各額度的重置時間，以及「在外面也能看」的設定" width="1076" height="1131" loading="lazy">
+    <ul class="ticks">
+      <li><b>在外面也能看。</b>電腦把端對端加密的副本放到只看得到密文的中繼，手機用行動數據時數字也會更新。手機每次回到你的 Wi-Fi 就自動延長，最晚每 14 天一次。</li>
+      <li><b>做完通知。</b>Claude Code 或 Codex 做完、等你回應時，手機會收到通知；內容全程加密，由手機以自己的語言顯示。</li>
+      <li><b>測試。</b>每次修改都在 GitHub 的 Windows、macOS、Linux 與 iPhone 模擬器上自動測試，Android App 也在模擬器上實際試用，兩者都連接真正的桌面版與本機中繼。</li>
+    </ul>
+
+    <h3>讓它早日裝到你的手機上</h3>
+    <p>要放到真的手機上，剩下的幾項都需要花錢。收到的贊助只用在這些費用上，SentriPet 仍然免費開源，不會有付費才能用的功能。</p>
+    <table class="costs">
+      <thead><tr><th>用途</th><th>費用</th><th>能做到什麼</th></tr></thead>
+      <tbody>
+        <tr><td>Apple Developer Program</td><td>每年 99 美元</td><td>iPhone 通知、TestFlight 與 App Store；macOS 版不再出現「無法辨識的開發者」</td></tr>
+        <tr><td>一台 Mac（二手 Mac mini 即可）</td><td>一次</td><td>建置 iPhone App，並在實體 iPhone 上測試</td></tr>
+        <tr><td>Google Play 開發者帳號</td><td>一次 25 美元</td><td>在 Google Play 上架 Android App</td></tr>
+        <tr><td>中繼的付費方案</td><td>每月 5 美元起</td><td>使用「在外面也能看」的人超過約兩百人時需要</td></tr>
+        <tr><td>Windows 程式碼簽章</td><td>每年的憑證費用</td><td>安裝時不再出現 SmartScreen 警告</td></tr>
+      </tbody>
+    </table>
+    <div class="buttons">
+      <a class="btn primary rgb" href="https://www.paypal.com/paypalme/OUTIEN" rel="noopener">用 PayPal 斗內</a>
+      <a class="btn" href="https://github.com/daven55663/SentriPet-AI/issues/56">我願意贊助，或想用手機版</a>
+    </div>
+    <p class="fine">不論個人或公司，願意贊助其中一項（例如 Apple 會員或 Mac），或只是想用手機版，都歡迎到 <a href="https://github.com/daven55663/SentriPet-AI/issues/56">#56</a> 留言或按 👍，讓我們知道手機版值得完成。台灣的 PayPal 帳號之間無法互相付款，台灣的朋友可以先留言表達意願。</p>
+  </section>
+
   <h2>接下來</h2>
   <ul class="plans">
     <li>
-      <span class="status planned">規劃中</span>
+      <span class="status building">開發中</span>
       <h3>手機版（SentriPet 3.0）</h3>
-      <p>在 iPhone 與 Android 的主畫面、鎖定畫面小工具上看到各 AI 剩下的額度與重置倒數，桌面版的提醒（AI 做完了、額度快用完）也會推播到手機。資料由電腦上的 SentriPet 加密後傳送，手機不讀取任何帳號資料。</p>
+      <p>Android 與 iPhone App 已能在模擬器上使用（見上方的<a href="#phone-progress">進度報告</a>），接下來是實體手機測試、讓中繼上線，以及在動態島顯示 5 小時額度的倒數。資料由電腦上的 SentriPet 加密後傳送，手機不讀取任何帳號資料。</p>
     </li>
     <li>
       <span class="status review">審核中</span>
@@ -58,7 +88,7 @@
     <li>
       <span class="status exploring">評估中</span>
       <h3>安裝檔<wbr>加上數位簽章</h3>
-      <p>替 Windows 與 macOS 的安裝檔加上數位簽章，安裝時就不會再出現「無法辨識的開發者」警告。</p>
+      <p>替 Windows 與 macOS 的安裝檔加上數位簽章，安裝時就不會再出現「無法辨識的開發者」警告，這也是上方<a href="#phone-progress">贊助</a>會用到的項目。</p>
     </li>
   </ul>
 

@@ -507,6 +507,9 @@ iPhone 的動態島會顯示 5 小時額度的倒數，Claude Code 或 Codex 做
 加密後送到手機：同一個 Wi-Fi 時直接傳，在外面時經過只看得到密文的中繼；手機同步預設關閉，要你自己開啟才會傳送。
 各階段的內容與進度見 [3.0 開發路線圖](https://github.com/daven55663/SentriPet-AI/issues/47)，有想法歡迎到那裡留言。
 
+Android 與 iPhone App 已能在模擬器上使用（[進度報告](https://daven55663.github.io/SentriPet-AI/zh-TW/changelog/#phone-progress)）。
+要裝到真的手機上，剩下的項目需要費用，列在 [#56](https://github.com/daven55663/SentriPet-AI/issues/56)；到那裡按 👍 或留言，讓我們知道手機版值得完成。
+
 ## 支持開發
 
 SentriPet 免費開源，由一個人開發與維護。覺得好用的話，可以透過 [PayPal](https://www.paypal.com/paypalme/OUTIEN) 斗內支持開發；這是自願贊助，

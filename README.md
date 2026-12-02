@@ -522,6 +522,11 @@ or Codex is done. Your computer stays the source: it sends the phone an encrypte
 through a relay that only sees ciphertext, and phone sync stays off until you turn it on. The phases and their progress
 are in the [3.0 roadmap](https://github.com/daven55663/SentriPet-AI/issues/47) — ideas are welcome there.
 
+The Android and iPhone apps already work on the emulator and the simulator
+([progress report](https://daven55663.github.io/SentriPet-AI/changelog/#phone-progress)). What is left to put them on
+real phones costs money; [#56](https://github.com/daven55663/SentriPet-AI/issues/56) lists it, and a 👍 or a comment
+there shows whether the phone apps are worth finishing.
+
 ## Support SentriPet
 
 SentriPet is free and open source, made by one developer. If it saves you time, you can support its development

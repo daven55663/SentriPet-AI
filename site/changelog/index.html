@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>What's new in SentriPet — release history and what comes next</title>
-<meta name="description" content="What every SentriPet version added and fixed, and what comes next: phone widgets, winget, more AI tools.">
+<meta name="description" content="What every SentriPet version added and fixed, the progress of the SentriPet 3.0 phone apps, and what comes next.">
 <link rel="canonical" href="__SITE__changelog/">
 <link rel="alternate" hreflang="en" href="__SITE__changelog/">
 <link rel="alternate" hreflang="zh-Hant" href="__SITE__zh-TW/changelog/">
@@ -38,12 +38,42 @@
   <h1>What's new</h1>
   <p class="lead">What every version of SentriPet added and fixed, and what comes next. An installed pet asks you whether to update when a new version is out.</p>
 
+  <section class="report" id="phone-progress">
+    <h2>Progress report: SentriPet 3.0 on your phone</h2>
+    <p class="when"><time datetime="2026-12-03">December 3, 2026</time></p>
+    <p>The phone apps for Android and iPhone now work from start to finish on the Android emulator and the iPhone simulator. You scan the QR code on your computer once; from then on the phone shows each AI's quota as rings, every limit with its reset countdown, and widgets on the home screen (and on the lock screen of an iPhone).</p>
+    <img class="phones" src="__SITE__img/en/phone-app.png" alt="The iPhone app: the main AIs as rings with every limit and its reset, and the away-from-home section in dark mode" width="1076" height="1131" loading="lazy">
+    <ul class="ticks">
+      <li><b>Away from home.</b> Your computer leaves an end-to-end encrypted copy on a relay that only ever sees ciphertext, so the numbers keep updating on mobile data. The phone renews its access by itself whenever it is back on your Wi-Fi, at least once every 14 days.</li>
+      <li><b>"It's done" notifications.</b> When Claude Code or Codex finishes or waits for you, the phone gets a notification, encrypted end to end and written in the phone's own language.</li>
+      <li><b>Tested.</b> Every change is checked on GitHub's Windows, macOS and Linux machines and on the iPhone simulator; the Android app was tried on the emulator. Both run against the real desktop app and a local relay.</li>
+    </ul>
+
+    <h3>Help it reach your phone</h3>
+    <p>What's left to put the apps on real phones costs money. Whatever comes in goes to these costs, and SentriPet stays free and open source, with nothing behind a paywall.</p>
+    <table class="costs">
+      <thead><tr><th>For</th><th>Cost</th><th>What it unlocks</th></tr></thead>
+      <tbody>
+        <tr><td>Apple Developer Program</td><td>99 USD a year</td><td>Notifications on the iPhone, TestFlight and the App Store; Mac packages without the "unidentified developer" warning</td></tr>
+        <tr><td>A Mac (a used Mac mini is enough)</td><td>once</td><td>Building the iPhone app and trying it on a real iPhone</td></tr>
+        <tr><td>Google Play developer account</td><td>25 USD once</td><td>The Android app on Google Play</td></tr>
+        <tr><td>The relay's paid plan</td><td>from 5 USD a month</td><td>Needed once more than about 200 people use away from home</td></tr>
+        <tr><td>Code signing for Windows</td><td>a yearly certificate</td><td>Installing without the SmartScreen warning</td></tr>
+      </tbody>
+    </table>
+    <div class="buttons">
+      <a class="btn primary rgb" href="https://www.paypal.com/paypalme/OUTIEN" rel="noopener">Donate with PayPal</a>
+      <a class="btn" href="https://github.com/daven55663/SentriPet-AI/issues/56">I'd sponsor a part, or I'd use it</a>
+    </div>
+    <p class="fine">Would you or your company sponsor a part, such as the Apple membership or the Mac? Or would you just use the phone app? Leave a comment or a 👍 on <a href="https://github.com/daven55663/SentriPet-AI/issues/56">issue #56</a>; it shows whether the phone apps are worth finishing.</p>
+  </section>
+
   <h2>Coming next</h2>
   <ul class="plans">
     <li>
-      <span class="status planned">Planned</span>
+      <span class="status building">In development</span>
       <h3>A phone app (SentriPet 3.0)</h3>
-      <p>Home-screen and lock-screen widgets on iPhone and Android with each AI's quota and reset countdown, and the desktop reminders (an AI is done, a quota runs low) as push notifications. The data comes encrypted from SentriPet on your computer; the phone reads no account data.</p>
+      <p>The Android and iPhone apps work on the emulator and the simulator (see the <a href="#phone-progress">progress report</a>). Next: real phones, the relay online, and the 5-hour countdown in the Dynamic Island. The data comes encrypted from SentriPet on your computer; the phone reads no account data.</p>
     </li>
     <li>
       <span class="status review">In review</span>
@@ -58,7 +88,7 @@
     <li>
       <span class="status exploring">Exploring</span>
       <h3>Signed installers</h3>
-      <p>Code-signing the Windows and macOS packages, so installing no longer shows an "unidentified developer" warning.</p>
+      <p>Code-signing the Windows and macOS packages, so installing no longer shows an "unidentified developer" warning. Part of what the <a href="#phone-progress">funding above</a> would pay for.</p>
     </li>
   </ul>
 

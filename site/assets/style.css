@@ -314,6 +314,32 @@ footer a { color: var(--mist); }
 .status.review { color: #fbbf24; border-color: rgba(251, 191, 36, 0.4); }
 .status.ongoing { color: var(--mint); border-color: rgba(69, 209, 160, 0.4); }
 .status.exploring { color: var(--faint); border-color: var(--line); }
+.status.building { color: var(--apricot); border-color: rgba(240, 163, 94, 0.45); }
+
+/* the 3.0 progress report: the phones, what works, and what funding would pay for */
+.head p + p { margin-top: 12px; }
+.report { scroll-margin-top: 84px; }
+.report p { color: var(--mist); max-width: var(--read); }
+.report .when { color: var(--faint); font-size: 14px; margin: -12px 0 14px; }
+.report h3 { font-family: var(--display); font-size: 22px; letter-spacing: -0.01em; margin: 34px 0 10px; }
+.report .buttons { justify-content: flex-start; margin: 6px 0 4px; }
+.report .fine { margin-top: 14px; }
+.phones { display: block; width: 100%; max-width: 540px; height: auto; margin: 28px auto; }
+.ticks { padding-left: 20px; color: var(--mist); max-width: var(--read); }
+.ticks li { margin: 9px 0; }
+.ticks b { color: var(--text); }
+.costs { width: 100%; border-collapse: collapse; margin: 16px 0 24px; font-size: 15px; }
+.costs th, .costs td { text-align: left; vertical-align: top; padding: 10px 12px; border-bottom: 1px solid var(--line); }
+.costs th { color: var(--faint); font-size: 13px; font-weight: 600; }
+.costs td { color: var(--mist); }
+.costs td:first-child { color: var(--text); font-weight: 600; }
+.costs td:nth-child(2) { white-space: nowrap; }
+@media (max-width: 640px) {
+  .costs thead { display: none; }
+  .costs, .costs tbody, .costs tr, .costs td { display: block; }
+  .costs tr { padding: 10px 0; border-bottom: 1px solid var(--line); }
+  .costs td { border: 0; padding: 2px 0; white-space: normal; }
+}
 .timeline { list-style: none; padding: 0; margin: 0; position: relative; }
 .timeline::before { content: ""; position: absolute; left: 7px; top: 10px; bottom: 10px; width: 2px; background: var(--line); }
 .timeline > li { position: relative; padding: 0 0 34px 36px; }
