@@ -1,9 +1,9 @@
 cask "sentripet" do
   arch arm: "arm64", intel: "x64"
 
-  version "2.7.1"
-  sha256 arm:   "1139e4d3897110aa222a0e43afb92bc55100901c3f8e74d57b7e3124c89d0689",
-         intel: "1f19eaa40bad6a3dfdbb873cf430ae4130ff14dfbe1ca0fd417420faee6ceaec"
+  version "2.8.0"
+  sha256 arm:   "c5760b6d06961b0cf341a9f0b2bc1d486d547421c58ff0be9ed91410e734fb63",
+         intel: "be7d0f5ff783f0b9b4cadf2a72b0ba6a1df7945474948b0438be614858754c8a"
 
   url "https://github.com/daven55663/SentriPet-AI/releases/download/v#{version}/SentriPet-#{version}-osx-#{arch}.zip"
   name "SentriPet"
