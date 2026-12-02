@@ -480,34 +480,115 @@ namespace SentriPet
         /// in the same window, the rise in the percentage against the tokens used in between. A 5-hour window needs
         /// samples less than 3 hours apart; a weekly one can use samples up to a day apart — recent versions of the
         /// desktop app write a sample only now and then (mostly when it starts), not every 15 minutes any more.
+        /// A 5-hour window seldom gets two samples that close (the limit is hit, or it resets in between): it then takes
+        /// the weekly fit times <see cref="FiveHourPerWeekly"/>, both counting the same replies.
         /// When there is nothing new to fit on, the last fit is used (kept in claude-calibration.json): without it
         /// the estimate stopped, and the pet showed the last desktop sample for hours.
         /// </summary>
         double? Calibrate(List<Sample> ss, string key, int window, string store = null)
         {
+            store = store ?? key;
+            double k = Fit(Pairs(ss, key, window));
+            if (k <= 0 && window < 1440)
+            {
+                string ratioStore = (store.EndsWith(key, StringComparison.Ordinal) ? store.Substring(0, store.Length - key.Length) : "") + "fh/sd";
+                double? r = FiveHourPerWeekly(ss, key);
+                if (r.HasValue) SaveCalibration(ratioStore, r.Value);
+                else r = SavedCalibration(ratioStore);
+                double weekly = Fit(Pairs(ss, "sd", 10080));
+                if (r.HasValue && weekly > 0) k = weekly * r.Value;
+            }
+            if (k > 0)
+            {
+                SaveCalibration(store, k);
+                return k;
+            }
+            return SavedCalibration(store);
+        }
+
+        /// <summary>
+        /// Consecutive readings in the same window, from the last 8 days: {weighted tokens in between, rise in %-points}.
+        /// A 5-hour window needs them less than 3 hours apart, a weekly one less than a day.
+        /// </summary>
+        List<double[]> Pairs(List<Sample> ss, string key, int window)
+        {
             long cutoff = Json.ToUnixMs(DateTime.UtcNow.AddDays(-CalibrationDays));
             long maxGap = (window >= 1440 ? 24 : 3) * 3600 * 1000L;
-            double num = 0, den = 0, rise = 0;
+            var pairs = new List<double[]>();
             for (int i = 1; i < ss.Count; i++)
             {
                 var a = ss[i - 1];
                 var b = ss[i];
                 if (b.T < cutoff || b.T - a.T > maxGap) continue;
+                if (!a.U.ContainsKey(key) || !b.U.ContainsKey(key)) continue;
                 double va = Val(a, key), vb = Val(b, key);
                 if (vb < va || va >= 100 || vb >= 100) continue;   // a reset in between, or capped at the limit
                 double w = usage.Sum(Json.FromUnix(a.T), Json.FromUnix(b.T));
                 if (w <= 0) continue;
-                num += w * (vb - va);
-                den += w * w;
-                rise += vb - va;
+                pairs.Add(new[] { w, vb - va });
             }
-            double k = den > 0 && rise >= 4 ? num / den : 0;   // (not enough evidence yet: 0)
-            if (k > 0)
+            return pairs;
+        }
+
+        /// <summary>Evidence a fit needs: the readings must have risen this many points in all.</summary>
+        internal const double MinRise = 4;
+
+        /// <summary>
+        /// %-points per weighted token from {tokens, rise} pairs, oldest first: least squares through zero (Σw·Δ / Σw²),
+        /// 0 until they rose <see cref="MinRise"/> points. When the pairs since some moment differ from the ones before it
+        /// by more than 2× (each side having risen that much), only the ones since count — the moment where they differ
+        /// most: the exchange rate changed. Another plan (Max instead of Pro makes every token worth a fifth), or the
+        /// limits themselves (user's history, #43: from one week to the next a token moved the weekly number 3.5× less);
+        /// 8 days of older pairs kept the estimate at the old rate for days. Rounding to whole percent moves a 4-point
+        /// rise by 25% at most, well inside 2×.
+        /// </summary>
+        internal static double Fit(List<double[]> pairs)
+        {
+            int n = pairs.Count;
+            var num = new double[n + 1];   // prefix sums
+            var den = new double[n + 1];
+            var rise = new double[n + 1];
+            for (int i = 0; i < n; i++)
             {
-                SaveCalibration(store ?? key, k);
-                return k;
+                num[i + 1] = num[i] + pairs[i][0] * pairs[i][1];
+                den[i + 1] = den[i] + pairs[i][0] * pairs[i][0];
+                rise[i + 1] = rise[i] + pairs[i][1];
             }
-            return SavedCalibration(store ?? key);
+            if (rise[n] < MinRise || den[n] <= 0) return 0;
+            double k = num[n] / den[n];
+            double best = Math.Log(2);
+            for (int j = 1; j < n; j++)
+            {
+                double rNum = num[n] - num[j], rDen = den[n] - den[j], rRise = rise[n] - rise[j];
+                if (rRise < MinRise || rise[j] < MinRise || rDen <= 0 || den[j] <= 0 || rNum <= 0 || num[j] <= 0) continue;
+                double recent = rNum / rDen, older = num[j] / den[j];
+                double score = Math.Abs(Math.Log(recent / older));
+                if (score > best) { best = score; k = recent; }
+            }
+            return k;
+        }
+
+        /// <summary>
+        /// How many 5-hour points one weekly point is (#43): both rise with the same replies, so between two readings in
+        /// one 5-hour window, neither capped nor reset, the rises compare directly — no token count needed. Newest first,
+        /// until the weekly side rose 10 points; null below 3. About 6.5 on Pro; a bigger plan scales both limits.
+        /// </summary>
+        internal static double? FiveHourPerWeekly(List<Sample> ss, string key = "fh")
+        {
+            double five = 0, week = 0;
+            const long maxGap = 3 * 3600 * 1000L;
+            for (int i = ss.Count - 1; i > 0 && week < 10; i--)
+            {
+                var a = ss[i - 1];
+                var b = ss[i];
+                if (b.T - a.T > maxGap) continue;
+                double fa, fb, sa, sb;
+                if (!a.U.TryGetValue(key, out fa) || !b.U.TryGetValue(key, out fb) || !a.U.TryGetValue("sd", out sa) || !b.U.TryGetValue("sd", out sb)) continue;
+                if (fb <= fa || sb < sa || fb >= 100 || sb >= 100) continue;   // nothing used, a reset in between, or capped
+                five += fb - fa;
+                week += sb - sa;
+            }
+            return week >= 3 ? five / week : (double?)null;
         }
 
         /// <summary>The last calibration per window (fh, sd…), so the estimate goes on when the desktop app writes no new samples.</summary>
@@ -732,7 +813,11 @@ namespace SentriPet
                 long nl = Math.Max(L, l), nh = Math.Min(H, h);
                 if (nl <= nh) { L = nl; H = nh; }   // inconsistent observations (e.g. a global reset) are ignored
             }
-            long est = (L + H) / 2;
+            // weekly limits reset on the hour, and the desktop app writes a sample when a limit resets: the last whole
+            // hour of a tight interval (its middle came out an hour early, 22:00 for a reset sampled at 23:00)
+            const long hour = 3600 * 1000L;
+            long est = H / hour * hour;
+            if (est < L || H - L > 6 * hour) est = (L + H) / 2;
             long lastT = ss[ss.Count - 1].T;
             while (est <= lastT) est += period;
             return Json.FromUnix(est);

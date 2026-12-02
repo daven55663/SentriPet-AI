@@ -381,6 +381,14 @@ The Claude desktop app's records don't include reset times, so SentriPet estimat
 Code status line for the official times, or type the time shown on Claude's *Settings → Usage* page once into
 *Settings → AI services → Claude weekly reset time* (e.g. `Thu 23:00`).
 
+**I changed my Claude plan (e.g. Pro to Max)**
+The percentages always come from Claude itself (the desktop app's records or the Claude Code status line), so they follow the
+new plan at once. Only the estimate between two records needs an exchange rate, how many tokens make one percentage point,
+which SentriPet fits on your own records of the last 8 days. When the records since some moment differ from the ones before by
+more than 2× (a new plan, or Claude changed its limits), only the newer ones count, so the estimate catches up after the
+desktop app's next record or two; with the status line connected, after a few Claude Code replies. Each model's tokens weigh
+what its API price says: the same tokens on Fable count 2.5× those on Opus 5.5.
+
 **The pet is in the way**
 Turn on *Click-through* in *Settings → Appearance* and clicks go straight through it (turn it off from the tray icon).
 You can also make it smaller or move it to another screen.
@@ -400,7 +408,7 @@ are the daily look for a new version and the download of its list of AI tools, b
 
 | AI | Source | How often |
 |---|---|---|
-| Claude | The Claude desktop app's own `plan-usage-history.json` (the same numbers as *Settings → Usage*), plus the token counts in Claude Code's local transcripts (numbers only, never the content); with the status line connected, the official usage and reset times Claude Code hands to it | The desktop app writes a sample now and then (it used to be every 15 minutes; recent versions write one mostly when they start); after it, SentriPet estimates from Claude Code's tokens, calibrated on your own samples of the last 8 days and kept for when there are no new ones (on the development machine about 1 percentage point off the official numbers); the status line updates after every Claude Code reply |
+| Claude | The Claude desktop app's own `plan-usage-history.json` (the same numbers as *Settings → Usage*), plus the token counts in Claude Code's local transcripts (numbers only, never the content); with the status line connected, the official usage and reset times Claude Code hands to it | The desktop app writes a sample now and then (it used to be every 15 minutes; recent versions write one mostly when they start); after it, SentriPet estimates from Claude Code's tokens, calibrated on your own samples of the last 8 days (each model's tokens weighted by its API price; after a change of plan only the samples since count; when the desktop app has no samples close enough together, the 5-hour rate follows from the weekly one) and kept for when there are no new ones (on the development machine, 17 hours after the desktop app's last sample, within 3 percentage points of the official numbers); the status line updates after every Claude Code reply |
 | Codex | The official `codex app-server` (`account/rateLimits/read`), plus the rate limits in `~/.codex/sessions` | Every 5 minutes by default; the local records update live while you use Codex |
 | Copilot | Copilot CLI's quota cache | When you use Copilot CLI |
 | Ollama | `http://127.0.0.1:11434` (no quota, shows the loaded models) | 30 seconds |

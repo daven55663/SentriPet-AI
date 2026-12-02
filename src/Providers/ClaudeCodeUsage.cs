@@ -93,15 +93,43 @@ namespace SentriPet
         public int Count { get { lock (gate) return events.Count; } }
 
         /// <summary>
-        /// Plan-usage weight of one reply: price-like ratios (output 5×, cache writes 1.25×) with cache reads at 2%.
-        /// Fitted against the desktop app's own 5-hour percentages: mean error ≈ 0.7 percentage points.
+        /// Plan-usage weight of one reply: price-like ratios (output 5×, cache writes 1.25×) with cache reads at 2%,
+        /// times <see cref="ModelFactor"/>. Fitted against the desktop app's own 5-hour percentages: mean error ≈ 0.7
+        /// percentage points.
         /// </summary>
         public static double Weight(string model, double input, double output, double cacheWrite, double cacheRead)
         {
-            string m = (model ?? "").ToLowerInvariant();
-            double mult = m.Contains("haiku") ? 0.2 : m.Contains("sonnet") ? 0.6 : 1.0;
-            return mult * (input + 5 * output + 1.25 * cacheWrite + 0.02 * cacheRead);
+            return ModelFactor(model) * (input + 5 * output + 1.25 * cacheWrite + 0.02 * cacheRead);
         }
+
+        static readonly Dictionary<string, double> factors = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+
+        /// <summary>
+        /// How much a model's tokens weigh on the plan: its API input price against Opus 4.5's $5 (prices.json) — Fable
+        /// 2×, Opus 5.5 0.8×, Sonnet 4.5 0.6×, Haiku 4.5 0.2×. Counting every non-Sonnet, non-Haiku model alike made a
+        /// day on Fable and a day on Opus 5.5 look the same, and the estimate ran 4× too high once the user went from one
+        /// to the other. A model the table doesn't know yet falls back on its family.
+        /// </summary>
+        internal static double ModelFactor(string model)
+        {
+            string m = model ?? "";
+            lock (factors)
+            {
+                double f;
+                if (factors.TryGetValue(m, out f)) return f;
+                var p = ApiPrices.For(m);
+                if (p != null && p.Input > 0) f = p.Input / 5.0;
+                else
+                {
+                    string l = m.ToLowerInvariant();
+                    f = l.Contains("haiku") ? 0.2 : l.Contains("sonnet") ? 0.6 : 1.0;
+                }
+                return factors[m] = f;
+            }
+        }
+
+        /// <summary>Forgets the factors (the price table was reloaded).</summary>
+        internal static void ForgetFactors() { lock (factors) factors.Clear(); }
 
         /// <summary>Reads what was appended since the last call. Cheap when nothing changed.</summary>
         public void Update()

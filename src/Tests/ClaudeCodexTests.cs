@@ -57,6 +57,7 @@ namespace SentriPet
                 Transcripts(t);
                 HistoryLocation(t);
                 History(t);
+                Rate(t);
                 Estimate(t);
                 TwoAccounts(t);
             }
@@ -128,13 +129,13 @@ namespace SentriPet
                 // the desktop app's account: 10% at its last sample, then 100k tokens in its Code tab
                 WriteHistory(history, new List<Dictionary<string, object>> { Sample(now.AddHours(-2), null, 10, 20) });
                 string desk = Path.Combine(root, "projects", "D--home", "desk.jsonl");
-                WriteLines(desk, new[] { From("claude-desktop", Reply("msg_d0", "req_d0", now.AddHours(-1), "claude-opus-4-1", 100000, 0, 0, 0, null)) });
+                WriteLines(desk, new[] { From("claude-desktop", Reply("msg_d0", "req_d0", now.AddHours(-1), "claude-opus-4-5", 100000, 0, 0, 0, null)) });
                 // the terminal's account: 300k tokens from claude and the SDK, and its own official numbers
                 string term = Path.Combine(root, "projects", "D--work", "cli.jsonl");
                 WriteLines(term, new[]
                 {
-                    From("cli", Reply("msg_c0", "req_c0", now.AddMinutes(-50), "claude-opus-4-1", 200000, 0, 0, 0, null)),
-                    From("sdk-cli", Reply("msg_c1", "req_c1", now.AddMinutes(-40), "claude-opus-4-1", 100000, 0, 0, 0, null)),
+                    From("cli", Reply("msg_c0", "req_c0", now.AddMinutes(-50), "claude-opus-4-5", 200000, 0, 0, 0, null)),
+                    From("sdk-cli", Reply("msg_c1", "req_c1", now.AddMinutes(-40), "claude-opus-4-5", 100000, 0, 0, 0, null)),
                 });
                 ClaudeStatusLine.Save(new ClaudeStatusLine.Data
                 {
@@ -176,7 +177,7 @@ namespace SentriPet
                 t.Check("註明是推算、比例是借來的", borrowed.Source == "即時推算" && borrowed.Note.Contains("借用"), borrowed.Note);
                 // …then with its own, once two readings in a window are far enough apart
                 File.Delete(ClaudeStatusLine.FileOverride);
-                WriteLines(Path.Combine(root, "projects", "D--sdk", "sdk.jsonl"), new[] { From("sdk-cli", Reply("msg_s0", "req_s0", now.AddMinutes(-80), "claude-opus-4-1", 1000000, 0, 0, 0, null)) });
+                WriteLines(Path.Combine(root, "projects", "D--sdk", "sdk.jsonl"), new[] { From("sdk-cli", Reply("msg_s0", "req_s0", now.AddMinutes(-80), "claude-opus-4-5", 1000000, 0, 0, 0, null)) });
                 ClaudeStatusLine.Save(new ClaudeStatusLine.Data { ObservedAt = now.AddMinutes(-100), FiveHour = new ClaudeStatusLine.Window { Used = 10, ResetsAt = now.AddHours(3) } });
                 ClaudeStatusLine.Save(new ClaudeStatusLine.Data { ObservedAt = now.AddMinutes(-60), FiveHour = new ClaudeStatusLine.Window { Used = 30, ResetsAt = now.AddHours(3) } });
                 t.Equal("每次的官方數字都留下來（校準用）", 2, ClaudeStatusLine.Load().History.Count);
@@ -212,9 +213,16 @@ namespace SentriPet
             t.Section("Claude Code 對話紀錄（只讀 token 數）");
             t.Run("ClaudeCodeUsage", () =>
             {
-                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 2%", 1000 + 500 + 125 + 20.0, ClaudeCodeUsage.Weight("claude-opus-4-1", 1000, 100, 100, 1000));
+                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 2%", 1000 + 500 + 125 + 20.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 1000, 100, 100, 1000));
                 t.Equal("加權：Sonnet 0.6 倍", 900.0, ClaudeCodeUsage.Weight("claude-sonnet-4-5", 1000, 100, 0, 0));
                 t.Equal("加權：Haiku 0.2 倍", 200.0, ClaudeCodeUsage.Weight("claude-haiku-4-5", 1000, 0, 0, 0));
+                // (#43) a model weighs what its API input price says against Opus 4.5's $5
+                t.Near("模型的份量：Fable 2 倍", 2, ClaudeCodeUsage.ModelFactor("claude-fable-5-1"), 1e-9);
+                t.Near("模型的份量：表上沒有的 Fable 新版，照同一系列（mythos-5-2 → mythos-5）", 2, ClaudeCodeUsage.ModelFactor("claude-mythos-5-2"), 1e-9);
+                t.Near("模型的份量：Opus 5.5 0.8 倍", 0.8, ClaudeCodeUsage.ModelFactor("claude-opus-5-5"), 1e-9);
+                t.Near("模型的份量：Opus 4.1 3 倍", 3, ClaudeCodeUsage.ModelFactor("claude-opus-4-1-20250805"), 1e-9);
+                t.Check("模型的份量：價格表不認得的照家族（Sonnet 0.6、Haiku 0.2、其他 1）",
+                        ClaudeCodeUsage.ModelFactor("claude-sonnet-9") == 0.6 && ClaudeCodeUsage.ModelFactor("claude-haiku-9") == 0.2 && ClaudeCodeUsage.ModelFactor("someone-else") == 1);
 
                 string root = t.TempDir("claude-config");
                 Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", root);
@@ -223,20 +231,20 @@ namespace SentriPet
                 string file = Path.Combine(root, "projects", "D--proj-a", "session-1.jsonl");
                 var lines = new List<string>
                 {
-                    Reply("msg_a1", "req_a1", now.AddMinutes(-60), "claude-opus-4-1", 1000, 100, 0, 0, "first block"),
-                    Reply("msg_a1", "req_a1", now.AddMinutes(-60), "claude-opus-4-1", 1000, 200, 0, 0, "second block, same reply"),
+                    Reply("msg_a1", "req_a1", now.AddMinutes(-60), "claude-opus-4-5", 1000, 100, 0, 0, "first block"),
+                    Reply("msg_a1", "req_a1", now.AddMinutes(-60), "claude-opus-4-5", 1000, 200, 0, 0, "second block, same reply"),
                     "{\"type\":\"user\",\"timestamp\":\"" + TestKit.Iso(now.AddMinutes(-50)) + "\",\"message\":{\"role\":\"user\",\"content\":\"\\\"usage\\\":{\\\"input_tokens\\\":999999}\"}}",
                     Reply("msg_syn", "req_syn", now.AddMinutes(-45), "<synthetic>", 5000, 0, 0, 0, null),
                     Reply("msg_a2", "req_a2", now.AddMinutes(-30), "claude-sonnet-4-5", 10000, 0, 0, 0, null),
-                    Reply("msg_old", "req_old", now.AddDays(-ClaudeProvider.CalibrationDays - 1), "claude-opus-4-1", 70000, 0, 0, 0, "older than the calibration looks"),
+                    Reply("msg_old", "req_old", now.AddDays(-ClaudeProvider.CalibrationDays - 1), "claude-opus-4-5", 70000, 0, 0, 0, "older than the calibration looks"),
                     Reply("msg_big", "req_big", now.AddMinutes(-20), "claude-haiku-4-5", 5000, 0, 0, 0, new string('x', 200000)),
-                    Reply(null, null, now.AddMinutes(-10), "claude-opus-4-1", 300, 0, 0, 0, "no ids"),
+                    Reply(null, null, now.AddMinutes(-10), "claude-opus-4-5", 300, 0, 0, 0, "no ids"),
                     "not json at all",
                     "",
                 };
                 WriteLines(file, lines);
                 // a reply that is still being written: no newline yet
-                File.AppendAllText(file, Reply("msg_part", "req_part", now.AddMinutes(-5), "claude-opus-4-1", 700, 0, 0, 0, null), new UTF8Encoding(false));
+                File.AppendAllText(file, Reply("msg_part", "req_part", now.AddMinutes(-5), "claude-opus-4-5", 700, 0, 0, 0, null), new UTF8Encoding(false));
 
                 var u = new ClaudeCodeUsage();
                 u.Update();
@@ -253,14 +261,14 @@ namespace SentriPet
                 t.Equal("沒有新內容：不重複計算", 5, u.Count);
 
                 string file2 = Path.Combine(root, "projects", "D--proj-b", "session-2.jsonl");
-                WriteLines(file2, new[] { Reply("msg_b1", "req_b1", now.AddMinutes(-15), "claude-opus-4-1", 111, 0, 0, 0, null) });
+                WriteLines(file2, new[] { Reply("msg_b1", "req_b1", now.AddMinutes(-15), "claude-opus-4-5", 111, 0, 0, 0, null) });
                 string stale = Path.Combine(root, "projects", "D--proj-c", "session-3.jsonl");
-                WriteLines(stale, new[] { Reply("msg_c1", "req_c1", now.AddMinutes(-15), "claude-opus-4-1", 5000, 0, 0, 0, null) });
+                WriteLines(stale, new[] { Reply("msg_c1", "req_c1", now.AddMinutes(-15), "claude-opus-4-5", 5000, 0, 0, 0, null) });
                 File.SetLastWriteTimeUtc(stale, now.AddDays(-ClaudeProvider.CalibrationDays - 1));
                 u.Update();
                 t.Equal("其他專案的紀錄也算；太久（超過校準看的天數）沒動的檔案不讀", 6, u.Count);
 
-                WriteLines(file, new[] { Reply("msg_new", "req_new", now.AddMinutes(-2), "claude-opus-4-1", 50, 0, 0, 0, null) });
+                WriteLines(file, new[] { Reply("msg_new", "req_new", now.AddMinutes(-2), "claude-opus-4-5", 50, 0, 0, 0, null) });
                 u.Update();
                 t.Equal("檔案被改短（重寫）：從頭再讀", 7, u.Count);
             });
@@ -309,6 +317,21 @@ namespace SentriPet
                 var est = ClaudeProvider.EstimateFixedSchedule(samples, "sd", 10080);
                 t.Equal("每週固定重置：從三次歸零推回同一個時刻（下一次）", r0.AddDays(21), ClaudeProvider.RoundToHour(est));
                 t.Check("沒有歸零紀錄：推不出固定時刻", ClaudeProvider.EstimateFixedSchedule(samples.Take(3).ToList(), "sd", 10080) == null);
+                // (#43) the desktop app writes a sample when the limit resets (23:00); the week before it was closed then
+                var r1 = new DateTime(now.Year, now.Month, now.Day, now.Hour, 0, 0, DateTimeKind.Utc).AddDays(-3);
+                var onReset = new List<ClaudeProvider.Sample>();
+                Action<DateTime, double> add2 = (at, v) =>
+                {
+                    var x = new ClaudeProvider.Sample { T = Json.ToUnixMs(at) };
+                    x.U["sd"] = v;
+                    onReset.Add(x);
+                };
+                add2(r1.AddDays(-7).AddHours(-8), 97);
+                add2(r1.AddDays(-7).AddHours(29), 0);
+                add2(r1.AddMinutes(-96), 100);
+                add2(r1, 0);
+                add2(r1.AddDays(1), 20);
+                t.Equal("每週重置：歸零那筆剛好在整點，就是那個整點（不是區間中間早一小時）", r1.AddDays(7), ClaudeProvider.RoundToHour(ClaudeProvider.EstimateFixedSchedule(onReset, "sd", 10080)));
 
                 DateTime? next;
                 var local = DateTime.Now;
@@ -322,6 +345,83 @@ namespace SentriPet
                 }
                 t.Check("每週重置時間：亂寫、25 點、空白都不接受",
                     !ClaudeProvider.TryParseWeekly("abc", out next) && !ClaudeProvider.TryParseWeekly("Thu 25:00", out next) && !ClaudeProvider.TryParseWeekly("", out next));
+            });
+        }
+
+        /// <summary>(#43) The exchange rate between tokens and percentage points: another plan, another model.</summary>
+        static void Rate(TestKit t)
+        {
+            t.Section("Claude 推算的換算比例（換方案、換模型）");
+            t.Run("Rate", () =>
+            {
+                Func<double, double, double[]> pr = (w, rise) => new[] { w, rise };
+                t.Near("最近的紀錄比之前少 5 倍（Pro 換成 Max）：只看最近的", 2e-6,
+                       ClaudeProvider.Fit(new List<double[]> { pr(1e6, 10), pr(1e6, 10), pr(1e6, 2), pr(1e6, 2) }), 1e-12);
+                t.Near("最近的紀錄多 5 倍（換回 Pro）：也只看最近的", 1e-5,
+                       ClaudeProvider.Fit(new List<double[]> { pr(1e6, 2), pr(1e6, 2), pr(1e6, 10) }), 1e-12);
+                t.Near("改變之後已經有兩段紀錄：從改變的那一刻算起（不被前一段拉高）", 8e-6,
+                       ClaudeProvider.Fit(new List<double[]> { pr(1e6, 28), pr(1e6, 28), pr(2e6, 16), pr(2e6, 16) }), 1e-12);
+                t.Near("差不到 2 倍：全部一起算", 9e-6, ClaudeProvider.Fit(new List<double[]> { pr(1e6, 10), pr(1e6, 8) }), 1e-12);
+                t.Near("之前的證據不夠：全部一起算", 3e-6, ClaudeProvider.Fit(new List<double[]> { pr(1e6, 1), pr(1e6, 5) }), 1e-12);
+                t.Equal("總共只升 3 點：證據不夠", 0.0, ClaudeProvider.Fit(new List<double[]> { pr(1e6, 3) }));
+
+                // the rises of 5 hours against weekly, as the desktop app recorded them (#43): 32/5 and 13/2
+                var now = WholeSecond(DateTime.UtcNow);
+                var hist = new List<ClaudeProvider.Sample>();
+                Action<DateTime, double, double> at = (when, fh, sd) =>
+                {
+                    var x = new ClaudeProvider.Sample { T = Json.ToUnixMs(when) };
+                    x.U["fh"] = fh;
+                    x.U["sd"] = sd;
+                    hist.Add(x);
+                };
+                at(now.AddDays(-19), 0, 0);
+                at(now.AddDays(-19).AddMinutes(131), 32, 5);
+                at(now.AddDays(-12), 92, 38);
+                at(now.AddDays(-12).AddMinutes(5), 100, 39);
+                at(now.AddDays(-11), 0, 55);
+                at(now.AddDays(-11).AddMinutes(23), 13, 57);
+                at(now.AddDays(-11).AddMinutes(90), 0, 57);
+                t.Near("5 小時對每週：同一輪 5 小時裡兩邊升的點數（45 / 7）", 45.0 / 7, ClaudeProvider.FiveHourPerWeekly(hist) ?? 0, 1e-9);
+                t.Check("每週只升 2 點：還看不出來", ClaudeProvider.FiveHourPerWeekly(hist.Skip(4).ToList()) == null);
+
+                // Pro until three days ago, Max since: the weekly number fell from 50% to 10% and now rises 5× slower
+                string root = t.TempDir("claude-plan");
+                Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", root);
+                string history = Path.Combine(root, "plan-usage-history.json");
+                ClaudeProvider.HistoryOverride = history;
+                File.Delete(ClaudeProvider.CalibrationFile);
+                ClaudeProvider.ForgetCalibration();
+                var d3 = now.AddDays(-3);
+                var d1 = now.AddDays(-1);
+                WriteHistory(history, new List<Dictionary<string, object>>
+                {
+                    Sample(now.AddDays(-10), null, 0, 20), Sample(now.AddDays(-10).AddHours(1), null, 26, 24),   // 5 hours: 6.5 × weekly
+                    Sample(d3, null, 0, 30), Sample(d3.AddHours(12), null, 0, 50),   // Pro: 2M tokens, 20 points
+                    Sample(d1, null, 0, 10), Sample(d1.AddHours(12), null, 0, 14),   // Max: 2M tokens, 4 points
+                });
+                WriteLines(Path.Combine(root, "projects", "D--w", "s.jsonl"), new[]
+                {
+                    Reply("msg_p0", "req_p0", d3.AddHours(3), "claude-opus-4-5", 2000000, 0, 0, 0, null),
+                    Reply("msg_m0", "req_m0", d1.AddHours(3), "claude-opus-4-5", 1000000, 0, 0, 0, null),
+                    Reply("msg_m1", "req_m1", d1.AddHours(9), "claude-opus-4-5", 1000000, 0, 0, 0, null),
+                    Reply("msg_n0", "req_n0", now.AddMinutes(-30), "claude-opus-4-5", 500000, 0, 0, 0, null),
+                });
+                var p = new ClaudeProvider();
+                var s = p.Fetch(false, new AppSettings());
+                var fh = s.Meters.First(m => m.Key == "fh");
+                var sd = s.Meters.First(m => m.Key == "sd");
+                t.Near("換成 Max 之後：每週用 Max 的比例（4 點 / 200 萬 token），不是混著 Pro 的", 2e-6, p.LastK7 ?? 0, 1e-12);
+                t.Near("每週：10% → 14% + 50 萬 token × 2e-6 ≈ 15%", 15, sd.Used, 0.01);
+                t.Near("5 小時沒有相隔夠近的紀錄：每週的比例 × 6.5", 1.3e-5, p.LastK5 ?? 0, 1e-12);
+                t.Near("5 小時：50 萬 token × 1.3e-5 ≈ 6.5%", 6.5, fh.Used, 0.01);
+                t.Check("5 小時對每週的倍數存起來了", File.ReadAllText(ClaudeProvider.CalibrationFile).Contains("\"fh/sd\""));
+                p.Dispose();
+
+                // a day on Fable and a day on Opus 5.5 at the same plan rate: the same weighted tokens per point
+                var fable = ClaudeCodeUsage.Weight("claude-fable-5-1", 100000, 0, 0, 0);
+                var opus = ClaudeCodeUsage.Weight("claude-opus-5-5", 100000, 0, 0, 0);
+                t.Check("同樣的 token：Fable 算 Opus 5.5 的 2.5 倍", Math.Abs(fable / opus - 2.5) < 1e-9, fable + " / " + opus);
             });
         }
 
@@ -347,14 +447,14 @@ namespace SentriPet
                     samples.Add(Sample(ti, "org", 2 * i, 20 + 1.5 * i));
                     if (i < 4)
                     {
-                        replies.Add(Reply("msg_" + i + "a", "req_" + i + "a", ti.AddMinutes(3), "claude-opus-4-1", 100000, 0, 0, 0, null));
-                        replies.Add(Reply("msg_" + i + "b", "req_" + i + "b", ti.AddMinutes(9), "claude-opus-4-1", 100000, 0, 0, 0, null));
+                        replies.Add(Reply("msg_" + i + "a", "req_" + i + "a", ti.AddMinutes(3), "claude-opus-4-5", 100000, 0, 0, 0, null));
+                        replies.Add(Reply("msg_" + i + "b", "req_" + i + "b", ti.AddMinutes(9), "claude-opus-4-5", 100000, 0, 0, 0, null));
                     }
                 }
                 var last = t0.AddMinutes(60);
                 // after the last desktop sample: 300k more
-                replies.Add(Reply("msg_5a", "req_5a", last.AddMinutes(2), "claude-opus-4-1", 150000, 0, 0, 0, null));
-                replies.Add(Reply("msg_5b", "req_5b", last.AddMinutes(5), "claude-opus-4-1", 150000, 0, 0, 0, null));
+                replies.Add(Reply("msg_5a", "req_5a", last.AddMinutes(2), "claude-opus-4-5", 150000, 0, 0, 0, null));
+                replies.Add(Reply("msg_5b", "req_5b", last.AddMinutes(5), "claude-opus-4-5", 150000, 0, 0, 0, null));
                 WriteHistory(history, samples);
                 WriteLines(transcript, replies);
 
@@ -400,9 +500,9 @@ namespace SentriPet
                 });
                 WriteLines(Path.Combine(root2, "projects", "D--w", "s.jsonl"), new[]
                 {
-                    Reply("msg_c0", "req_c0", s0.AddMinutes(5), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_c1", "req_c1", s0.AddMinutes(20), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_c2", "req_c2", now.AddMinutes(-20), "claude-opus-4-1", 50000, 0, 0, 0, null),
+                    Reply("msg_c0", "req_c0", s0.AddMinutes(5), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_c1", "req_c1", s0.AddMinutes(20), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_c2", "req_c2", now.AddMinutes(-20), "claude-opus-4-5", 50000, 0, 0, 0, null),
                 });
                 var closed = new ClaudeProvider();
                 var s4 = closed.Fetch(false, new AppSettings());
@@ -429,9 +529,9 @@ namespace SentriPet
                 WriteHistory(history3, new List<Dictionary<string, object>> { Sample(a3, null, 0, 10), Sample(b3, null, 0, 16) });
                 WriteLines(Path.Combine(root3, "projects", "D--w", "s.jsonl"), new[]
                 {
-                    Reply("msg_s0", "req_s0", a3.AddHours(2), "claude-opus-4-1", 300000, 0, 0, 0, null),
-                    Reply("msg_s1", "req_s1", a3.AddHours(6), "claude-opus-4-1", 300000, 0, 0, 0, null),
-                    Reply("msg_s2", "req_s2", now.AddHours(-1), "claude-opus-4-1", 100000, 0, 0, 0, null),
+                    Reply("msg_s0", "req_s0", a3.AddHours(2), "claude-opus-4-5", 300000, 0, 0, 0, null),
+                    Reply("msg_s1", "req_s1", a3.AddHours(6), "claude-opus-4-5", 300000, 0, 0, 0, null),
+                    Reply("msg_s2", "req_s2", now.AddHours(-1), "claude-opus-4-5", 100000, 0, 0, 0, null),
                 });
                 var sparse = new ClaudeProvider();
                 var s5 = sparse.Fetch(false, new AppSettings());
@@ -465,10 +565,10 @@ namespace SentriPet
                 string transcript7 = Path.Combine(root7, "projects", "D--w", "s.jsonl");
                 WriteLines(transcript7, new[]
                 {
-                    Reply("msg_w0", "req_w0", now.AddHours(-7), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_w1", "req_w1", now.AddHours(-6), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_w2", "req_w2", now.AddMinutes(-90), "claude-opus-4-1", 50000, 0, 0, 0, null),
-                    Reply("msg_w3", "req_w3", now.AddMinutes(-10), "claude-opus-4-1", 50000, 0, 0, 0, null),
+                    Reply("msg_w0", "req_w0", now.AddHours(-7), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_w1", "req_w1", now.AddHours(-6), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_w2", "req_w2", now.AddMinutes(-90), "claude-opus-4-5", 50000, 0, 0, 0, null),
+                    Reply("msg_w3", "req_w3", now.AddMinutes(-10), "claude-opus-4-5", 50000, 0, 0, 0, null),
                 });
                 var chain = new ClaudeProvider();
                 var fh7 = chain.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
@@ -477,7 +577,7 @@ namespace SentriPet
                 t.Check("中間有一輪跑完：標成重置過", fh7.WasReset && fh7.ResetsAt > now);
                 chain.Dispose();
 
-                WriteLines(transcript7, new[] { Reply("msg_w0", "req_w0", now.AddHours(-7), "claude-opus-4-1", 100000, 0, 0, 0, null) });
+                WriteLines(transcript7, new[] { Reply("msg_w0", "req_w0", now.AddHours(-7), "claude-opus-4-5", 100000, 0, 0, 0, null) });
                 var ended7 = new ClaudeProvider();
                 var fh8 = ended7.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
                 t.Check("那一輪也結束了、之後沒再用：歸零、沒有在倒數", fh8.Used == 0 && fh8.ResetsAt == null && fh8.WasReset,
@@ -488,9 +588,9 @@ namespace SentriPet
                 WriteHistory(history7, new List<Dictionary<string, object>> { Sample(now.AddHours(-11), null, 10, 10) });
                 WriteLines(transcript7, new[]
                 {
-                    Reply("msg_x0", "req_x0", now.AddHours(-11).AddMinutes(-5), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_x1", "req_x1", now.AddHours(-6).AddMinutes(10), "claude-opus-4-1", 100000, 0, 0, 0, null),
-                    Reply("msg_x2", "req_x2", now.AddMinutes(-30), "claude-opus-4-1", 50000, 0, 0, 0, null),
+                    Reply("msg_x0", "req_x0", now.AddHours(-11).AddMinutes(-5), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_x1", "req_x1", now.AddHours(-6).AddMinutes(10), "claude-opus-4-5", 100000, 0, 0, 0, null),
+                    Reply("msg_x2", "req_x2", now.AddMinutes(-30), "claude-opus-4-5", 50000, 0, 0, 0, null),
                 });
                 var third = new ClaudeProvider();
                 var fh9 = third.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
@@ -501,13 +601,13 @@ namespace SentriPet
                 // the reply that opens the window right on the minute (no seconds) counts too: the start is cut to the
                 // minute, and the tests above failed on CI whenever they ran at hh:mm:00
                 var onMinute = Minute(now);
-                WriteLines(transcript7, new[] { Reply("msg_y0", "req_y0", onMinute.AddMinutes(-30), "claude-opus-4-1", 50000, 0, 0, 0, null) });
+                WriteLines(transcript7, new[] { Reply("msg_y0", "req_y0", onMinute.AddMinutes(-30), "claude-opus-4-5", 50000, 0, 0, 0, null) });
                 var exact = new ClaudeProvider();
                 var fh10 = exact.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
                 t.Near("上一輪結束後、整分鐘的第一則回覆也算進新的一輪（5 萬 token ≈ 1%）", 1, fh10.Used, 0.01);
                 exact.Dispose();
                 WriteHistory(history7, new List<Dictionary<string, object>> { Sample(now.AddHours(-14), null, 0, 10) });
-                WriteLines(transcript7, new[] { Reply("msg_y1", "req_y1", onMinute.AddMinutes(-10), "claude-opus-4-1", 50000, 0, 0, 0, null) });
+                WriteLines(transcript7, new[] { Reply("msg_y1", "req_y1", onMinute.AddMinutes(-10), "claude-opus-4-5", 50000, 0, 0, 0, null) });
                 var idle = new ClaudeProvider();
                 var fh11 = idle.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
                 t.Near("閒置後、整分鐘的第一則回覆也算（5 萬 token ≈ 1%）", 1, fh11.Used, 0.01);
@@ -516,7 +616,7 @@ namespace SentriPet
 
                 // (#31) the last desktop sample was idle (0%) and no weekly reset was ever seen: say what the numbers can't see
                 WriteHistory(history7, new List<Dictionary<string, object>> { Sample(now.AddHours(-3), null, 0, 0) });
-                WriteLines(transcript7, new[] { Reply("msg_z0", "req_z0", now.AddMinutes(-30), "claude-opus-4-1", 50000, 0, 0, 0, null) });
+                WriteLines(transcript7, new[] { Reply("msg_z0", "req_z0", now.AddMinutes(-30), "claude-opus-4-5", 50000, 0, 0, 0, null) });
                 var hinted = new ClaudeProvider();
                 var s12 = hinted.Fetch(false, new AppSettings());
                 t.Check("5 小時從第一則回覆起算：說明聊天的用量看不到", s12.Note.Contains("聊天或網頁的用量看不到"), s12.Note);

@@ -47,7 +47,7 @@ namespace SentriPet
         }
 
         /// <summary>Forgets the loaded table (tests, or after the user's file changed).</summary>
-        public static void Reload() { table = null; }
+        public static void Reload() { table = null; ClaudeCodeUsage.ForgetFactors(); }
 
         static Dictionary<string, Price> Parse(string json)
         {
