@@ -29,12 +29,14 @@ enum Notices {
         let store = RemoteStore()
         let center = UNUserNotificationCenter.current()
         let allowed = await allowed()
+        if !registeredThisLaunch, store.load()?.valid(Date()) == true {
+            // once per launch while there is a pass, before the switch is on too (iOS asks nothing for a token): the
+            // token comes to the app delegate, and a build without the push entitlement learns here that it gets none,
+            // so the switch says "reminder only" from the start; the token goes to the relay only once the switch is on
+            registeredThisLaunch = true
+            UIApplication.shared.registerForRemoteNotifications()
+        }
         if store.notify && allowed, let remote = store.load(), remote.valid(Date()) {
-            if !registeredThisLaunch {
-                // the token comes to the app delegate; without the push entitlement the request fails there
-                registeredThisLaunch = true
-                UIApplication.shared.registerForRemoteNotifications()
-            }
             if store.remindedFor != remote.expiresAt {
                 let content = UNMutableNotificationContent()
                 content.title = L("reminder_title")
