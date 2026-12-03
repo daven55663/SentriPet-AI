@@ -36,6 +36,10 @@ namespace SentriPet
             public readonly List<Call> Calls = new List<Call>();
             public int Status = 204;
             public string RetryAfter;
+            /// <summary>When set, every answer waits for it (the client stays busy while a test queues more).</summary>
+            public ManualResetEventSlim Hold;
+
+            public int Count { get { lock (Calls) return Calls.Count; } }
 
             protected override async Task<HttpResponseMessage> SendAsync(HttpRequestMessage request, CancellationToken cancel)
             {
@@ -44,6 +48,7 @@ namespace SentriPet
                 foreach (var h in request.Headers) c.Headers[h.Key] = string.Join(",", h.Value);
                 if (request.Content != null) c.Body = await request.Content.ReadAsByteArrayAsync(cancel).ConfigureAwait(false);
                 lock (Calls) Calls.Add(c);
+                if (Hold != null) await Task.Run(() => Hold.Wait(TimeSpan.FromSeconds(5)), cancel).ConfigureAwait(false);
                 var r = new HttpResponseMessage((HttpStatusCode)Status);
                 if (RetryAfter != null) r.Headers.Add("Retry-After", RetryAfter);
                 return r;
@@ -209,15 +214,21 @@ namespace SentriPet
                 client.WaitIdle(2000);
                 t.Equal("權杖不對（401）：不會一直重送", 1, down.Take().Count);
             }
-            var ok = new FakeRelay { Status = 204 };
+            var ok = new FakeRelay { Status = 204, Hold = new ManualResetEventSlim(false) };
             using (var client = new RelayClient("https://relay.example.com", ok))
             {
+                // the client is busy with a first notification while the rest is queued, so what goes next does not
+                // depend on how soon the thread pool starts the sending (a snapshot already on its way cannot be recalled)
+                client.Notify(pass, new byte[] { 8 }, "done");
+                var until = DateTime.UtcNow.AddSeconds(3);
+                while (ok.Count == 0 && DateTime.UtcNow < until) Thread.Sleep(5);
                 for (int i = 0; i < 3; i++) client.Snapshot(pass, new byte[] { (byte)i }, Now.AddDays(14));
                 client.Notify(pass, new byte[] { 9 }, "waiting");
                 client.Delete(pass);
+                ok.Hold.Set();
                 client.WaitIdle(3000);
                 var calls = ok.Take();
-                t.Check("刪除排在最前面，同一個頻道還在等的快照不送", calls.Count >= 2 && calls[0].Method == "DELETE" && calls.All(c => c.Method != "PUT"),
+                t.Check("刪除排在最前面，同一個頻道還在等的快照不送", calls.Count == 3 && calls[0].Method == "POST" && calls[1].Method == "DELETE" && calls.All(c => c.Method != "PUT"),
                     string.Join(", ", calls.Select(c => c.Method)));
                 t.Check("推播照送", calls.Any(c => c.Method == "POST" && c.Headers["X-SentriPet-Kind"] == "waiting"));
             }
