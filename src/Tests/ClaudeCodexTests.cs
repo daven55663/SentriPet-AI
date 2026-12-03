@@ -215,17 +215,17 @@ namespace SentriPet
             t.Section("Claude Code 對話紀錄（只讀 token 數）");
             t.Run("ClaudeCodeUsage", () =>
             {
-                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 3%", 1000 + 500 + 125 + 30.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 1000, 100, 100, 1000));
+                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 3.5%", 1000 + 500 + 125 + 35.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 1000, 100, 100, 1000));
                 t.Equal("加權：留一小時的寫快取 2 倍（300 裡有 100）", 1.25 * 200 + 2 * 100.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 0, 0, 300, 0, 100));
                 t.Equal("加權：Sonnet 0.6 倍", 900.0, ClaudeCodeUsage.Weight("claude-sonnet-4-5", 1000, 100, 0, 0));
                 t.Equal("加權：Haiku 0.2 倍", 200.0, ClaudeCodeUsage.Weight("claude-haiku-4-5", 1000, 0, 0, 0));
                 // (#43) a model weighs what its API input price says against Opus 4.5's $5
                 t.Near("模型的份量：Fable 2 倍", 2, ClaudeCodeUsage.ModelFactor("claude-fable-5-1"), 1e-9);
                 t.Near("模型的份量：表上沒有的新版，照同一系列（mythos-5-9 → mythos-5）", 2, ClaudeCodeUsage.ModelFactor("claude-mythos-5-9"), 1e-9);
-                // (#57) measured on the desktop app's weekly readings: the 5.2 models count 3.5 × Opus 5.5, not their API price's 2 ×
-                t.Check("實測的份量：Fable 5.2、Mythos 5.2 是 Opus 5.5 的 3.5 倍（API 價格只有 2 倍）",
+                // (#57) measured on the desktop app's weekly readings: the 5.2 models count 3.5 × and 3 × Opus 5.5, not their API price's 2 ×
+                t.Check("實測的份量：Fable 5.2 是 Opus 5.5 的 3.5 倍、Mythos 5.2 是 3 倍（API 價格只有 2 倍）",
                         Math.Abs(ClaudeCodeUsage.ModelFactor("claude-fable-5-2") / ClaudeCodeUsage.ModelFactor("claude-opus-5-5") - 3.5) < 1e-9
-                        && ClaudeCodeUsage.ModelFactor("claude-mythos-5-2") == ClaudeCodeUsage.ModelFactor("claude-fable-5-2")
+                        && Math.Abs(ClaudeCodeUsage.ModelFactor("claude-mythos-5-2") / ClaudeCodeUsage.ModelFactor("claude-opus-5-5") - 3) < 1e-9
                         && Math.Abs(ApiPrices.For("claude-fable-5-2").Input / ApiPrices.For("claude-opus-5-5").Input - 2) < 1e-9);
                 t.Check("實測的份量只認那個型號（附日期的也算，fable-5-20… 不算）",
                         ClaudeCodeUsage.ModelFactor("claude-fable-5-2-20270101") == 2.8 && ClaudeCodeUsage.ModelFactor("claude-fable-5-29") != 2.8);

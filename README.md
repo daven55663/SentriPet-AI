@@ -402,8 +402,8 @@ new plan at once. Only the estimate between two records needs an exchange rate, 
 which SentriPet fits on your own records of the last 8 days. When the records since some moment differ from the ones before by
 more than 2× (a new plan, or Claude changed its limits), only the newer ones count, so the estimate catches up after the
 desktop app's next record or two; with the status line connected, after a few Claude Code replies. Each model's tokens weigh
-what its API price says, unless the desktop app's records measured otherwise: the same tokens on Fable 5.2 and Mythos 5.2 count
-3.5× those on Opus 5.5 (their API price says 2×). The 5-hour window starts on the 10 minutes your first request falls in, as
+what its API price says, unless the desktop app's records measured otherwise: the same tokens on Fable 5.2 count 3.5× and on
+Mythos 5.2 3× those on Opus 5.5 (their API price says 2×). The 5-hour window starts on the 10 minutes your first request falls in, as
 Claude's own reset times do, and the hover card says how far the estimate was from the last official records.
 
 **The pet is in the way**
@@ -429,7 +429,7 @@ phone was last on your Wi-Fi.
 
 | AI | Source | How often |
 |---|---|---|
-| Claude | The Claude desktop app's own `plan-usage-history.json` (the same numbers as *Settings → Usage*), plus the token counts in Claude Code's local transcripts (numbers only, never the content); with the status line connected, the official usage and reset times Claude Code hands to it | The desktop app writes a sample now and then (it used to be every 15 minutes; recent versions write one mostly when they start); after it, SentriPet estimates from Claude Code's tokens, calibrated on your own samples of the last 8 days (each model's tokens weighted by its API price, or by what your samples measured for Fable 5.2 and Mythos 5.2; after a change of plan only the samples since count; when the desktop app has no samples close enough together, the 5-hour rate follows from the weekly one) and kept for when there are no new ones (on the development machine, 0.9 percentage points from the next official sample on average over the last 8 days); the status line updates after every Claude Code reply |
+| Claude | The Claude desktop app's own `plan-usage-history.json` (the same numbers as *Settings → Usage*), plus the token counts in Claude Code's local transcripts (numbers only, never the content); with the status line connected, the official usage and reset times Claude Code hands to it | The desktop app writes a sample now and then (it used to be every 15 minutes; recent versions write one mostly when they start); after it, SentriPet estimates from Claude Code's tokens, calibrated on your own samples of the last 8 days (each model's tokens weighted by its API price, or by what your samples measured for Fable 5.2 and Mythos 5.2; after a change of plan only the samples since count; when the desktop app has no samples close enough together, the 5-hour rate follows from the weekly one) and kept for when there are no new ones (on the development machine, 0.8 percentage points from the next official sample on average, over 20 samples since mid-November); the status line updates after every Claude Code reply |
 | Codex | The official `codex app-server` (`account/rateLimits/read`), plus the rate limits in `~/.codex/sessions` | Every 5 minutes by default; the local records update live while you use Codex |
 | Copilot | Copilot CLI's quota cache | When you use Copilot CLI |
 | Grok Build | The credits answer Grok Build writes into its own log (`~/.grok/logs/unified.jsonl`) each time it asks xAI: the share of the weekly or monthly pool used, when the period ends, the plan | Whenever you use Grok Build |

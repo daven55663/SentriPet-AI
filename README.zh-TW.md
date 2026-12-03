@@ -385,7 +385,7 @@ Claude 桌面版的紀錄裡沒有重置時間，是用歷史紀錄推算的。�
 百分比本身一律來自 Claude（桌面版的紀錄或 Claude Code 狀態列），換方案後顯示的就是新方案的數字。只有兩筆紀錄之間的推算，需要知道多少 token 等於 1 個百分點，
 這個換算比例由 SentriPet 用你自己最近 8 天的紀錄校準。某個時間點之後的紀錄若和之前相差超過 2 倍（換了方案，或 Claude 調整了額度），就只採用之後的紀錄，
 所以桌面版再記錄一兩次，推算就會跟上新方案；接上 Claude Code 狀態列時，用幾次 Claude Code 就會跟上。各模型的 token 依 API 價格加權，
-但以桌面版紀錄實測過的為準：同樣的 token 數，Fable 5.2 與 Mythos 5.2 算 Opus 5.5 的 3.5 倍（API 價格只有 2 倍）。5 小時從第一個請求
+但以桌面版紀錄實測過的為準：同樣的 token 數，Fable 5.2 算 Opus 5.5 的 3.5 倍、Mythos 5.2 算 3 倍（API 價格只有 2 倍）。5 小時從第一個請求
 所在的 10 分鐘起算，和 Claude 官方的重置時間一致；滑鼠移到桌寵上，說明會寫出推算和最近幾筆官方紀錄平均相差多少。
 
 **在 claude.ai 網頁或手機上聊天，數字沒有馬上變**
@@ -416,7 +416,7 @@ SentriPet 才會交出用量數字：加密後的快照，不含電子郵件、�
 
 | AI | 來源 | 更新頻率 |
 |---|---|---|
-| Claude | Claude 桌面版自己記錄的 `plan-usage-history.json`（和「設定 → 用量」同一份數字），加上 Claude Code 本機對話紀錄裡的 token 數（只讀數字，不讀內容）；開啟「連接 Claude Code 狀態列」時，另外使用 Claude Code 交給狀態列的官方用量與重置時間 | 桌面版不定時寫一次（以前約每 15 分鐘，新版大多在啟動時）；之後用 Claude Code 的 token 用量即時推算（比例用你自己最近 8 天的紀錄自動校準，各模型的 token 依 API 價格加權，Fable 5.2 與 Mythos 5.2 依紀錄實測的比例；換方案之後只採用換方案以後的紀錄；桌面版沒有相隔夠近的紀錄時，5 小時的比例由每週的比例換算；沒有新紀錄時沿用上次的校準。在開發環境，最近 8 天的推算和下一筆官方紀錄平均相差 0.9 個百分點）；狀態列在 Claude Code 每次回覆後更新 |
+| Claude | Claude 桌面版自己記錄的 `plan-usage-history.json`（和「設定 → 用量」同一份數字），加上 Claude Code 本機對話紀錄裡的 token 數（只讀數字，不讀內容）；開啟「連接 Claude Code 狀態列」時，另外使用 Claude Code 交給狀態列的官方用量與重置時間 | 桌面版不定時寫一次（以前約每 15 分鐘，新版大多在啟動時）；之後用 Claude Code 的 token 用量即時推算（比例用你自己最近 8 天的紀錄自動校準，各模型的 token 依 API 價格加權，Fable 5.2 與 Mythos 5.2 依紀錄實測的比例；換方案之後只採用換方案以後的紀錄；桌面版沒有相隔夠近的紀錄時，5 小時的比例由每週的比例換算；沒有新紀錄時沿用上次的校準。在開發環境，11 月中以來的 20 筆紀錄，推算和下一筆官方紀錄平均相差 0.8 個百分點）；狀態列在 Claude Code 每次回覆後更新 |
 | Codex | 官方 `codex app-server` 的 `account/rateLimits/read`，加上 `~/.codex/sessions` 對話紀錄裡的 rate_limits | 預設每 5 分鐘即時查詢一次；用 Codex 時本機紀錄會即時更新 |
 | Copilot | Copilot CLI 的額度快取 | 用 Copilot CLI 時才會更新 |
 | Grok Build | Grok Build 每次向 xAI 查詢額度後寫進自己記錄檔（`~/.grok/logs/unified.jsonl`）的結果：每週或每月額度池用掉的比例、這一期的結束時間、方案 | 用 Grok Build 時才會更新 |

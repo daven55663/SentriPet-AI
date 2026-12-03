@@ -93,28 +93,29 @@ namespace SentriPet
         public int Count { get { lock (gate) return events.Count; } }
 
         /// <summary>
-        /// Plan-usage weight of one reply: output 5×, cache writes 1.25× (2× for the ones kept an hour), cache reads 3%,
+        /// Plan-usage weight of one reply: output 5×, cache writes 1.25× (2× for the ones kept an hour), cache reads 3.5%,
         /// times <see cref="ModelFactor"/>. Fitted against the desktop app's own weekly readings (#57: 30 pairs of
-        /// readings over three weeks and two plans): mean error 0.73 percentage points, where cache reads at 2% and the
+        /// readings over three weeks and two plans): mean error 0.67 percentage points, where cache reads at 2% and the
         /// 5.2 models at their API price were 1.81 off — about what whole-percent readings allow.
         /// </summary>
         public static double Weight(string model, double input, double output, double cacheWrite, double cacheRead, double cacheWrite1h = 0)
         {
             double hour = Math.Min(Math.Max(0, cacheWrite1h), cacheWrite);
-            return ModelFactor(model) * (input + 5 * output + 1.25 * (cacheWrite - hour) + 2 * hour + 0.03 * cacheRead);
+            return ModelFactor(model) * (input + 5 * output + 1.25 * (cacheWrite - hour) + 2 * hour + 0.035 * cacheRead);
         }
 
         static readonly Dictionary<string, double> factors = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
         /// Plan weights measured where the API price misleads (#57): Fable 5.2 and Mythos 5.2 cost twice Opus 5.5's $4
-        /// per input token, but on the plan they count 3.5 times as much (the desktop app's weekly readings, a week of
-        /// each next to Opus 5.5). In the units of <see cref="ModelFactor"/>, Opus 5.5 being 0.8.
+        /// per input token, but on the plan Fable 5.2 counts 3.5 times as much (a week of it next to Opus 5.5 on Pro) and
+        /// Mythos 5.2 about 3 times (fewer readings, on Max; the official 5-hour numbers of an afternoon on Opus 5.5 ruled
+        /// out 3.5). In the units of <see cref="ModelFactor"/>, Opus 5.5 being 0.8.
         /// </summary>
         static readonly Dictionary<string, double> planWeights = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
         {
             { "claude-fable-5-2", 2.8 },
-            { "claude-mythos-5-2", 2.8 },
+            { "claude-mythos-5-2", 2.4 },
         };
 
         /// <summary>
