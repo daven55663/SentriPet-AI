@@ -738,5 +738,6 @@
   "手機已超過 14 天沒有連上這台電腦的 Wi-Fi，在外面查看已暫停；讓手機連上同一個 Wi-Fi 一次即可恢復。": "The phone has not been on this computer's Wi-Fi for 14 days, so away from home is paused; it comes back once the phone is on the same Wi-Fi again.",
   "在外面也能看，有效到 {0}；手機每次連上同一個 Wi-Fi 都會再延長 14 天。": "Works away from home until {0}; every time the phone is on the same Wi-Fi it runs 14 more days.",
   "中繼暫時連不上（{0}），稍後會再試。": "The relay cannot be reached right now ({0}); SentriPet tries again later.",
-  "中繼：{0}": "Relay: {0}"
+  "中繼：{0}": "Relay: {0}",
+  "{0}的推算與最近 {1} 筆官方紀錄平均相差 {2} 點": "{0} estimate: off by {2} points on average over the last {1} official readings"
 }

@@ -50,6 +50,10 @@ namespace SentriPet
                     sb.AppendLine(string.Format("  calibration: 5h {0}   weekly {1}",
                         cp.LastK5.HasValue ? (1 / cp.LastK5.Value / 1e6).ToString("0.000") + "M weighted tokens per 1%" : "n/a",
                         cp.LastK7.HasValue ? (1 / cp.LastK7.Value / 1e6).ToString("0.000") + "M per 1%" : "n/a"));
+                if (cp != null && cp.LastAccuracy != null)   // (#57) the estimate against the official readings of the last 8 days
+                    foreach (var kv in cp.LastAccuracy)
+                        sb.AppendLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  accuracy {0}: {1} readings, mean |error| {2:0.00} pts, max {3:0.0}, bias {4:+0.00;-0.00}",
+                            kv.Key, kv.Value.Count, kv.Value.Mean, kv.Value.Max, kv.Value.Bias));
                 p.Dispose();
             }
             sb.AppendLine();

@@ -288,7 +288,7 @@ namespace SentriPet
                     {
                         m.ResetsAt = start.Value.AddMinutes(win);
                         extrapolateFrom = opened.AddTicks(-1);
-                        m.WasReset = FloorToMinute(events.FirstAfter(baseUtc, now).Value) != start.Value;   // an earlier window ran out
+                        m.WasReset = WindowStart(events.FirstAfter(baseUtc, now).Value) != start.Value;   // an earlier window ran out
                         startFromReply = true;
                     }
                     else if (events.FirstAfter(baseUtc, now).HasValue)
@@ -326,6 +326,8 @@ namespace SentriPet
                 snap.Source = L.T("Claude Code 狀態列（官方）");
             }
             bool unexplained = uncalibrated && events.Sum(lastUtc, now) > 0;   // Claude Code was used, but a window can't be estimated
+            if (events != null) TrackAccuracy(samples, now);
+            else LastAccuracy = null;
             if (estimated && !unexplained)
             {
                 snap.ObservedAt = now;
@@ -333,6 +335,8 @@ namespace SentriPet
                 snap.Note = officialUsed
                     ? L.F("以 Claude Code 狀態列 {0} 的官方數字為基準，加上之後用掉的 token 推算（≈）", bridge.ObservedAt.ToLocalTime().ToString("HH:mm"))
                     : L.F("以桌面版 {0} 記錄的數字為基準，加上之後 Claude Code 用掉的 token 推算（≈）", baseTime);
+                string accuracy = AccuracyNote(snap.Meters);   // (#57) how far it was off lately
+                if (accuracy != null) snap.Note += L.T("；") + accuracy;
             }
             else if (officialUsed)
                 snap.Note = L.F("官方數字，來自 Claude Code 狀態列（{0}）；只有用 Claude Code 時才會更新", bridge.ObservedAt.ToLocalTime().ToString("M/d HH:mm"));
@@ -463,12 +467,16 @@ namespace SentriPet
                 }
                 snap.Meters.Add(m);
             }
+            if (events != null) TrackAccuracy(readings, now);
+            else LastAccuracy = null;
             if (estimated)
             {
                 snap.ObservedAt = now;
                 snap.Source = L.T("即時推算");
                 snap.Note = L.F("以 Claude Code 狀態列 {0} 的官方數字為基準，加上之後用掉的 token 推算（≈）", bridge.ObservedAt.ToLocalTime().ToString("HH:mm"));
                 if (borrowed) snap.Note += L.T("；這個帳號還沒有足夠的紀錄，換算比例先借用桌面版帳號的");
+                string accuracy = AccuracyNote(snap.Meters);   // (#57)
+                if (accuracy != null) snap.Note += L.T("；") + accuracy;
             }
             else
             {
@@ -521,21 +529,108 @@ namespace SentriPet
         List<double[]> Pairs(List<Sample> ss, string key, int window)
         {
             long cutoff = Json.ToUnixMs(DateTime.UtcNow.AddDays(-CalibrationDays));
+            return PairList(ss, key, window).Where(p => p[0] >= cutoff).Select(p => new[] { p[1], p[2] }).ToList();
+        }
+
+        /// <summary>The pairs of <see cref="Pairs"/> from all the readings, as {time of the second, tokens, rise}.</summary>
+        List<double[]> PairList(List<Sample> ss, string key, int window)
+        {
             long maxGap = (window >= 1440 ? 24 : 3) * 3600 * 1000L;
             var pairs = new List<double[]>();
             for (int i = 1; i < ss.Count; i++)
             {
                 var a = ss[i - 1];
                 var b = ss[i];
-                if (b.T < cutoff || b.T - a.T > maxGap) continue;
+                if (b.T - a.T > maxGap) continue;
                 if (!a.U.ContainsKey(key) || !b.U.ContainsKey(key)) continue;
                 double va = Val(a, key), vb = Val(b, key);
                 if (vb < va || va >= 100 || vb >= 100) continue;   // a reset in between, or capped at the limit
                 double w = usage.Sum(Json.FromUnix(a.T), Json.FromUnix(b.T));
                 if (w <= 0) continue;
-                pairs.Add(new[] { w, vb - va });
+                pairs.Add(new double[] { b.T, w, vb - va });
             }
             return pairs;
+        }
+
+        /// <summary>How far the estimate was from the official readings (#57), for one window.</summary>
+        public sealed class Accuracy
+        {
+            public int Count;       // readings compared
+            public double Mean;     // mean |estimate − reading|, %-points
+            public double Max;
+            public double Bias;     // mean (estimate − reading): above 0, the estimate ran high
+        }
+
+        /// <summary>Per window key (fh, sd…), from the last <see cref="Backtest"/> (null without the estimate).</summary>
+        public Dictionary<string, Accuracy> LastAccuracy;
+        string accuracyFor;
+
+        /// <summary>
+        /// Tracks the estimate against the readings (#57): for every official reading of the last 8 days, what the estimate
+        /// would have shown just before it — the reading before, plus the replies in between at the rate fitted on what was
+        /// known then (the readings up to that one; a 5-hour window without close readings takes the weekly rate × the
+        /// 5-hours-per-week ratio, as <see cref="Calibrate"/> does) — against the reading itself. Readings with a reset or
+        /// the limit in between are left out; so are the ones with nothing to estimate (no replies and no rise).
+        /// </summary>
+        internal Dictionary<string, Accuracy> Backtest(List<Sample> ss, DateTime now)
+        {
+            long from = Json.ToUnixMs(now.AddDays(-CalibrationDays));
+            var result = new Dictionary<string, Accuracy>();
+            var weekly = PairList(ss, "sd", 10080);
+            foreach (var key in ss.SelectMany(x => x.U.Keys).Distinct())
+            {
+                int win = WindowFor(key);
+                var own = win >= 1440 && key == "sd" ? weekly : PairList(ss, key, win);
+                var errors = new List<double>();
+                for (int i = 1; i < ss.Count; i++)
+                {
+                    var a = ss[i - 1];
+                    var b = ss[i];
+                    if (b.T < from || !a.U.ContainsKey(key) || !b.U.ContainsKey(key)) continue;
+                    double va = Val(a, key), vb = Val(b, key);
+                    if (vb < va || va >= 100 || vb >= 100 || b.T - a.T > win * 60000L) continue;
+                    double w = usage.Sum(Json.FromUnix(a.T), Json.FromUnix(b.T));
+                    if (w <= 0 && vb <= va) continue;
+                    long until = a.T;
+                    Func<List<double[]>, double> fitUntil = list => Fit(list.Where(p => p[0] <= until && p[0] >= until - CalibrationDays * 86400000L).Select(p => new[] { p[1], p[2] }).ToList());
+                    double k = fitUntil(own);
+                    if (k <= 0 && win < 1440)
+                    {
+                        double? r = FiveHourPerWeekly(ss.Take(i).ToList(), key);
+                        double wk = fitUntil(weekly);
+                        k = r.HasValue && wk > 0 ? wk * r.Value : 0;
+                    }
+                    if (k <= 0) continue;
+                    errors.Add(Math.Min(100, va + w * k) - vb);
+                }
+                if (errors.Count > 0)
+                    result[key] = new Accuracy { Count = errors.Count, Mean = errors.Average(e => Math.Abs(e)), Max = errors.Max(e => Math.Abs(e)), Bias = errors.Average() };
+            }
+            return result;
+        }
+
+        /// <summary>The backtest again only when the readings (or which replies count) changed.</summary>
+        void TrackAccuracy(List<Sample> ss, DateTime now)
+        {
+            string sig = ss.Count + "|" + (ss.Count > 0 ? ss[ss.Count - 1].T : 0) + "|" + usage.Only + "|" + now.ToString("yyyyMMddHH");
+            if (sig == accuracyFor) return;
+            accuracyFor = sig;
+            try { LastAccuracy = Backtest(ss, now); }
+            catch (Exception ex) { Log.Warn("claude accuracy: " + ex.Message); }
+        }
+
+        /// <summary>"每週的推算與最近 7 筆官方紀錄平均相差 0.7 點" for the windows with at least 3 readings compared.</summary>
+        string AccuracyNote(IEnumerable<Meter> meters)
+        {
+            if (LastAccuracy == null) return null;
+            var parts = new List<string>();
+            foreach (var m in meters)
+            {
+                Accuracy a;
+                if (LastAccuracy.TryGetValue(m.Key, out a) && a.Count >= 3)
+                    parts.Add(L.F("{0}的推算與最近 {1} 筆官方紀錄平均相差 {2} 點", m.Label, a.Count, a.Mean.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture)));
+            }
+            return parts.Count > 0 ? string.Join(L.T("；"), parts) : null;
         }
 
         /// <summary>Evidence a fit needs: the readings must have risen this many points in all.</summary>
@@ -709,9 +804,16 @@ namespace SentriPet
             return new DateTime(v.Year, v.Month, v.Day, v.Hour, 0, 0, DateTimeKind.Utc);
         }
 
-        static DateTime FloorToMinute(DateTime t)
+        /// <summary>
+        /// Where a 5-hour window opened by a request at <paramref name="t"/> starts: the 10 minutes it falls in (#57). The
+        /// desktop app writes a reading when the limit resets, and every one of them is on a whole 10 minutes (15:50,
+        /// 18:20, 21:30…; the official reset today 20:30) — the first Claude Code reply came 2 to 9 minutes after such a
+        /// start, never before. Taken to the minute, the window ended up to 9 minutes late, and the replies in between
+        /// were counted in the old window instead of the new one.
+        /// </summary>
+        internal static DateTime WindowStart(DateTime t)
         {
-            return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0, DateTimeKind.Utc);
+            return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute / 10 * 10, 0, DateTimeKind.Utc);
         }
 
         // ------------------------------------------------------------------ parsing
@@ -789,9 +891,9 @@ namespace SentriPet
         /// <summary>
         /// The 5-hour window running now, once the one known at <paramref name="from"/> is over: each window opens with the
         /// first Claude Code reply after the previous one ended, so a busy day chains one window after another. Returns
-        /// the current window's start (to the minute), or null when nothing was asked since the last one ended.
+        /// the current window's start (<see cref="WindowStart"/>), or null when nothing was asked since the last one ended.
         /// <paramref name="opened"/> is the reply that opened it: its usage counts from just before that reply, as the
-        /// start is cut to the minute and a reply right on the minute would otherwise be left out.
+        /// start is cut to 10 minutes and a reply right on such a start would otherwise be left out.
         /// </summary>
         internal static DateTime? CurrentWindow(ClaudeCodeUsage events, DateTime from, DateTime now, int windowMin, out DateTime opened)
         {
@@ -800,7 +902,7 @@ namespace SentriPet
             var first = events.FirstAfter(from, now);
             while (first.HasValue)
             {
-                var start = FloorToMinute(first.Value);
+                var start = WindowStart(first.Value);
                 var end = start.AddMinutes(windowMin);
                 if (end > now) { opened = first.Value; return start; }
                 first = events.FirstAfter(end, now);
@@ -811,7 +913,7 @@ namespace SentriPet
         /// <summary>
         /// Rolling window that starts with the first request after the previous one ended (the 5-hour limit).
         /// The start lies between the last zero sample and the first non-zero one; when Claude Code replies are
-        /// known, the first one in that interval pins it down to the minute.
+        /// known, the first one in that interval pins it down (<see cref="WindowStart"/>).
         /// </summary>
         internal static DateTime? EstimateFromFirstUse(List<Sample> ss, string key, int windowMin, ClaudeCodeUsage events)
         {
@@ -837,7 +939,7 @@ namespace SentriPet
                 var first = events.FirstAfter(Json.FromUnix(lo), Json.FromUnix(hi));
                 if (first.HasValue)
                 {
-                    var r = FloorToMinute(first.Value).AddMinutes(windowMin);
+                    var r = WindowStart(first.Value).AddMinutes(windowMin);
                     if (Json.ToUnixMs(r) > last.T) return r;
                 }
             }

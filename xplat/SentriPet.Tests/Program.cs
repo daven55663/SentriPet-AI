@@ -23,6 +23,10 @@ namespace SentriPet
             // prompt; with --relay also "away from home" through that relay (#51), with a "done" notification every 30 s
             if (args.Length > 0 && args[0] == "--phone-demo")
                 return PhoneDemo.Run(args);
+            // --claude-backtest [--all]: this computer's Claude estimate and how far it was from the desktop app's readings of the
+            // last 8 days (#57) — read only; the desktop app's replies only unless --all (as with "terminal on another account" off)
+            if (args.Length > 0 && args[0] == "--claude-backtest")
+                return ClaudeBacktest.Run(args.Contains("--all"));
 
             AppPaths.UseDevProfile();
             var t = new TestKit();
@@ -50,6 +54,33 @@ namespace SentriPet
                         Console.WriteLine(line.TrimEnd('\r'));
             }
             return t.Failed;
+        }
+    }
+
+    static class ClaudeBacktest
+    {
+        public static int Run(bool all)
+        {
+            AppPaths.UseDevProfile();
+            string temp = Path.Combine(Path.GetTempPath(), "SentriPet-claude-backtest");
+            Directory.CreateDirectory(temp);
+            AppPaths.DataDirOverride = temp;   // (the calibration it saves goes here, not to the app's folder)
+            Console.OutputEncoding = Encoding.UTF8;
+            var p = new ClaudeProvider();
+            var s = p.Fetch(true, new AppSettings { ClaudeCliSeparate = !all, ClaudeStatusBridge = false, ClaudeEstimate = true });
+            Console.WriteLine("now " + DateTime.Now.ToString("yyyy-MM-dd HH:mm:ss") + "  source " + s.Source + (s.Error != null ? "  error " + s.Error : ""));
+            foreach (var m in s.Meters)
+                Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  {0,-4} used {1,6:0.0}%{2}  resets {3}",
+                    m.Key, m.Used, m.UsedApprox ? " ≈" : "  ", m.ResetsAt.HasValue ? m.ResetsAt.Value.ToLocalTime().ToString("MM-dd HH:mm") : "-"));
+            Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  rate: 5h {0:0.000e0}  weekly {1:0.000e0} %-points per weighted token",
+                p.LastK5 ?? 0, p.LastK7 ?? 0));
+            if (p.LastAccuracy != null)
+                foreach (var kv in p.LastAccuracy)
+                    Console.WriteLine(string.Format(System.Globalization.CultureInfo.InvariantCulture, "  accuracy {0}: {1} readings, mean |error| {2:0.00} pts, max {3:0.0}, bias {4:+0.00;-0.00}",
+                        kv.Key, kv.Value.Count, kv.Value.Mean, kv.Value.Max, kv.Value.Bias));
+            Console.WriteLine("  note: " + s.Note);
+            p.Dispose();
+            return 0;
         }
     }
 

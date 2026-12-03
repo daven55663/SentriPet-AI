@@ -93,22 +93,35 @@ namespace SentriPet
         public int Count { get { lock (gate) return events.Count; } }
 
         /// <summary>
-        /// Plan-usage weight of one reply: price-like ratios (output 5×, cache writes 1.25×) with cache reads at 2%,
-        /// times <see cref="ModelFactor"/>. Fitted against the desktop app's own 5-hour percentages: mean error ≈ 0.7
-        /// percentage points.
+        /// Plan-usage weight of one reply: output 5×, cache writes 1.25× (2× for the ones kept an hour), cache reads 3%,
+        /// times <see cref="ModelFactor"/>. Fitted against the desktop app's own weekly readings (#57: 30 pairs of
+        /// readings over three weeks and two plans): mean error 0.73 percentage points, where cache reads at 2% and the
+        /// 5.2 models at their API price were 1.81 off — about what whole-percent readings allow.
         /// </summary>
-        public static double Weight(string model, double input, double output, double cacheWrite, double cacheRead)
+        public static double Weight(string model, double input, double output, double cacheWrite, double cacheRead, double cacheWrite1h = 0)
         {
-            return ModelFactor(model) * (input + 5 * output + 1.25 * cacheWrite + 0.02 * cacheRead);
+            double hour = Math.Min(Math.Max(0, cacheWrite1h), cacheWrite);
+            return ModelFactor(model) * (input + 5 * output + 1.25 * (cacheWrite - hour) + 2 * hour + 0.03 * cacheRead);
         }
 
         static readonly Dictionary<string, double> factors = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
         /// <summary>
-        /// How much a model's tokens weigh on the plan: its API input price against Opus 4.5's $5 (prices.json) — Fable
-        /// 2×, Opus 5.5 0.8×, Sonnet 4.5 0.6×, Haiku 4.5 0.2×. Counting every non-Sonnet, non-Haiku model alike made a
-        /// day on Fable and a day on Opus 5.5 look the same, and the estimate ran 4× too high once the user went from one
-        /// to the other. A model the table doesn't know yet falls back on its family.
+        /// Plan weights measured where the API price misleads (#57): Fable 5.2 and Mythos 5.2 cost twice Opus 5.5's $4
+        /// per input token, but on the plan they count 3.5 times as much (the desktop app's weekly readings, a week of
+        /// each next to Opus 5.5). In the units of <see cref="ModelFactor"/>, Opus 5.5 being 0.8.
+        /// </summary>
+        static readonly Dictionary<string, double> planWeights = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase)
+        {
+            { "claude-fable-5-2", 2.8 },
+            { "claude-mythos-5-2", 2.8 },
+        };
+
+        /// <summary>
+        /// How much a model's tokens weigh on the plan: a measured weight (<see cref="planWeights"/>), else its API input
+        /// price against Opus 4.5's $5 (prices.json) — Opus 5.5 0.8×, Sonnet 5.5 0.4×, Opus 4.1 3×. Counting every model
+        /// alike made a day on Fable and a day on Opus 5.5 look the same, and the estimate ran 4× too high once the user
+        /// went from one to the other (#43). A model neither table knows falls back on its family.
         /// </summary>
         internal static double ModelFactor(string model)
         {
@@ -117,8 +130,12 @@ namespace SentriPet
             {
                 double f;
                 if (factors.TryGetValue(m, out f)) return f;
-                var p = ApiPrices.For(m);
-                if (p != null && p.Input > 0) f = p.Input / 5.0;
+                // the model itself or a dated / suffixed one ("…-5-2-20270101", "…[1m]"), not "…-5-29"
+                string measured = planWeights.Keys.Where(k => m.StartsWith(k, StringComparison.OrdinalIgnoreCase) && (m.Length == k.Length || m[k.Length] == '-' || m[k.Length] == '['))
+                                                  .OrderByDescending(k => k.Length).FirstOrDefault();
+                var p = measured == null ? ApiPrices.For(m) : null;
+                if (measured != null) f = planWeights[measured];
+                else if (p != null && p.Input > 0) f = p.Input / 5.0;
                 else
                 {
                     string l = m.ToLowerInvariant();
@@ -265,7 +282,8 @@ namespace SentriPet
             double output = Json.Num(Json.Get(usage, "output_tokens")) ?? 0;
             double cw = Json.Num(Json.Get(usage, "cache_creation_input_tokens")) ?? 0;
             double cr = Json.Num(Json.Get(usage, "cache_read_input_tokens")) ?? 0;
-            w = Weight(model, input, output, cw, cr);
+            double hour = Json.Num(Json.Get(Json.Get(usage, "cache_creation"), "ephemeral_1h_input_tokens")) ?? 0;   // (kept an hour: 2× input)
+            w = Weight(model, input, output, cw, cr, hour);
             if (w <= 0) return false;
             string id = Field(line, "\"id\":\"msg_", false);
             string req = Field(line, "\"requestId\":\"", true);

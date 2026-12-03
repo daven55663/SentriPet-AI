@@ -13,6 +13,7 @@ namespace SentriPet
     {
         static DateTime WholeSecond(DateTime t) { return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, t.Second, DateTimeKind.Utc); }
         static DateTime Minute(DateTime t) { return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute, 0, DateTimeKind.Utc); }
+        static DateTime TenMinutes(DateTime t) { return new DateTime(t.Year, t.Month, t.Day, t.Hour, t.Minute / 10 * 10, 0, DateTimeKind.Utc); }
 
         /// <summary>One assistant line as Claude Code writes it (only what the reader looks at, plus some content).</summary>
         internal static string Reply(string id, string req, DateTime at, string model, int input, int output, int cacheWrite, int cacheRead, string text)
@@ -59,6 +60,7 @@ namespace SentriPet
                 History(t);
                 Rate(t);
                 Estimate(t);
+                Accuracy(t);
                 TwoAccounts(t);
             }
             finally
@@ -213,12 +215,20 @@ namespace SentriPet
             t.Section("Claude Code 對話紀錄（只讀 token 數）");
             t.Run("ClaudeCodeUsage", () =>
             {
-                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 2%", 1000 + 500 + 125 + 20.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 1000, 100, 100, 1000));
+                t.Equal("加權：Opus 輸出 5 倍、寫快取 1.25 倍、讀快取 3%", 1000 + 500 + 125 + 30.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 1000, 100, 100, 1000));
+                t.Equal("加權：留一小時的寫快取 2 倍（300 裡有 100）", 1.25 * 200 + 2 * 100.0, ClaudeCodeUsage.Weight("claude-opus-4-5", 0, 0, 300, 0, 100));
                 t.Equal("加權：Sonnet 0.6 倍", 900.0, ClaudeCodeUsage.Weight("claude-sonnet-4-5", 1000, 100, 0, 0));
                 t.Equal("加權：Haiku 0.2 倍", 200.0, ClaudeCodeUsage.Weight("claude-haiku-4-5", 1000, 0, 0, 0));
                 // (#43) a model weighs what its API input price says against Opus 4.5's $5
                 t.Near("模型的份量：Fable 2 倍", 2, ClaudeCodeUsage.ModelFactor("claude-fable-5-1"), 1e-9);
-                t.Near("模型的份量：表上沒有的 Fable 新版，照同一系列（mythos-5-2 → mythos-5）", 2, ClaudeCodeUsage.ModelFactor("claude-mythos-5-2"), 1e-9);
+                t.Near("模型的份量：表上沒有的新版，照同一系列（mythos-5-9 → mythos-5）", 2, ClaudeCodeUsage.ModelFactor("claude-mythos-5-9"), 1e-9);
+                // (#57) measured on the desktop app's weekly readings: the 5.2 models count 3.5 × Opus 5.5, not their API price's 2 ×
+                t.Check("實測的份量：Fable 5.2、Mythos 5.2 是 Opus 5.5 的 3.5 倍（API 價格只有 2 倍）",
+                        Math.Abs(ClaudeCodeUsage.ModelFactor("claude-fable-5-2") / ClaudeCodeUsage.ModelFactor("claude-opus-5-5") - 3.5) < 1e-9
+                        && ClaudeCodeUsage.ModelFactor("claude-mythos-5-2") == ClaudeCodeUsage.ModelFactor("claude-fable-5-2")
+                        && Math.Abs(ApiPrices.For("claude-fable-5-2").Input / ApiPrices.For("claude-opus-5-5").Input - 2) < 1e-9);
+                t.Check("實測的份量只認那個型號（附日期的也算，fable-5-20… 不算）",
+                        ClaudeCodeUsage.ModelFactor("claude-fable-5-2-20270101") == 2.8 && ClaudeCodeUsage.ModelFactor("claude-fable-5-29") != 2.8);
                 t.Near("模型的份量：Opus 5.5 0.8 倍", 0.8, ClaudeCodeUsage.ModelFactor("claude-opus-5-5"), 1e-9);
                 t.Near("模型的份量：Opus 4.1 3 倍", 3, ClaudeCodeUsage.ModelFactor("claude-opus-4-1-20250805"), 1e-9);
                 t.Check("模型的份量：價格表不認得的照家族（Sonnet 0.6、Haiku 0.2、其他 1）",
@@ -425,6 +435,70 @@ namespace SentriPet
             });
         }
 
+        /// <summary>(#57) Where the 5-hour window starts, the hour-long cache writes, and how far the estimate was off.</summary>
+        static void Accuracy(TestKit t)
+        {
+            t.Section("Claude 推算的偏差（#57）");
+            t.Run("Accuracy", () =>
+            {
+                var r = new DateTime(2026, 12, 3, 7, 38, 59, DateTimeKind.Utc);
+                t.Equal("5 小時從第一個請求所在的 10 分鐘起算（15:38:59 → 15:30，官方 20:30 重置）", new DateTime(2026, 12, 3, 7, 30, 0, DateTimeKind.Utc), ClaudeProvider.WindowStart(r));
+                t.Equal("剛好在整 10 分鐘：就是那一刻", new DateTime(2026, 12, 3, 7, 50, 0, DateTimeKind.Utc), ClaudeProvider.WindowStart(new DateTime(2026, 12, 3, 7, 50, 0, DateTimeKind.Utc)));
+
+                var now = WholeSecond(DateTime.UtcNow);
+                string root = t.TempDir("claude-accuracy");
+                Environment.SetEnvironmentVariable("CLAUDE_CONFIG_DIR", root);
+                string transcript = Path.Combine(root, "projects", "D--w", "s.jsonl");
+                // Claude Code notes how much of a cache write is kept an hour (2 × input instead of 1.25 ×)
+                string hourLong = Reply("msg_h", "req_h", now.AddMinutes(-5), "claude-opus-4-5", 0, 0, 1000, 0, null)
+                    .Replace("\"cache_read_input_tokens\":0", "\"cache_read_input_tokens\":0,\"cache_creation\":{\"ephemeral_5m_input_tokens\":0,\"ephemeral_1h_input_tokens\":1000}");
+                WriteLines(transcript, new[] { hourLong });
+                var u = new ClaudeCodeUsage();
+                u.Update();
+                t.Near("對話紀錄裡留一小時的寫快取：算 2 倍", 2000, u.Sum(now.AddHours(-1), now), 0.001);
+
+                // four rises of the weekly number, 2M tokens each: 10, 10, 11 and 10 points. Before each reading, the estimate
+                // showed the reading before plus the tokens at the rate known then: 30 (right), 40 (1 low), 51.33 (0.33 high)
+                string history = Path.Combine(root, "plan-usage-history.json");
+                ClaudeProvider.HistoryOverride = history;
+                File.Delete(ClaudeProvider.CalibrationFile);
+                ClaudeProvider.ForgetCalibration();
+                var samples = new List<Dictionary<string, object>>();
+                var replies = new List<string>();
+                double[] values = { 10, 20, 30, 41, 51 };
+                for (int i = 0; i < values.Length; i++)
+                {
+                    var day = now.AddDays(-5 + i);
+                    samples.Add(Sample(day, null, null, values[i]));
+                    if (i + 1 < values.Length)
+                    {
+                        samples.Add(Sample(day.AddHours(12), null, null, values[i + 1]));
+                        replies.Add(Reply("msg_a" + i, "req_a" + i, day.AddHours(3), "claude-opus-4-5", 1000000, 0, 0, 0, null));
+                        replies.Add(Reply("msg_b" + i, "req_b" + i, day.AddHours(9), "claude-opus-4-5", 1000000, 0, 0, 0, null));
+                    }
+                }
+                replies.Add(Reply("msg_now", "req_now", now.AddMinutes(-30), "claude-opus-4-5", 100000, 0, 0, 0, null));
+                WriteHistory(history, samples);
+                WriteLines(transcript, replies);
+                var p = new ClaudeProvider();
+                var s = p.Fetch(false, new AppSettings());
+                ClaudeProvider.Accuracy a;
+                t.Check("回推每一筆官方紀錄：第一筆之前還沒有比例，其餘三筆都比到", p.LastAccuracy != null && p.LastAccuracy.TryGetValue("sd", out a) && a.Count == 3,
+                        p.LastAccuracy == null ? "null" : string.Join(", ", p.LastAccuracy.Select(kv => kv.Key + " " + kv.Value.Count)));
+                a = p.LastAccuracy != null && p.LastAccuracy.ContainsKey("sd") ? p.LastAccuracy["sd"] : new ClaudeProvider.Accuracy();
+                t.Near("平均相差（0 + 1 + 0.33）/ 3", 4.0 / 9, a.Mean, 1e-6);
+                t.Near("最多差 1 點", 1, a.Max, 1e-6);
+                t.Near("偏低為負：（0 − 1 + 0.33）/ 3", -2.0 / 9, a.Bias, 1e-6);
+                t.Check("說明裡寫出推算最近差多少", s.Note != null && s.Note.Contains("每週的推算與最近 3 筆官方紀錄平均相差 0.4 點"), s.Note);
+                p.Dispose();
+
+                var off = new ClaudeProvider();
+                off.Fetch(false, new AppSettings { ClaudeEstimate = false });
+                t.Check("關掉推算：不回推", off.LastAccuracy == null);
+                off.Dispose();
+            });
+        }
+
         static void Estimate(TestKit t)
         {
             t.Section("Claude 即時推算（桌面版紀錄 + 對話紀錄）");
@@ -468,7 +542,7 @@ namespace SentriPet
                 t.Near("5 小時：8% + 之後的 30 萬 token ≈ 11%", 11, fh.Used, 0.01);
                 t.Near("每週：26% + 2.25% ≈ 28.25%", 28.25, sd.Used, 0.01);
                 t.Check("推算的數字有標記", fh.UsedApprox && sd.UsedApprox && s.Source == "即時推算" && !s.Stale);
-                t.Equal("5 小時重置 = 第一則回覆（取到分鐘）+ 5 小時", Minute(t0.AddMinutes(3)).AddHours(5), fh.ResetsAt);
+                t.Equal("5 小時重置 = 第一則回覆所在的 10 分鐘 + 5 小時", TenMinutes(t0.AddMinutes(3)).AddHours(5), fh.ResetsAt);
                 t.Equal("每週重置：推到整點", ClaudeProvider.RoundToHour(t0.AddMinutes(-7.5).AddDays(7)), sd.ResetsAt);
                 t.Contains("說明文字", s.Note, "推算");
                 p.Dispose();
@@ -510,7 +584,7 @@ namespace SentriPet
                 var sd4 = s4.Meters.First(m => m.Key == "sd");
                 t.Check("5 小時在桌面版關著時結束了：歸零", fh4.WasReset);
                 t.Near("新的 5 小時只算結束後的用量（5 萬 token ≈ 5%）", 5, fh4.Used, 0.01);
-                t.Equal("新的 5 小時從結束後第一則回覆起算", Minute(now.AddMinutes(-20)).AddHours(5), fh4.ResetsAt);
+                t.Equal("新的 5 小時從結束後第一則回覆起算", TenMinutes(now.AddMinutes(-20)).AddHours(5), fh4.ResetsAt);
                 t.Near("每週照常累加：14% + 1%", 15, sd4.Used, 0.01);
                 t.Check("桌面版很久沒記錄：照樣用 token 推算，不標成舊資料", !s4.Stale && s4.Source == "即時推算" && s4.Note.Contains("推算"), s4.Note);
                 closed.Dispose();
@@ -572,7 +646,7 @@ namespace SentriPet
                 });
                 var chain = new ClaudeProvider();
                 var fh7 = chain.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
-                t.Equal("上一輪 5 小時結束後：重置時間接到這一輪（第一則回覆 + 5 小時）", Minute(now.AddMinutes(-90)).AddHours(5), fh7.ResetsAt);
+                t.Equal("上一輪 5 小時結束後：重置時間接到這一輪（第一則回覆 + 5 小時）", TenMinutes(now.AddMinutes(-90)).AddHours(5), fh7.ResetsAt);
                 t.Near("只算這一輪的用量：10 萬 token × 2e-5 ≈ 2%", 2, fh7.Used, 0.01);
                 t.Check("中間有一輪跑完：標成重置過", fh7.WasReset && fh7.ResetsAt > now);
                 chain.Dispose();
@@ -594,24 +668,24 @@ namespace SentriPet
                 });
                 var third = new ClaudeProvider();
                 var fh9 = third.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
-                t.Equal("桌面版看到的那輪、下一輪都結束了：接到現在這一輪", Minute(now.AddMinutes(-30)).AddHours(5), fh9.ResetsAt);
+                t.Equal("桌面版看到的那輪、下一輪都結束了：接到現在這一輪", TenMinutes(now.AddMinutes(-30)).AddHours(5), fh9.ResetsAt);
                 t.Near("只算現在這一輪：5 萬 token × 2e-5 ≈ 1%", 1, fh9.Used, 0.01);
                 third.Dispose();
 
-                // the reply that opens the window right on the minute (no seconds) counts too: the start is cut to the
-                // minute, and the tests above failed on CI whenever they ran at hh:mm:00
-                var onMinute = Minute(now);
+                // the reply that opens the window right on its start (no seconds) counts too: the start is cut to 10 minutes
+                // (#57; to the minute before), and the tests above failed on CI whenever they ran at hh:mm:00
+                var onMinute = TenMinutes(now);
                 WriteLines(transcript7, new[] { Reply("msg_y0", "req_y0", onMinute.AddMinutes(-30), "claude-opus-4-5", 50000, 0, 0, 0, null) });
                 var exact = new ClaudeProvider();
                 var fh10 = exact.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
-                t.Near("上一輪結束後、整分鐘的第一則回覆也算進新的一輪（5 萬 token ≈ 1%）", 1, fh10.Used, 0.01);
+                t.Near("上一輪結束後、剛好在整 10 分鐘的第一則回覆也算進新的一輪（5 萬 token ≈ 1%）", 1, fh10.Used, 0.01);
                 exact.Dispose();
                 WriteHistory(history7, new List<Dictionary<string, object>> { Sample(now.AddHours(-14), null, 0, 10) });
                 WriteLines(transcript7, new[] { Reply("msg_y1", "req_y1", onMinute.AddMinutes(-10), "claude-opus-4-5", 50000, 0, 0, 0, null) });
                 var idle = new ClaudeProvider();
                 var fh11 = idle.Fetch(false, new AppSettings()).Meters.First(m => m.Key == "fh");
-                t.Near("閒置後、整分鐘的第一則回覆也算（5 萬 token ≈ 1%）", 1, fh11.Used, 0.01);
-                t.Equal("……重置時間從那一分鐘起算", onMinute.AddMinutes(-10).AddHours(5), fh11.ResetsAt);
+                t.Near("閒置後、剛好在整 10 分鐘的第一則回覆也算（5 萬 token ≈ 1%）", 1, fh11.Used, 0.01);
+                t.Equal("……重置時間從那一刻起算", onMinute.AddMinutes(-10).AddHours(5), fh11.ResetsAt);
                 idle.Dispose();
 
                 // (#31) the last desktop sample was idle (0%) and no weekly reset was ever seen: say what the numbers can't see
