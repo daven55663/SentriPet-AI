@@ -634,5 +634,10 @@ xplat/                新的跨平台版（.NET 10）
   - CI：Linux 新增中繼的 15 項測試與端對端測試（本機中繼、桌面版的手機同步、模擬手機：同一網路取得通行證、讀取中繼副本、登記推播並解開通知）；
     iOS 模擬器測試在配對後關掉桌面端，確認 App 改從本機中繼取得用量。
   - 尚待使用者處理：部署中繼（Cloudflare 帳號）後把網址寫入 `RelayClient.Official`；iPhone 推播需要 Apple Developer Program 與 APNs 金鑰；Android 推播需要 Firebase 專案。
+- 2026-12-03：**網站頁尾的總瀏覽人數**（使用者：在網站頂部或底部加上總共瀏覽人數，怕影響美感，放底部也可以）。
+  - 六頁的頁尾版權那一行最後加上「總瀏覽人數」（英文版為 visitors），數字取自 GoatCounter 的公開計數（`/counter/TOTAL.json`，整個網站一個總數，
+    不含任何訪客的資料），依網頁語言加上千分位。`assets/visits.js` 只在部署時有放入 GoatCounter 的網頁載入；GoatCounter 尚未開啟
+    「Allow adding visitor counts on your website」或連不上時維持隱藏，頁尾與原本相同。GoatCounter 的數字最多快取四小時。
+  - 本機預覽以假的計數資料確認六頁都正確顯示、計數不存在時隱藏。
 - 還沒做、需要實機才能確認的：Mac／Linux 實體電腦上的長時間試用（拖曳、系統匣、通知、開機啟動、滑鼠穿透、macOS 的眼睛）；
   Linux 上的 Claude 用量要開啟「連接 Claude Code 狀態列」。

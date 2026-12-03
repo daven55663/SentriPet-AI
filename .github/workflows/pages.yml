@@ -42,7 +42,8 @@ jobs:
           cp assets/app.ico site/favicon.ico
           touch site/.nojekyll
           if [ -n "$GOATCOUNTER" ]; then
-            snippet="<script data-goatcounter=\"https://${GOATCOUNTER}.goatcounter.com/count\" async src=\"//gc.zgo.at/count.js\"></script>"
+            # + the visitor total in the footer (assets/visits.js; it stays hidden until GoatCounter allows its counter)
+            snippet="<script data-goatcounter=\"https://${GOATCOUNTER}.goatcounter.com/count\" async src=\"//gc.zgo.at/count.js\"></script><script src=\"__SITE__assets/visits.js?v=__BUILD__\" defer></script>"
             find site -name '*.html' -print0 | xargs -0 sed -i "s|<!--analytics-->|${snippet}|"
           fi
           find site -type f \( -name '*.html' -o -name '*.xml' -o -name '*.txt' \) -print0 |
